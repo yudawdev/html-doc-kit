@@ -1,0 +1,25 @@
+<!--
+title: Architecture RFC: Event Bus
+template: doc
+accent: indigo
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Architecture RFC: Event Bus</title>
+</head>
+<body>
+  <header class="hero">
+    <div class="badge">RFC-014</div>
+    <h1>Event Bus Migration</h1>
+    <p class="subtitle">Decoupling billing webhooks from synchronous order writes.</p>
+  </header>
+  <section id="context" data-toc-title="Context">
+    <h2>Background</h2>
+    <div class="card">
+      <p>Synchronous webhook retries currently block worker threads during downstream outages.</p>
+    </div>
+  </section>
+</body>
+</html>

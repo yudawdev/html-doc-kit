@@ -1,0 +1,70 @@
+/*
+@component card
+@summary Elevated information & comparison card (supports data-tone="good|bad|warn" and .clean-list)
+@triggers .card, .clean-list
+@example <div class="card" data-tone="good"><div class="card-hd"><h3 class="card-title">Title</h3><span class="pill green">OK</span></div><ul class="clean-list"><li><strong>Key</strong>: Detail</li></ul></div>
+*/
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--card-shine), var(--shadow);
+  transition: border-color 0.15s ease-out, box-shadow 0.15s ease-out;
+}
+.card:hover {
+  border-color: var(--line-strong);
+}
+.card[data-tone="bad"] {
+  border-color: var(--red-bd);
+  background: linear-gradient(180deg, var(--red-bg) 0%, var(--surface) 48px);
+}
+.card[data-tone="good"] {
+  border-color: var(--green-bd);
+  background: linear-gradient(180deg, var(--green-bg) 0%, var(--surface) 48px);
+}
+.card[data-tone="warn"] {
+  border-color: var(--amber-bd);
+  background: linear-gradient(180deg, var(--amber-bg) 0%, var(--surface) 48px);
+}
+.card-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.card-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.clean-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.clean-list li {
+  position: relative;
+  padding-left: 15px;
+  color: var(--ink2);
+  font-size: 13.5px;
+}
+.clean-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.card[data-tone="bad"] .clean-list li::before { background: var(--red); }
+.card[data-tone="good"] .clean-list li::before { background: var(--green); }
+.card[data-tone="warn"] .clean-list li::before { background: var(--amber); }
+.clean-list strong { color: var(--ink); }

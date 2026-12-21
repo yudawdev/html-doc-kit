@@ -1,0 +1,107 @@
+/*
+@component flow
+@summary 流程与步骤组件：支持横向节点链 .flow-row、编号步骤行 .step-row、以及响应式 SVG 流程图容器 .diagram-card
+@triggers .flow-row, .step-row, .diagram-card
+@example <div class="step-list"><div class="step-row"><div class="step-badge">STEP 1</div><div class="step-main"><strong>标题</strong><p>说明</p></div></div></div>
+*/
+.diagram-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+  overflow-x: auto;
+}
+.diagram-card svg {
+  width: 100%;
+  min-width: 720px;
+  height: auto;
+  display: block;
+  font-family: var(--sans);
+}
+.flow-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.flow-node {
+  flex: 1 1 180px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.flow-node.highlight {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.flow-step {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-ink);
+}
+.flow-title { font-size: 14px; font-weight: 700; color: var(--ink); }
+.flow-desc { font-size: 12.5px; color: var(--ink2); margin: 0; }
+.flow-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink3);
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.step-row {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: start;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.step-badge {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  border-radius: 7px;
+  padding: 4px 8px;
+  text-align: center;
+}
+.step-main strong { display: block; font-size: 13.5px; color: var(--ink); margin-bottom: 3px; }
+.step-main p { margin: 0; font-size: 12.5px; color: var(--ink2); }
+.step-out {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink2);
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 6px 10px;
+  max-width: 240px;
+  word-break: break-all;
+}
+
+@media (max-width: 860px) {
+  .flow-row { flex-direction: column; }
+  .flow-arrow { transform: rotate(90deg); height: 20px; }
+  .step-row { grid-template-columns: 1fr; }
+  .step-out { max-width: none; }
+}

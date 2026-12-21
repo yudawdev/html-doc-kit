@@ -1,0 +1,66 @@
+<!--
+title: The Anatomy of an AI Coding Agent
+template: doc
+accent: indigo
+lang: en
+eyebrow: SYSTEMS FIELD NOTES · 01
+-->
+<header class="hero">
+<span class="eyebrow">SYSTEMS FIELD NOTES · 01</span>
+<h1>The Anatomy of an AI Coding Agent</h1>
+<p class="subtitle">A retry loop runs once too often. Follow the agent from a failing assertion to a verified patch, and see where the tokens go.</p>
+<div class="kpi-row"><div class="kpi"><div class="kpi-num accent">8.4 s</div><div class="kpi-lbl">Loop latency</div></div>
+<div class="kpi"><div class="kpi-num ">128k</div><div class="kpi-lbl">Context window</div></div>
+<div class="kpi"><div class="kpi-num ">5 / 5</div><div class="kpi-lbl">Tool success</div></div>
+<div class="kpi"><div class="kpi-num ">12,000</div><div class="kpi-lbl">Token burn</div></div></div>
+</header>
+<section id="s1" data-toc-title="Loop">
+<div class="sec-hd"><h2><span class="sec-num">01</span>One bug, four decisions</h2><span class="sec-note">Illustrative run</span></div>
+<div class="flow-row"><div class="flow-node"><div class="flow-step">01</div><div class="flow-title">Plan</div><p class="flow-desc">Isolate the failure</p></div><span class="flow-arrow">→</span><div class="flow-node"><div class="flow-step">02</div><div class="flow-title">Tool Call</div><p class="flow-desc">Read the contract</p></div><span class="flow-arrow">→</span><div class="flow-node highlight"><div class="flow-step">03</div><div class="flow-title">Observe</div><p class="flow-desc">Challenge the patch</p></div><span class="flow-arrow">→</span><div class="flow-node"><div class="flow-step">04</div><div class="flow-title">Compact</div><p class="flow-desc">Keep a restart point</p></div></div><p>After compaction, return to Plan if any acceptance check is missing. A successful tool invocation means the command ran, not that the patch works.</p>
+</section>
+<section id="s2" data-toc-title="Ledger">
+<div class="sec-hd"><h2><span class="sec-num">02</span>Replay the token ledger</h2><span class="sec-note">Four model turns</span></div>
+<div class="inspector" data-inspector>
+<div class="inspector-rail" role="tablist">
+<button class="inspector-btn active" type="button" data-step="s0"><span class="inspector-idx">01</span><span class="inspector-meta"><strong>Plan</strong><span>Isolate the failure</span></span></button>
+<button class="inspector-btn" type="button" data-step="s1"><span class="inspector-idx">02</span><span class="inspector-meta"><strong>Tool Call</strong><span>Read the contract</span></span></button>
+<button class="inspector-btn" type="button" data-step="s2"><span class="inspector-idx">03</span><span class="inspector-meta"><strong>Observe</strong><span>Challenge the patch</span></span></button>
+<button class="inspector-btn" type="button" data-step="s3"><span class="inspector-idx">04</span><span class="inspector-meta"><strong>Compact</strong><span>Keep a restart point</span></span></button>
+</div><div class="inspector-stage">
+<div class="inspector-panel active" data-step-panel="s0"><h3>Plan</h3><p>A retry test expects three attempts but sees four. Before editing the loop, check whether the public option counts retries or total attempts.</p><div class="inspector-kv"><div class="inspector-kv-item"><div class="inspector-kv-lbl">Cumulative tokens</div><div class="inspector-kv-val">2400</div></div>
+<div class="inspector-kv-item"><div class="inspector-kv-lbl">Cumulative cost</div><div class="inspector-kv-val">$0.012</div></div></div></div>
+<div class="inspector-panel" data-step-panel="s1"><h3>Tool Call</h3><p>Read the option definition and its callers. The CLI promises three total attempts. Patch the loop boundary, not the test expectation.</p><div class="inspector-kv"><div class="inspector-kv-item"><div class="inspector-kv-lbl">Cumulative tokens</div><div class="inspector-kv-val">5600</div></div>
+<div class="inspector-kv-item"><div class="inspector-kv-lbl">Cumulative cost</div><div class="inspector-kv-val">$0.028</div></div></div></div>
+<div class="inspector-panel" data-step-panel="s2"><h3>Observe</h3><p>Run the focused test and a one-attempt boundary case. A green retry test alone cannot rule out skipping the first request.</p><div class="inspector-kv"><div class="inspector-kv-item"><div class="inspector-kv-lbl">Cumulative tokens</div><div class="inspector-kv-val">10400</div></div>
+<div class="inspector-kv-item"><div class="inspector-kv-lbl">Cumulative cost</div><div class="inspector-kv-val">$0.052</div></div></div></div>
+<div class="inspector-panel" data-step-panel="s3"><h3>Compact</h3><p>Save the contract, diff hash and test results. Drop repeated logs. If the working tree changes, invalidate the green result before handing off.</p><div class="inspector-kv"><div class="inspector-kv-item"><div class="inspector-kv-lbl">Cumulative tokens</div><div class="inspector-kv-val">12000</div></div>
+<div class="inspector-kv-item"><div class="inspector-kv-lbl">Cumulative cost</div><div class="inspector-kv-val">$0.060</div></div></div></div>
+<div class="inspector-ft"><span class="inspector-counter" data-inspector-counter>1 / 4</span><div class="inspector-nav"><button class="btn" type="button" data-inspector-prev>← Previous</button><button class="btn" type="button" data-inspector-next>Next →</button></div></div></div></div><p class="muted">Budget model: $5 per million tokens, blended across input and output. Replayed context counts again on every request.</p>
+</section>
+<section id="s3" data-toc-title="Trade-offs">
+<div class="sec-hd"><h2><span class="sec-num">03</span>Where to put the guardrails</h2><span class="sec-note"></span></div>
+<div class="table-wrap"><table><thead><tr><th>Decision</th><th>Default</th><th>When to switch</th></tr></thead><tbody><tr><td>Serial vs. parallel</td><td>Parallelize independent reads.</td><td>Serialize edits and tests against the same checkout.</td></tr><tr><td>Transcript vs. summary</td><td>Keep raw failures until reproduced.</td><td>Once stable, retain a command and a log pointer.</td></tr><tr><td>Retry vs. escalate</td><td>Retry a transient read once.</td><td>Stop on repeated identical failures or uncertain write state.</td></tr></tbody></table></div>
+</section>
+<section id="s4" data-toc-title="Trace">
+<div class="sec-hd"><h2><span class="sec-num">04</span>Observation costs the most</h2><span class="sec-note">40% of total tokens</span></div>
+<div class="chart-card" data-chart="hbar" data-chart-title="Incremental spend per turn" data-chart-unit="tokens" data-chart-items='[{"label":"Plan","value":2400},{"label":"Tool Call","value":3200},{"label":"Observe","value":4800},{"label":"Compact","value":1600}]'></div><details class="details-box"><summary>Inspect the focused test · example JSON tool-call trace</summary><div class="details-body"><div class="code-box" data-lang="json"><pre class="code-wrap">[
+  {
+    "role": "assistant",
+    "tool_calls": [
+      {
+        "id": "call_retry",
+        "type": "function",
+        "function": {
+          "name": "run_tests",
+          "arguments": "{\"target\":\"tests/test_retry.py\"}"
+        }
+      }
+    ]
+  },
+  {
+    "role": "tool",
+    "tool_call_id": "call_retry",
+    "content": "2 passed in 0.18s"
+  }
+]</pre></div></div></details>
+</section>

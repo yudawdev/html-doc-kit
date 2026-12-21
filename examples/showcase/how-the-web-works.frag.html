@@ -1,0 +1,53 @@
+<!--
+title: What Happens When You Type google.com?
+template: doc
+accent: emerald
+lang: en
+eyebrow: BROWSER INTERNALS · 02
+-->
+<header class="hero">
+<span class="eyebrow">BROWSER INTERNALS · 02</span>
+<h1>What Happens When You Type google.com?</h1>
+<p class="subtitle">Trace 71 ms from DNS to frame submission. This example serializes work browsers often race. It is not a Google benchmark.</p>
+<div class="kpi-row"><div class="kpi"><div class="kpi-num accent">71 ms</div><div class="kpi-lbl">Frame submitted</div></div>
+<div class="kpi"><div class="kpi-num ">54 ms</div><div class="kpi-lbl">Network budget</div></div>
+<div class="kpi"><div class="kpi-num ">15 ms</div><div class="kpi-lbl">Parse to paint</div></div>
+<div class="kpi"><div class="kpi-num ">2,000 µs</div><div class="kpi-lbl">Composite</div></div></div>
+</header>
+<section id="s1" data-toc-title="Timeline">
+<div class="sec-hd"><h2><span class="sec-num">01</span>From hostname to pixels</h2><span class="sec-note">HTTPS navigation</span></div>
+<div class="step-list"><div class="step-row"><div class="step-badge">01</div><div class="step-main"><strong>Resolve the origin</strong><p>The browser misses its address cache. The resolver returns an IP address for google.com.</p></div><div class="step-out">DNS · 14 ms</div></div>
+<div class="step-row"><div class="step-badge">02</div><div class="step-main"><strong>Authenticate a fallback</strong><p>TCP negotiates h2 as a fallback. A cached Alt-Svc hint tells the browser to try QUIC before sending the request.</p></div><div class="step-out">TCP + TLS 1.3 · 22 ms</div></div>
+<div class="step-row"><div class="step-badge">03</div><div class="step-main"><strong>Fetch over QUIC</strong><p>A separate UDP connection negotiates h3 and delivers the critical HTML. HTTP/3 never runs inside the TCP connection.</p></div><div class="step-out">HTTP/3 · 18 ms</div></div>
+<div class="step-row"><div class="step-badge">04</div><div class="step-main"><strong>Build the render tree</strong><p>The parser builds the DOM. Blocking stylesheets must be ready before the engine can resolve the styles needed for this frame.</p></div><div class="step-out">HTML + CSSOM · 9 ms</div></div>
+<div class="step-row"><div class="step-badge">05</div><div class="step-main"><strong>Turn boxes into pixels</strong><p>Layout computes geometry. Paint records drawing commands, then raster workers produce tiles.</p></div><div class="step-out">Layout + Paint · 6 ms</div></div>
+<div class="step-row"><div class="step-badge">06</div><div class="step-main"><strong>Submit the frame</strong><p>The compositor assembles visible tiles into a frame. Display scanout is outside this budget.</p></div><div class="step-out">Composite · 2 ms</div></div></div>
+</section>
+<section id="s2" data-toc-title="Critical path">
+<div class="sec-hd"><h2><span class="sec-num">02</span>Inspect the critical path</h2><span class="sec-note"></span></div>
+<div class="inspector" data-inspector>
+<div class="inspector-rail" role="tablist">
+<button class="inspector-btn active" type="button" data-step="s0"><span class="inspector-idx">01</span><span class="inspector-meta"><strong>Network Handshake</strong><span>0–54 ms</span></span></button>
+<button class="inspector-btn" type="button" data-step="s1"><span class="inspector-idx">02</span><span class="inspector-meta"><strong>Critical Rendering Path</strong><span>54–69 ms</span></span></button>
+<button class="inspector-btn" type="button" data-step="s2"><span class="inspector-idx">03</span><span class="inspector-meta"><strong>GPU Compositing</strong><span>69–71 ms</span></span></button>
+</div><div class="inspector-stage">
+<div class="inspector-panel active" data-step-panel="s0"><h3>Network Handshake</h3><p>A cached Alt-Svc hint can start QUIC immediately. Race TCP as a fallback instead of adding both connection times.</p><div class="inspector-kv"><div class="inspector-kv-item"><div class="inspector-kv-lbl">Serial cost</div><div class="inspector-kv-val">54 ms</div></div>
+<div class="inspector-kv-item"><div class="inspector-kv-lbl">Negotiated ALPN</div><div class="inspector-kv-val">h3</div></div></div></div>
+<div class="inspector-panel" data-step-panel="s1"><h3>Critical Rendering Path</h3><p>An early HTML response can still leave the viewport blank. Look for a late stylesheet before spending time on JavaScript micro-optimizations.</p><div class="inspector-kv"><div class="inspector-kv-item"><div class="inspector-kv-lbl">Tree construction</div><div class="inspector-kv-val">9 ms</div></div>
+<div class="inspector-kv-item"><div class="inspector-kv-lbl">Layout to raster</div><div class="inspector-kv-val">6 ms</div></div></div></div>
+<div class="inspector-panel" data-step-panel="s2"><h3>GPU Compositing</h3><p>A transform on an already rasterized layer can skip layout and paint. A width change usually cannot. Check the frame trace for new paint records.</p><div class="inspector-kv"><div class="inspector-kv-item"><div class="inspector-kv-lbl">Composition</div><div class="inspector-kv-val">2 ms</div></div>
+<div class="inspector-kv-item"><div class="inspector-kv-lbl">60 Hz interval</div><div class="inspector-kv-val">16.67 ms</div></div></div></div>
+<div class="inspector-ft"><span class="inspector-counter" data-inspector-counter>1 / 3</span><div class="inspector-nav"><button class="btn" type="button" data-inspector-prev>← Previous</button><button class="btn" type="button" data-inspector-next>Next →</button></div></div></div></div>
+</section>
+<section id="s3" data-toc-title="Budget">
+<div class="sec-hd"><h2><span class="sec-num">03</span>Where the clock went</h2><span class="sec-note">Network · 76%</span></div>
+<div class="chart-card" data-chart="bar" data-chart-title="Serial stage budget" data-chart-unit="ms" data-chart-items='[{"label":"DNS","value":14},{"label":"TLS","value":22},{"label":"H3","value":18},{"label":"Parse","value":9},{"label":"Paint","value":6},{"label":"GPU","value":2}]'></div><details class="details-box"><summary>HTTP/3 and TLS 1.3 · simplified 1-RTT exchange</summary><div class="details-body"><div class="code-box" data-lang="text"><pre class="code-wrap">Client → Server  QUIC Initial: CRYPTO[ClientHello, SNI=google.com, ALPN=h3]
+Server → Client  Initial: CRYPTO[ServerHello]
+Server → Client  Handshake: EncryptedExtensions(ALPN=h3),
+                 Certificate, CertificateVerify, Finished
+Client → Server  Handshake: Finished
+Client ↔ Server  1-RTT: HTTP/3 control streams, SETTINGS
+Client → Server  Request stream: HEADERS (:method GET, :scheme https,
+                 :authority google.com, :path /)
+Server → Client  HEADERS (:status 200), DATA</pre></div></div></details>
+</section>

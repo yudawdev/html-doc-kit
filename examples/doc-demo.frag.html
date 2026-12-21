@@ -1,0 +1,75 @@
+<!--
+title: HTML-DOC-KIT 样板演示（doc 模板）
+template: doc
+accent: indigo
+eyebrow: EXAMPLE · DOC TEMPLATE
+-->
+<header class="hero">
+  <span class="eyebrow">DEMO · DOC TEMPLATE</span>
+  <h1>单栏技术方案样板页</h1>
+  <p class="subtitle">本页完全由不到 50 行的纯语义片段编译生成：无手写 CSS、无手写 JS，自动支持亮暗主题持久化并自带代码复制与 Tab 切换。</p>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-num accent">~45 行</div><div class="kpi-lbl">Agent 实际编写的片段行数</div></div>
+    <div class="kpi"><div class="kpi-num green">0 行</div><div class="kpi-lbl">手写 CSS 与主题脚本</div></div>
+    <div class="kpi"><div class="kpi-num">按需注入</div><div class="kpi-lbl">仅打包本页用到的组件 CSS</div></div>
+  </div>
+</header>
+
+<nav class="nav-pills" data-auto-toc aria-label="自动章节导航"></nav>
+
+<section id="compare">
+  <div class="sec-hd">
+    <h2><span class="sec-num">01</span>核心能力对比</h2>
+    <span class="sec-note">演示 card + pill + grid-2</span>
+  </div>
+  <div class="grid-2">
+    <div class="card" data-tone="good">
+      <div class="card-hd"><h3 class="card-title">受控输出优势</h3><span class="pill green">推荐</span></div>
+      <ul class="clean-list">
+        <li><strong>样式锁定</strong>：视觉基因来自 <code>tokens.css</code>，零漂移。</li>
+        <li><strong>按需打包</strong>：未用到的组件 CSS 不会进入成品。</li>
+      </ul>
+    </div>
+    <div class="card" data-tone="warn">
+      <div class="card-hd"><h3 class="card-title">使用红线</h3><span class="pill amber">质检拦截</span></div>
+      <ul class="clean-list">
+        <li><strong>禁写 style</strong>：片段中出现 <code>&lt;style&gt;</code> 会直接编译失败。</li>
+        <li><strong>扩展走入库</strong>：新组件放入 <code>components/</code> 后刷新目录。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="usage">
+  <div class="sec-hd">
+    <h2><span class="sec-num">02</span>交互与代码块演示</h2>
+    <span class="sec-note">演示 tabs + code-box + callout + details</span>
+  </div>
+  <div class="tabs-box" data-tabs>
+    <div class="tab-bar">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" type="button" data-tab="build">编译命令</button>
+        <button class="tab-btn" type="button" data-tab="catalog">刷新目录</button>
+      </div>
+      <span class="muted">由 core.js 自动驱动</span>
+    </div>
+    <div class="tab-panel active" data-panel="build">
+      <div class="code-box" data-lang="bash"><pre class="code-wrap">python3 scripts/build_page.py \
+  --in examples/doc-demo.frag.html \
+  --out dist/doc-demo.html</pre></div>
+    </div>
+    <div class="tab-panel" data-panel="catalog">
+      <div class="code-box" data-lang="bash"><pre class="code-wrap">python3 scripts/build_page.py --gen-catalog</pre></div>
+    </div>
+  </div>
+
+  <div class="callout mt-14" data-tone="tip">
+    <div class="callout-title">提示</div>
+    <p>本页所有复制按钮、Tab 切换、自动目录与 <code>localStorage</code> 亮暗主题同步均由 <code>core.js</code> 自动接管。</p>
+  </div>
+
+  <details class="details-box mt-14">
+    <summary>展开查看原生折叠组件示例</summary>
+    <div class="details-body">适合收纳长日志、次要参数表或附录说明，保持主视图干净紧凑。</div>
+  </details>
+</section>

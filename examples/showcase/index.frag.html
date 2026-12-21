@@ -1,0 +1,24 @@
+<!--
+title: Compile documents. Not design lottery.
+template: doc
+accent: emerald
+lang: en
+eyebrow: HTML DOC KIT · SHOWCASE
+-->
+<header class="hero">
+<span class="eyebrow">HTML DOC KIT · SHOWCASE</span>
+<h1>Compile documents. Not design lottery.</h1>
+<p class="subtitle">Write the argument once. Compile it into a standalone page with responsive layouts, dark mode and interactive evidence. No CDN required.</p>
+
+</header>
+<section id="s1" data-toc-title="Gallery">
+<div class="sec-hd"><h2><span class="sec-num">01</span>Three systems to explore</h2><span class="sec-note"></span></div>
+<div class="grid-3"><article class="card"><h3 class="card-title"><a href="./open-source-ai-stack.html">The 2026 Open-Source AI Stack ↗</a></h3><p>Compare inference engines or assemble a local coding stack.</p></article>
+<article class="card"><h3 class="card-title"><a href="./coding-agent-anatomy.html">The Anatomy of an AI Coding Agent ↗</a></h3><p>Replay four decisions and audit the cost of each turn.</p></article>
+<article class="card"><h3 class="card-title"><a href="./how-the-web-works.html">What Happens When You Type google.com? ↗</a></h3><p>Follow a 71 ms navigation from DNS to the compositor.</p></article></div>
+</section>
+<section id="s2" data-toc-title="Quickstart">
+<div class="sec-hd"><h2><span class="sec-num">02</span>Try it in 30 seconds</h2><span class="sec-note">Python 3.9+</span></div>
+<p>From the repository root, compile the agent walkthrough and open the result in your browser.</p><div class="code-box" data-lang="bash"><pre class="code-wrap">python3 scripts/build_page.py --in examples/showcase/coding-agent-anatomy.frag.html --out agent.html --strict
+python3 -m webbrowser -t "file://$PWD/agent.html"</pre></div>
+</section>

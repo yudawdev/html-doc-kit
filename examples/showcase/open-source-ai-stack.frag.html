@@ -1,0 +1,105 @@
+<!--
+title: The 2026 Open-Source AI Stack
+template: map
+accent: emerald
+lang: en
+eyebrow: ENGINEERING ATLAS · 2026
+-->
+<header class="hero">
+<span class="eyebrow">ENGINEERING ATLAS · 2026</span>
+<h1>The 2026 Open-Source AI Stack</h1>
+<p class="subtitle">Trace a request from GPU inference to a coding agent. Pick a workflow, compare projects and copy a shortlist for your next prototype.</p>
+<div class="kpi-row"><div class="kpi"><div class="kpi-num accent">10</div><div class="kpi-lbl">Projects</div></div>
+<div class="kpi"><div class="kpi-num ">6</div><div class="kpi-lbl">Stack layers</div></div>
+<div class="kpi"><div class="kpi-num ">3</div><div class="kpi-lbl">Workflow presets</div></div>
+<div class="kpi"><div class="kpi-num ">2</div><div class="kpi-lbl">Coding agents</div></div></div>
+</header>
+<section id="s1" data-toc-title="Workflows">
+<div class="sec-hd"><h2><span class="sec-num">01</span>Choose a workflow</h2><span class="sec-note">Runtime tags show typical deployments</span></div>
+<div class="filter-bar"><div class="filter-top-row"><div class="preset-bar" data-preset-bar>
+<button class="preset-btn active" type="button" data-preset="all">All Layers</button>
+<button class="preset-btn" type="button" data-preset="p0" data-preset-ids="ollama,aider" data-preset-note="Connect Aider to Ollama on your Mac. Start with a model that fits in unified memory.">Local Apple Silicon</button>
+<button class="preset-btn" type="button" data-preset="p1" data-preset-ids="vllm,sglang,litellm,langfuse" data-preset-note="Choose one inference engine behind LiteLLM. Trace queue time separately from generation.">Production Serving</button>
+<button class="preset-btn" type="button" data-preset="p2" data-preset-ids="openhands,promptfoo,langfuse,mcp" data-preset-note="Replay tasks against a sandboxed agent and compare tool traces with expected outcomes.">Agent Eval Loop</button>
+</div><div class="filter-controls"><div class="view-switch"><button class="view-btn active" type="button" data-view-toggle="grid">Grid</button><button class="view-btn" type="button" data-view-toggle="list">List</button></div><button class="filter-reset-btn" type="button" data-filter-reset>Reset</button></div></div>
+<div class="preset-note" data-preset-note></div>
+<div class="facet-row" data-facet-group="layer"><span class="facet-label">Layer</span><button class="facet-chip active" type="button" data-facet-value="all">All</button>
+<button class="facet-chip" type="button" data-facet-value="inference">Inference</button>
+<button class="facet-chip" type="button" data-facet-value="gateway">Gateway</button>
+<button class="facet-chip" type="button" data-facet-value="retrieval">Retrieval</button>
+<button class="facet-chip" type="button" data-facet-value="evaluation">Evaluation</button>
+<button class="facet-chip" type="button" data-facet-value="agents">Agents</button>
+<button class="facet-chip" type="button" data-facet-value="tools">Tools</button></div>
+<div class="facet-row" data-facet-group="runtime"><span class="facet-label">Runtime</span><button class="facet-chip active" type="button" data-facet-value="all">All</button>
+<button class="facet-chip" type="button" data-facet-value="gpu">GPU</button>
+<button class="facet-chip" type="button" data-facet-value="laptop">Laptop</button>
+<button class="facet-chip" type="button" data-facet-value="server">Server</button></div>
+</div>
+</section>
+<section id="s2" data-toc-title="Projects">
+<div class="sec-hd"><h2><span class="sec-num">02</span>Project directory</h2><span class="sec-note">Select + Compare to build a shortlist</span></div>
+<div class="catalog-grid" data-view="grid"><article class="catalog-item" data-filter-item data-facets="layer:inference runtime:gpu" data-pick-id="vllm" data-pick-label="vLLM" data-pick-cat="Inference" data-pick-desc="Batch concurrent requests and page the KV cache. Benchmark time to first token under load.">
+<div class="catalog-hd"><h3 class="catalog-name">vLLM</h3><span class="dot-badge green">Inference</span></div>
+<p class="catalog-desc">Batch concurrent requests and page the KV cache. Benchmark time to first token under load.</p>
+<div class="catalog-ft"><a class="catalog-link" href="https://vllm.ai" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
+</article>
+<article class="catalog-item" data-filter-item data-facets="layer:inference runtime:laptop" data-pick-id="ollama" data-pick-label="Ollama" data-pick-cat="Inference" data-pick-desc="Run quantized models locally. Leave room in unified memory for a growing context.">
+<div class="catalog-hd"><h3 class="catalog-name">Ollama</h3><span class="dot-badge green">Inference</span></div>
+<p class="catalog-desc">Run quantized models locally. Leave room in unified memory for a growing context.</p>
+<div class="catalog-ft"><a class="catalog-link" href="https://ollama.com" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
+</article>
+<article class="catalog-item" data-filter-item data-facets="layer:inference runtime:gpu" data-pick-id="sglang" data-pick-label="SGLang" data-pick-cat="Inference" data-pick-desc="Reuse shared prompt prefixes across requests. Measure cache hits on real conversations.">
+<div class="catalog-hd"><h3 class="catalog-name">SGLang</h3><span class="dot-badge green">Inference</span></div>
+<p class="catalog-desc">Reuse shared prompt prefixes across requests. Measure cache hits on real conversations.</p>
+<div class="catalog-ft"><a class="catalog-link" href="https://sgl-project.github.io" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
+</article>
+<article class="catalog-item" data-filter-item data-facets="layer:gateway runtime:server" data-pick-id="litellm" data-pick-label="LiteLLM" data-pick-cat="Gateway" data-pick-desc="Route requests through one API. Set a spend ceiling before enabling fallbacks.">
+<div class="catalog-hd"><h3 class="catalog-name">LiteLLM</h3><span class="dot-badge green">Gateway</span></div>
+<p class="catalog-desc">Route requests through one API. Set a spend ceiling before enabling fallbacks.</p>
+<div class="catalog-ft"><a class="catalog-link" href="https://www.litellm.ai" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
+</article>
+<article class="catalog-item" data-filter-item data-facets="layer:retrieval runtime:server" data-pick-id="qdrant" data-pick-label="Qdrant" data-pick-cat="Retrieval" data-pick-desc="Retrieve code by vector similarity. Filter by repository and revision before ranking.">
+<div class="catalog-hd"><h3 class="catalog-name">Qdrant</h3><span class="dot-badge green">Retrieval</span></div>
+<p class="catalog-desc">Retrieve code by vector similarity. Filter by repository and revision before ranking.</p>
+<div class="catalog-ft"><a class="catalog-link" href="https://qdrant.tech" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
+</article>
+<article class="catalog-item" data-filter-item data-facets="layer:evaluation runtime:server" data-pick-id="langfuse" data-pick-label="Langfuse" data-pick-cat="Evaluation" data-pick-desc="Trace model calls and tool spans. Redact prompts before exporting production traces.">
+<div class="catalog-hd"><h3 class="catalog-name">Langfuse</h3><span class="dot-badge green">Evaluation</span></div>
+<p class="catalog-desc">Trace model calls and tool spans. Redact prompts before exporting production traces.</p>
+<div class="catalog-ft"><a class="catalog-link" href="https://langfuse.com" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
+</article>
+<article class="catalog-item" data-filter-item data-facets="layer:evaluation runtime:laptop|server" data-pick-id="promptfoo" data-pick-label="Promptfoo" data-pick-cat="Evaluation" data-pick-desc="Replay a fixed case set in CI. Gate changes on regressions, not just mean scores.">
+<div class="catalog-hd"><h3 class="catalog-name">Promptfoo</h3><span class="dot-badge green">Evaluation</span></div>
+<p class="catalog-desc">Replay a fixed case set in CI. Gate changes on regressions, not just mean scores.</p>
+<div class="catalog-ft"><a class="catalog-link" href="https://www.promptfoo.dev" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
+</article>
+<article class="catalog-item" data-filter-item data-facets="layer:agents runtime:laptop" data-pick-id="aider" data-pick-label="Aider" data-pick-cat="Agents" data-pick-desc="Edit a Git checkout from the terminal. Review the diff before accepting a change.">
+<div class="catalog-hd"><h3 class="catalog-name">Aider</h3><span class="dot-badge green">Agents</span></div>
+<p class="catalog-desc">Edit a Git checkout from the terminal. Review the diff before accepting a change.</p>
+<div class="catalog-ft"><a class="catalog-link" href="https://aider.chat" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
+</article>
+<article class="catalog-item" data-filter-item data-facets="layer:agents runtime:server" data-pick-id="openhands" data-pick-label="OpenHands" data-pick-cat="Agents" data-pick-desc="Run repository tasks in isolated workspaces. Limit each run by time and spend.">
+<div class="catalog-hd"><h3 class="catalog-name">OpenHands</h3><span class="dot-badge green">Agents</span></div>
+<p class="catalog-desc">Run repository tasks in isolated workspaces. Limit each run by time and spend.</p>
+<div class="catalog-ft"><a class="catalog-link" href="https://openhands.dev" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
+</article>
+<article class="catalog-item" data-filter-item data-facets="layer:tools runtime:laptop|server" data-pick-id="mcp" data-pick-label="MCP SDK" data-pick-cat="Tools" data-pick-desc="Expose tools through typed protocol messages. Validate arguments at the server boundary.">
+<div class="catalog-hd"><h3 class="catalog-name">MCP SDK</h3><span class="dot-badge green">Tools</span></div>
+<p class="catalog-desc">Expose tools through typed protocol messages. Validate arguments at the server boundary.</p>
+<div class="catalog-ft"><a class="catalog-link" href="https://modelcontextprotocol.io/docs/sdk" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
+</article></div>
+</section>
+<div class="filter-empty" data-filter-empty><p>No matches. Reset the filters or clear your search.</p></div><section id="s3" data-toc-title="Coverage">
+<div class="sec-hd"><h2><span class="sec-num">03</span>Stack coverage</h2><span class="sec-note">Full directory</span></div>
+<div class="chart-card" data-chart="hbar" data-chart-title="Projects by primary layer" data-chart-unit="projects" data-chart-items='[{"label":"Inference","value":3},{"label":"Gateway","value":1},{"label":"Retrieval","value":1},{"label":"Evaluation","value":2},{"label":"Agents","value":2},{"label":"Tools","value":1}]'></div>
+</section>
+<div class="compare-tray" data-compare-tray data-prompt-prefix="Compare these selected AI developer tools and recommend an integration plan:">
+  <div class="compare-tray-in">
+    <div class="compare-chips" data-compare-chips></div>
+    <div class="compare-actions">
+      <button class="btn" type="button" data-compare-open>Side-by-Side</button>
+      <button class="btn btn-primary" type="button" data-compare-copy>Copy Prompt</button>
+      <button class="filter-reset-btn" type="button" data-compare-clear>Clear</button>
+    </div>
+  </div>
+</div>

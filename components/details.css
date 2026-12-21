@@ -1,0 +1,40 @@
+/*
+@component details
+@summary 原生折叠明细块（收纳长日志、次要配置或完整附录，零 JS 开销）
+@triggers .details-box, <details
+@example <details class="details-box"><summary>展开详细说明</summary><div class="details-body">附录正文</div></details>
+*/
+details.details-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+details.details-box > summary {
+  padding: 12px 16px;
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--subtle);
+}
+details.details-box > summary::-webkit-details-marker { display: none; }
+details.details-box > summary::after {
+  content: "▸";
+  margin-left: auto;
+  font-family: var(--mono);
+  color: var(--ink3);
+  transition: transform 0.15s ease-out;
+}
+details.details-box[open] > summary::after { transform: rotate(90deg); }
+.details-body {
+  padding: 14px 16px;
+  border-top: 1px solid var(--line);
+  color: var(--ink2);
+  font-size: 13px;
+}

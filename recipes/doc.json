@@ -1,0 +1,54 @@
+{
+  "id": "doc",
+  "kind": "template",
+  "title": "doc — 双栏现代技术文档骨架",
+  "summary": "max-width 1240px，左侧吸顶章节导览 + Scroll-Spy + 顶栏进度条与亮暗主题同步。",
+  "keep": [
+    "tokens.css 主题变量体系（--bg / --surface / --ink / --accent / --line）与 [data-theme=\"dark\"] 亮暗切换契约",
+    "顶栏 [data-theme-toggle]、[data-read-progress] 与侧边 [data-auto-toc] / data-toc-item-class 挂载点",
+    "双栏响应式断点（@media (max-width: 960px) 退化为单栏、侧栏取消 sticky 改为横向 wrap）",
+    "禁用正文内手写 <style>/<script>/外链资源，保持单文件离线自包含"
+  ],
+  "change": [
+    "片段顶部元数据注释：title / template: doc / accent (indigo|emerald|slate) / eyebrow",
+    "主体插槽 {{body}}：按 <header class=\"hero\"> + 多个 <section id=\"...\" data-toc-title=\"简短标题\"> 组织内容",
+    "按需组合 CATALOG.md 组件（inspector / kpi / card / flow / table / chart / details），由 build_page.py 自动按需注入 CSS"
+  ],
+  "check": [
+    "运行 build_page.py --in <frag> --out <html > --qa 确认 0 JS 报错、1440px & 390px 零横向溢出",
+    "切换 Light ↔ Dark 主题确认顶栏、侧栏激活态、内联 SVG（var(--*)）对比度清晰无隐身字",
+    "滚动页面确认左侧目录 Scroll-Spy 高亮与顶栏进度条同步，且长标题均已设 data-toc-title 防截断"
+  ],
+  "entry_points": [
+    {
+      "label": "双栏网格与吸顶侧栏",
+      "file": "templates/doc.html",
+      "pattern": ".tpl-doc-layout {",
+      "note": "仅调整全局宽度或侧栏比例时查阅；日常写文档不动模板"
+    },
+    {
+      "label": "移动端 960px 响应式退化",
+      "file": "templates/doc.html",
+      "pattern": "@media (max-width: 960px)",
+      "note": "keep：确保 390px 移动端不横向溢出"
+    },
+    {
+      "label": "正文插槽 {{body}} 与自动 TOC 锚点",
+      "file": "templates/doc.html",
+      "pattern": "{{body}}",
+      "note": "change：片段正文注入点；每个 section[id] 自动生成侧栏条目"
+    },
+    {
+      "label": "Scroll-Spy 与阅读进度条脚本",
+      "file": "core.js",
+      "pattern": "var tocs = Array.prototype.slice.call(document.querySelectorAll(\"[data-auto-toc]\"))",
+      "note": "keep：依赖 section[id] h2 与 data-toc-title 属性"
+    },
+    {
+      "label": "亮暗主题与持久化切换开关",
+      "file": "core.js",
+      "pattern": "var themeBtns = document.querySelectorAll(\"[data-theme-toggle]\")",
+      "note": "keep：勿改 localStorage/主题切换契约"
+    }
+  ]
+}

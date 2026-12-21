@@ -1,0 +1,141 @@
+/*
+@theme ft-salmon
+@summary Iconic Financial Times salmon paper, claret & oxford teal financial semantics, authoritative serif headlines, crisp ledger tables
+@default_mode light
+@best_for Trading journals, market analysis, financial teardowns, business model memos
+*/
+
+[data-theme-preset="ft-salmon"] {
+  --bg: #fff1e5;
+  --surface: #fff7f0;
+  --subtle: #f6e3d3;
+  --ink: #1a1816;
+  --ink2: #4d453f;
+  --ink3: #7c7066;
+  --line: #dec8b6;
+  --line-strong: #1a1816;
+  --topbar-bg: rgba(255, 241, 229, 0.9);
+
+  --accent: #990f3d;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(153, 15, 61, 0.09);
+  --accent-ink: #7a0b30;
+  --hero-glow: transparent;
+  --hero-dot: transparent;
+  --hero-grad: none;
+
+  --green: #0d7680;
+  --green-bg: rgba(13, 118, 128, 0.09);
+  --green-bd: rgba(13, 118, 128, 0.3);
+  --amber: #a85c00;
+  --red: #990f3d;
+  --blue: #0f5499;
+
+  --chart-1: #990f3d;
+  --chart-2: #0d7680;
+  --chart-3: #0f5499;
+  --chart-4: #c77c2e;
+
+  --shadow: none;
+  --shadow-hover: none;
+  --card-shine: none;
+  --radius: 2px;
+  --serif: Georgia, "Iowan Old Style", "Times New Roman", "Songti SC", serif;
+}
+
+[data-theme-preset="ft-salmon"][data-theme="dark"] {
+  --bg: #1b1411;
+  --surface: #231a16;
+  --subtle: #2e221d;
+  --ink: #fae9dc;
+  --ink2: #cbb6a6;
+  --ink3: #998374;
+  --line: rgba(250, 233, 220, 0.16);
+  --line-strong: rgba(250, 233, 220, 0.65);
+  --topbar-bg: rgba(27, 20, 17, 0.9);
+
+  --accent: #e86b8b;
+  --accent-fg: #1b1411;
+  --accent-soft: rgba(232, 107, 139, 0.15);
+  --accent-ink: #f5a3b8;
+
+  --green: #4cc2cc;
+  --amber: #f0ad56;
+  --red: #e86b8b;
+  --blue: #6aa9e8;
+  --chart-1: #e86b8b;
+  --chart-2: #4cc2cc;
+  --chart-3: #6aa9e8;
+  --chart-4: #f0ad56;
+}
+
+[data-theme-preset="ft-salmon"] .tpl-doc-top,
+[data-theme-preset="ft-salmon"] .tpl-map-top {
+  border-bottom: 1px solid var(--line-strong);
+}
+
+[data-theme-preset="ft-salmon"] .hero {
+  background: transparent;
+  border: none;
+  border-top: 4px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  padding: 26px 0 22px;
+  box-shadow: none;
+}
+[data-theme-preset="ft-salmon"] .hero::before { display: none; }
+
+[data-theme-preset="ft-salmon"] .eyebrow {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+[data-theme-preset="ft-salmon"] .eyebrow::before { display: none; }
+
+[data-theme-preset="ft-salmon"] .hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(32px, 4.1vw, 46px);
+  font-weight: 700;
+  line-height: 1.1;
+  background: none;
+  -webkit-text-fill-color: var(--ink);
+  color: var(--ink);
+}
+[data-theme-preset="ft-salmon"] .hero h1 em {
+  font-style: italic;
+  color: var(--accent);
+  -webkit-text-fill-color: var(--accent);
+}
+[data-theme-preset="ft-salmon"] .subtitle {
+  font-family: var(--serif);
+  font-size: 16.5px;
+}
+
+[data-theme-preset="ft-salmon"] .sec-hd {
+  border-bottom: 1px solid var(--line-strong);
+}
+[data-theme-preset="ft-salmon"] .sec-hd h2 {
+  font-family: var(--serif);
+  font-size: 22px;
+}
+[data-theme-preset="ft-salmon"] .sec-num {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border: none;
+  border-radius: 0;
+}
+
+[data-theme-preset="ft-salmon"] .card,
+[data-theme-preset="ft-salmon"] .table-wrap,
+[data-theme-preset="ft-salmon"] .inspector,
+[data-theme-preset="ft-salmon"] .catalog-item,
+[data-theme-preset="ft-salmon"] .waterfall-box {
+  border-radius: 2px;
+  box-shadow: none;
+}
+[data-theme-preset="ft-salmon"] .table-wrap th {
+  border-bottom: 2px solid var(--line-strong);
+}

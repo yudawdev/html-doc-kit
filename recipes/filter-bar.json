@@ -1,0 +1,36 @@
+{
+  "id": "filter-bar",
+  "kind": "component",
+  "title": "filter-bar — 多维分面筛选与场景预设条",
+  "summary": "组合场景预设条（data-preset-bar）+ 多维分面芯片（data-facet-group）+ 视图切换，与 map 搜索框联动。",
+  "keep": [
+    ".filter-bar 容器与 [data-preset-bar] / [data-facet-group] / [data-facet-value] 交互协议",
+    "默认全选按钮（data-preset=\"all\" / data-facet-value=\"all\"）的 .active 初始态",
+    "自动隐藏空章节与重置筛选状态机（core.js 内置）",
+    "tokens.css 按钮边框、悬停态与 --accent 激活色"
+  ],
+  "change": [
+    "场景预设按钮：data-preset、data-preset-ids=\"id1,id2\" 与 data-preset-note 推荐语",
+    "分面分组名 data-facet-group=\"<group>\" 与各芯片 data-facet-value=\"<val>\"（须与条目 data-facets 匹配）",
+    "分组中文标签 .facet-label 与按钮展示文案"
+  ],
+  "check": [
+    "点击每个预设按钮与分面芯片，确认条目数量正确收敛、空章节自动隐藏、点『全部』可完整还原",
+    "与 map 顶部搜索框组合筛选，确认 AND 交集生效且无报错",
+    "390px 移动端确认芯片自动 flex-wrap 换行不横向溢出，Light ↔ Dark 激活态对比度清晰"
+  ],
+  "entry_points": [
+    {
+      "label": "筛选条与预设按钮样式",
+      "file": "components/filter-bar.css",
+      "pattern": ".filter-bar {",
+      "note": "keep：flex-wrap 保证窄屏多芯片自动折行"
+    },
+    {
+      "label": "分面与预设联动引擎",
+      "file": "core.js",
+      "pattern": "var facetGroups = Array.prototype.slice.call(document.querySelectorAll(\"[data-facet-group]\"))",
+      "note": "keep：data-facet-group 键值自动转小写匹配 data-facets"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+/*
+@component callout
+@summary 语义提示块（支持 data-tone="info|tip|warn|danger"，默认 info 主色）
+@triggers .callout
+@example <div class="callout" data-tone="warn"><div class="callout-title">注意事项</div><p>说明内容。</p></div>
+*/
+.callout {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+}
+.callout[data-tone="tip"] {
+  background: var(--green-bg);
+  border-color: var(--green-bd);
+}
+.callout[data-tone="warn"] {
+  background: var(--amber-bg);
+  border-color: var(--amber-bd);
+}
+.callout[data-tone="danger"] {
+  background: var(--red-bg);
+  border-color: var(--red-bd);
+}
+.callout-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--accent-ink);
+  margin: 0 0 4px;
+}
+.callout[data-tone="tip"] .callout-title { color: var(--green); }
+.callout[data-tone="warn"] .callout-title { color: var(--amber); }
+.callout[data-tone="danger"] .callout-title { color: var(--red); }
+.callout p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink2);
+}

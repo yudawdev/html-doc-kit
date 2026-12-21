@@ -1,0 +1,27 @@
+<!--
+title: Q3 API Latency Postmortem
+template: doc
+accent: indigo
+-->
+
+<header class="hero">
+  <div class="badge">POSTMORTEM</div>
+  <h1>Q3 API Latency Postmortem</h1>
+  <p class="subtitle">Incident summary and mitigation plan for checkout gateway timeouts.</p>
+</header>
+
+<style>
+  .custom-banner {
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    color: #fff;
+    padding: 20px;
+    border-radius: 12px;
+  }
+</style>
+
+<section id="summary" data-toc-title="Summary">
+  <h2>Incident Summary</h2>
+  <div class="card custom-banner">
+    <p>Checkout p99 latency spiked to 4.2s for 14 minutes after a connection pool misconfiguration.</p>
+  </div>
+</section>

@@ -1,0 +1,26 @@
+<!--
+title: Multi-Region Failover Runbook
+template: doc
+accent: emerald
+-->
+
+<header class="hero">
+  <div class="badge">RUNBOOK</div>
+  <h1>Multi-Region Failover Runbook</h1>
+  <p class="subtitle">Step-by-step traffic shift procedures for regional outages.</p>
+</header>
+
+<section id="steps" data-toc-title="Failover">
+  <h2>Failover Procedure</h2>
+  <div class="card">
+    <h3>Complete Regional Evacuation Checklist</h3>
+    <ul>
+      <li>Confirm primary region health probes have failed for three consecutive 30-second intervals.</li>
+      <li>Notify the incident commander and open a dedicated war-room channel for live telemetry updates.</li>
+      <li>Drain ingress traffic weights in the global load balancer from 100 percent down to zero over two minutes.</li>
+      <li>Promote the standby database cluster in us-east-2 and verify replication lag has reached zero seconds.</li>
+      <li>Rotate read-only connection strings in the service mesh and flush stale DNS entries across edge nodes.</li>
+      <li>Run synthetic checkout transactions against the secondary region and confirm error rates stay below 0.1 percent.</li>
+    </ul>
+  </div>
+</section>

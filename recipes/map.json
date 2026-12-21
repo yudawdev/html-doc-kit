@@ -1,0 +1,48 @@
+{
+  "id": "map",
+  "kind": "template",
+  "title": "map — 宽屏速查地图骨架",
+  "summary": "max-width 1320px，内置顶部实时关键词过滤条、计数徽标、侧边自动目录与亮暗主题同步。",
+  "keep": [
+    "顶栏 [data-filter-input] 搜索框、[data-filter-count] 计数器与 [data-theme-toggle] 挂载点",
+    "侧边 [data-auto-toc] 目录与 960px 单栏响应式断点",
+    "tokens.css 语义色与 [data-theme=\"dark\"] 亮暗主题同步（含输入框 focus ring）",
+    "与 filter-bar / catalog / compare-tray 联动的 data-filter-item 隐藏空章节机制"
+  ],
+  "change": [
+    "片段顶部元数据注释：title / template: map / accent (indigo|emerald|slate)",
+    "主体插槽 {{body}}：为每个可检索条目加 data-filter-item（可选 data-facets=\"k:v1|v2\" 与 data-pick-id）",
+    "搭配 filter-bar（场景预设 + 分面筛选）与 catalog（卡/表双视图）组织高密条目"
+  ],
+  "check": [
+    "运行 build_page.py --in <frag> --out <html> --qa 验证 1440px & 390px 零横向溢出、0 JS 报错",
+    "在顶部搜索框输入关键词，验证 [data-filter-count] 实时更新且空章节自动隐藏",
+    "切换 Light ↔ Dark 主题确认搜索框边框、占位符、侧栏与卡片对比度正常"
+  ],
+  "entry_points": [
+    {
+      "label": "宽屏网格与 960px 响应式断点",
+      "file": "templates/map.html",
+      "pattern": ".tpl-map-layout {",
+      "note": "keep：维持 228px 侧栏 + 1fr 宽屏主体骨架"
+    },
+    {
+      "label": "顶部实时搜索框与计数器",
+      "file": "templates/map.html",
+      "pattern": "data-filter-input",
+      "note": "keep：与 core.js 过滤引擎绑定"
+    },
+    {
+      "label": "正文插槽 {{body}}",
+      "file": "templates/map.html",
+      "pattern": "{{body}}",
+      "note": "change：放入 filter-bar + 带 data-filter-item 的章节与 catalog"
+    },
+    {
+      "label": "关键词 + 分面 + 预设联动引擎",
+      "file": "core.js",
+      "pattern": "var filterInput = document.querySelector(\"[data-filter-input]\")",
+      "note": "keep：勿破坏 data-filter-item / data-facets 约定"
+    }
+  ]
+}
