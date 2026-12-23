@@ -216,13 +216,15 @@ class FragmentAuditParser(HTMLParser):
             worst = max(self.dense_blocks, key=lambda x: x[1])
             out.append(
                 f"Text density: {len(self.dense_blocks)} <p>/<li> block(s) exceed {MAX_PARAGRAPH_CHARS} chars "
-                f"(max {worst[1]} chars: '{worst[2]}…'); split into short clauses or move detail to <details>."
+                f"(max {worst[1]} chars: '{worst[2]}…'); split into clear short paragraphs/bullets or move reference detail to <details> "
+                f"(do not compress into cryptic jargon by dropping context, subjects, or examples)."
             )
         if self.dense_cards:
             worst = max(self.dense_cards, key=lambda x: x[0])
             out.append(
                 f"Card density: {len(self.dense_cards)} .card block(s) exceed {MAX_CARD_CHARS} visible chars "
-                f"(max {worst[0]} chars: '{worst[1]}…'); split cards or collapse code/notes."
+                f"(max {worst[0]} chars: '{worst[1]}…'); split into separate cards or move supporting notes to <details> "
+                f"(never strip clarity or examples just to fit one card)."
             )
         if self.bloated_open_details:
             out.append(

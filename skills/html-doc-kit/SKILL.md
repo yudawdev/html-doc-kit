@@ -36,6 +36,10 @@ description: >
    - `theme_key` configures the `localStorage` persistence key (priority: `--theme-key` CLI > `HTML_DOC_THEME_KEY` env > fragment `theme_key` > default `html_doc_theme`).
    - Output semantic body markup only—no `<!DOCTYPE>`, `<html>`, `<head>`, `<body>`, `<style>`, or `<script>`.
    - Add `data-toc-title="Short Label"` on `<section id="...">` elements whose `<h2>` exceeds 16 characters so the sticky sidebar stays compact.
+   - **Write for a human reader first (progressive disclosure)**:
+     - Lead with plain-language context (what problem is being solved, the core mechanism, and at least one concrete example) before diving into critiques, tables, or collapsed details.
+     - Match components to true semantic relationships: use `.flow-row` only for genuine sequential steps, `.grid-2`/`.table-wrap` for parallel points, and `.inspector` only after giving an at-a-glance overview. Keep KPIs optional—never pad filler metrics.
+     - **Anti-jargon rule**: If `--strict` reports a density warning, split into shorter sentences/cards or move reference appendices into `<details>`. Never fix a density warning by compressing natural prose into cryptic telegraphic jargon or dropping subjects, definitions, and examples.
 
 3. **Compile & pass Layer 1 Static Quality Gates**
    ```bash
