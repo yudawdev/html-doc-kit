@@ -2,23 +2,23 @@
 
 **编译文档，而不是视觉抽盲盒。**
 
-[English](./README.md) · [案例展厅](./docs-site/index.html) · [贡献指南](./CONTRIBUTING.md) · [更新日志](./CHANGELOG.md)
+[English](./README.md) · [案例展厅](./docs-site/index.html) · [主题路线图](./docs/THEME-ROADMAP.md) · [贡献指南](./CONTRIBUTING.md) · [更新日志](./CHANGELOG.md)
 
-面向 AI Coding Agent 的确定性 HTML 文档编译器与双层视觉质检门禁。只写干净的语义片段，一键编译为零依赖、单文件自包含 HTML，自动保障亮暗主题与桌面/移动端响应式排版。
+面向 AI Coding Agent 的确定性 HTML 文档编译器、**10 套精选视觉主题**与双层视觉/交互质检门禁。只写干净的语义片段，一键编译为零依赖、单文件自包含 HTML，自动保障亮暗主题与桌面/移动端响应式排版。
 
-![4 格视觉 QA 审片图](./assets/showcase-stack-qa.png)
+![10 套视觉主题同题对比总览](./assets/themes-10-gallery.png)
 
 ---
 
 ## 为什么做 HTML Doc Kit
 
-AI Coding Agent 擅长梳理技术内容，但一旦把空白的 `<style>` 标签交给它，排版质量就会沦为「视觉抽盲盒」。HTML Doc Kit 主动收回无约束的 CSS 自由度，用确定性编译器、受控组件库与自动化视觉质检，稳稳托住每一次交付的下限。
+AI Coding Agent 擅长梳理技术内容，但一旦把空白的 `<style>` 标签交给它，排版质量就会沦为「视觉抽盲盒」。HTML Doc Kit 主动收回无约束的 CSS 自由度，用确定性编译器、**10 套零撞车工作室级主题**、**16 个语义组件**与自动化视觉质检，稳稳托住每一次交付的下限。
 
 | 方案 | 视觉一致性 | 移动端与暗黑模式 | 交付产物 |
 | :--- | :--- | :--- | :--- |
 | **AI 裸写 HTML** | 视觉抽盲盒——滥用渐变紫、卡片臃肿、大段文字墙 | 移动端频繁横向溢出；暗黑模式缺失或对比度崩坏 | 不可复用的一次性页面 |
 | **静态模板** | 结构僵化，难以适配 RFC、事故复盘或交互式图谱 | 手改 CSS 极易破坏响应式布局 | 繁琐的样板代码 |
-| **HTML Doc Kit** | **确定性编译器**——2 套布局模板、15 个语义组件、严格 Lint | **双层 QA 门禁**——静态 Lint + 4 格无头视觉审片 | **单文件自包含 ~60–80 KB HTML** |
+| **HTML Doc Kit** | **确定性编译器**——2 套模板、**10 套视觉主题**、**16 个组件**、严格 Lint | **双层 QA 门禁**——静态 Lint + 4 格无头视觉与交互点击回归 | **单文件自包含 ~70–88 KB HTML** |
 
 ---
 
@@ -30,14 +30,50 @@ AI Coding Agent 擅长梳理技术内容，但一旦把空白的 `<style>` 标�
 # 1. 生成一份可直接通过 --strict 校验的起手片段
 python3 scripts/build_page.py --init /tmp/my-rfc.frag.html
 
-# 2. 编译为单文件自包含 HTML，并开启严格模式 Lint
-python3 scripts/build_page.py --in /tmp/my-rfc.frag.html --out /tmp/my-rfc.html --strict
+# 2. 任选 10 套视觉主题之一编译为单文件 HTML，并开启严格 Lint
+python3 scripts/build_page.py \
+  --in /tmp/my-rfc.frag.html \
+  --out /tmp/my-rfc.html \
+  --theme obsidian-signal \
+  --strict
 
-# 可选：运行 4 格无头视觉 QA（桌面/手机 × 亮色/暗色）
-python3 scripts/build_page.py --in /tmp/my-rfc.frag.html --out /tmp/my-rfc.html --strict --qa
+# 3. 一键切换视觉风格——原语义片段一个字不用改
+python3 scripts/build_page.py \
+  --in /tmp/my-rfc.frag.html \
+  --out /tmp/my-rfc-paper.html \
+  --theme editorial-paper \
+  --strict
+
+# 可选：运行 4 格无头视觉 + 全按钮点击回归 QA
+python3 scripts/build_page.py \
+  --in /tmp/my-rfc.frag.html \
+  --out /tmp/my-rfc.html \
+  --theme blueprint-cad \
+  --strict --qa
 ```
 
-编译产物按需内联 frontmatter 声明的组件 CSS/JS——无外部 CDN 依赖、无前端构建链，双击即可离线打开。
+编译产物按需内联片段实际用到的组件 CSS/JS 与所选主题皮肤——无外部 CDN 依赖、无前端构建链，双击即可离线打开。
+
+---
+
+## 10 套一等公民视觉主题（`--theme`）
+
+每套主题均围绕独立的**材质、字型与排版节奏**设计（绝非简单换强调色），全部支持亮/暗双模式切换并通过 `0px` 移动端溢出 QA。后续 12 套候补主题规划详见 [docs/THEME-ROADMAP.md](./docs/THEME-ROADMAP.md)。
+
+| # | 主题参数（`--theme`） | 默认模式 | 视觉调性与代表材质 | 同题交互 Demo |
+| :---: | :--- | :---: | :--- | :---: |
+| 01 | `editorial-paper` | `light` | 暖棉纸质底、衬线大标题与朱红斜体强调（Stripe Press × NYT） | [在线试看](./docs-site/themes/editorial-paper.html) |
+| 02 | `swiss-grid` | `light` | 外露 2px 结构黑线、零圆角、超大粗黑数字与安全橙（Teenage Engineering） | [在线试看](./docs-site/themes/swiss-grid.html) |
+| 03 | `obsidian-signal` | `dark` | 深黑石墨、薄荷绿环境光晕与斜体衬线关键词（Linear × Raycast） | [在线试看](./docs-site/themes/obsidian-signal.html) |
+| 04 | `liquid-glass` | `dark` | 漫反射极光底、28px 毛玻璃折射面板与双层高光描边（iOS 26 / visionOS） | [在线试看](./docs-site/themes/liquid-glass.html) |
+| 05 | `blueprint-cad` | `dark` | 普鲁士蓝底、双刻度毫米工程坐标网与十字准星（Aerospace CAD） | [在线试看](./docs-site/themes/blueprint-cad.html) |
+| 06 | `phosphor-crt` | `dark` | 复古琥珀磷光终端、细腻扫描线与浅色绿条电脑纸（Hacker News 极客风） | [在线试看](./docs-site/themes/phosphor-crt.html) |
+| 07 | `ceramic-bento` | `light` | 珍珠白陶瓷与哑光钛黑、24px 柔光圆角卡片与钴蓝点缀（Apple 规格页风） | [在线试看](./docs-site/themes/ceramic-bento.html) |
+| 08 | `ft-salmon` | `light` | 标志性鲑鱼粉纸底、酒红/牛津青财经语义与账本表格（Financial Times） | [在线试看](./docs-site/themes/ft-salmon.html) |
+| 09 | `risograph-zine` | `light` | 非涂布纸质感、钴蓝 × 荧光珊瑚红双色油墨与硬偏移阴影（孔版印刷风） | [在线试看](./docs-site/themes/risograph-zine.html) |
+| 10 | `kyoto-washi` | `light` | 京都和纸 × 墨韵明朝衬线与朱红印章，深色自动切换黑漆金缮风 | [在线试看](./docs-site/themes/kyoto-washi.html) |
+
+*（省略 `--theme` 时回退极简 `default` 基准皮肤，支持 `--accent indigo | emerald | slate`。）*
 
 ---
 
@@ -45,8 +81,8 @@ python3 scripts/build_page.py --in /tmp/my-rfc.frag.html --out /tmp/my-rfc.html 
 
 HTML Doc Kit 通过**双层质检门禁**把控质量：
 
-1. **第一层 · 静态 Lint（`--check` / `--strict`）**：拦截内联 `<style>` / `<script>`、完整文档壳、未注册组件、超长文字墙、臃肿卡片、外部 CDN 资源与硬编码 AI 紫。
-2. **第二层 · 无头视觉 QA（`--qa`）**：在 **桌面端 (1440px) × 移动端 (390px) × 亮/暗主题** 四个视口下实测渲染，断言 `0px` 横向溢出与零控制台报错，并拼出 4 格 Contact Sheet 供人工一眼终审。
+1. **第一层 · 静态 Lint（`--check` / `--strict`）**：拦截内联 `<style>` / `<script>`、完整文档壳、未注册组件/主题、超长文字墙、臃肿卡片、外部 CDN 资源与硬编码 AI 紫。
+2. **第二层 · 无头视觉与交互 QA（`--qa`）**：在 **桌面端 (1440px) × 移动端 (390px) × 亮/暗主题** 下实测渲染，自动点遍页面所有预设/筛选/Tab/瀑布流交互控件断言零报错且无按钮文字被擦空，校验 `0px` 横向溢出并拼出 4 格 Contact Sheet 供一眼终审。
 
 | 修复前 — 被 QA 拦截 (`FAIL`) | 修复后 — 校验通过 (`PASS`) |
 | :---: | :---: |
@@ -65,20 +101,21 @@ python3 tests/run_fixtures.py --with-qa
 
 ## 案例展厅（Showcase Gallery）
 
-`docs-site/` 下的所有案例均由 `examples/showcase/*.frag.html` 直接编译，并通过 `--strict --qa` 全量验收。
+`docs-site/` 下的旗舰案例与 10 套主题展示页均由 `examples/showcase/*.frag.html` 直接编译，并通过 `--strict --qa` 全量验收。
 
-| 文档案例 | 编译产物 | 体积 | 模板与组件亮点 |
+| 文档案例 | 编译产物 | 体积 | 主题与组件亮点 |
 | :--- | :--- | :---: | :--- |
-| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](./docs-site/open-source-ai-stack.html) | 80.9 KB | 工作流预设、双维筛选、并排比较 |
-| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](./docs-site/coding-agent-anatomy.html) | 74.2 KB | 交互回放、成本明细、工具调用记录 |
-| **What Happens When You Type google.com?** | [how-the-web-works.html](./docs-site/how-the-web-works.html) | 72.9 KB | 网络握手、渲染时序、延迟预算 |
+| **展厅首页 & 10 主题总览** | [index.html](./docs-site/index.html) | 69.2 KB | `obsidian-signal` · 3 篇旗舰案例 + 10 套主题同题直达 |
+| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](./docs-site/open-source-ai-stack.html) | 87.4 KB | `map` + `ceramic-bento` · 工作流预设、双维筛选、并排对比托盘 |
+| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](./docs-site/coding-agent-anatomy.html) | 81.6 KB | `doc` + `editorial-paper` · 分步检视器、Token 账本、JSON 调用轨迹 |
+| **What Happens When You Type google.com?** | [how-the-web-works.html](./docs-site/how-the-web-works.html) | 80.8 KB | `doc` + `obsidian-signal` · 交互式 **`waterfall` 瀑布流**、关键路径检视、延迟预算 |
 
 <details>
-<summary>展开查看 Agent 与浏览器案例的审片图</summary>
+<summary>展开查看 3 篇旗舰案例的 4 格视觉审片图</summary>
 
-| Coding Agent | Browser |
-| :---: | :---: |
-| ![Agent QA](./assets/showcase-agent-qa.png) | ![Browser QA](./assets/showcase-web-qa.png) |
+| Open-Source AI Stack (`ceramic-bento`) | Coding Agent (`editorial-paper`) | Browser Waterfall (`obsidian-signal`) |
+| :---: | :---: | :---: |
+| ![Stack QA](./assets/showcase-stack-qa.png) | ![Agent QA](./assets/showcase-agent-qa.png) | ![Browser QA](./assets/showcase-web-qa.png) |
 
 </details>
 
@@ -90,10 +127,10 @@ python3 tests/run_fixtures.py --with-qa
 
 - **插件清单**：根目录直接提供 `.claude-plugin/plugin.json`（Claude Code）与 `.cursor-plugin/plugin.json`（Cursor）。
 - **Agent Skill**：`skills/html-doc-kit/` 包含：
-  - [`SKILL.md`](./skills/html-doc-kit/SKILL.md) — 指导 Agent 编写语义片段、执行 `--strict` 编译并人工复核 `--qa` 审片图的标准流程。
-  - [`CATALOG.md`](./skills/html-doc-kit/CATALOG.md) — 自动生成的组件目录与用法契约（通过 `python3 scripts/build_page.py --gen-catalog` 同步）。
+  - [`SKILL.md`](./skills/html-doc-kit/SKILL.md) — 指导 Agent 选择模板与主题、编写语义片段、执行 `--strict` 编译并复核 `--qa` 审片图的标准流程。
+  - [`CATALOG.md`](./skills/html-doc-kit/CATALOG.md) — 自动生成的目录与契约，涵盖 2 套模板、10 套视觉主题、16 个组件与 5 份迁移契约（通过 `python3 scripts/build_page.py --gen-catalog` 同步）。
 
-接入后，AI Coding Agent 会自动改写受控语义片段而非手写 CSS，并在交付前跑通严格 Lint 与 4 格视觉 QA。
+接入后，AI Coding Agent 会自动改写受控语义片段而非手写 CSS，按需套用 `--theme` 视觉皮肤，并在交付前跑通严格 Lint 与 4 格视觉 QA。
 
 ---
 
@@ -117,7 +154,7 @@ python3 tests/run_fixtures.py --with-qa
 
 为了保持小巧、克制与可预测，HTML Doc Kit 明确拒绝以下方向：
 
-- **不做主题市场** — 只维护一套高可读性设计系统（提供 `indigo`、`emerald`、`slate` 三种强调色），不提供无止境的换肤开关。
+- **不做开放式主题市场与 CSS 膨胀** — 仅精选 10 套零撞车的高辨识度工作室级主题通过 `--theme` 确定性编译，拒绝无止境的样式微调旋钮。
 - **不做所见即所得编辑器** — 片段就是纯文本语义 HTML，天然适合人类与 AI Coding Agent 协作，并用 Git 进行版本管理。
 - **不做 PDF / PPT / DOCX 导出地狱** — 专注把交互式单文件网页文档做到极致。
 

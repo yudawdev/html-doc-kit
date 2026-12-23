@@ -6,6 +6,8 @@ on:
     paths:
       - "docs-site/**"
       - "examples/showcase/**"
+      - "themes/**"
+      - "components/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 

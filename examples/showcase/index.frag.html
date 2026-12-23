@@ -1,24 +1,82 @@
 <!--
 title: Compile documents. Not design lottery.
 template: doc
+theme: obsidian-signal
 accent: emerald
 lang: en
 eyebrow: HTML DOC KIT · SHOWCASE
 -->
 <header class="hero">
 <span class="eyebrow">HTML DOC KIT · SHOWCASE</span>
-<h1>Compile documents. Not design lottery.</h1>
-<p class="subtitle">Write the argument once. Compile it into a standalone page with responsive layouts, dark mode and interactive evidence. No CDN required.</p>
-
+<h1>Compile documents. Not <em>design lottery</em>.</h1>
+<p class="subtitle">Write one semantic fragment. Compile it into a standalone page across 10 curated studio themes with zero CDN dependencies.</p>
+<div class="kpi-row">
+<div class="kpi"><div class="kpi-num accent">10</div><div class="kpi-lbl">Studio themes</div></div>
+<div class="kpi"><div class="kpi-num">16</div><div class="kpi-lbl">Semantic components</div></div>
+<div class="kpi"><div class="kpi-num">2</div><div class="kpi-lbl">Layout templates</div></div>
+<div class="kpi"><div class="kpi-num green">0px</div><div class="kpi-lbl">Mobile overflow QA</div></div>
+</div>
 </header>
-<section id="s1" data-toc-title="Gallery">
-<div class="sec-hd"><h2><span class="sec-num">01</span>Three systems to explore</h2><span class="sec-note"></span></div>
-<div class="grid-3"><article class="card"><h3 class="card-title"><a href="./open-source-ai-stack.html">The 2026 Open-Source AI Stack ↗</a></h3><p>Compare inference engines or assemble a local coding stack.</p></article>
-<article class="card"><h3 class="card-title"><a href="./coding-agent-anatomy.html">The Anatomy of an AI Coding Agent ↗</a></h3><p>Replay four decisions and audit the cost of each turn.</p></article>
-<article class="card"><h3 class="card-title"><a href="./how-the-web-works.html">What Happens When You Type google.com? ↗</a></h3><p>Follow a 71 ms navigation from DNS to the compositor.</p></article></div>
+
+<section id="s1" data-toc-title="Flagship Demos">
+<div class="sec-hd"><h2><span class="sec-num">01</span>Flagship interactive demos</h2><span class="sec-note">3 templates &amp; themes</span></div>
+<div class="grid-3">
+<article class="card">
+<div class="card-hd"><h3 class="card-title"><a href="./open-source-ai-stack.html">2026 Open-Source AI Stack ↗</a></h3><span class="pill accent">map</span></div>
+<p>Interactive catalog with workflow presets, multi-facet filters, and side-by-side compare tray.</p>
+<p class="muted">Theme: <code>ceramic-bento</code></p>
+</article>
+<article class="card">
+<div class="card-hd"><h3 class="card-title"><a href="./coding-agent-anatomy.html">Anatomy of an AI Coding Agent ↗</a></h3><span class="pill blue">doc</span></div>
+<p>Replay four agent loop decisions, inspect token ledger costs, and expand raw JSON tool traces.</p>
+<p class="muted">Theme: <code>editorial-paper</code></p>
+</article>
+<article class="card">
+<div class="card-hd"><h3 class="card-title"><a href="./how-the-web-works.html">When You Type google.com? ↗</a></h3><span class="pill green">waterfall</span></div>
+<p>Interactive 71 ms timing waterfall from DNS to GPU compositor with live protocol stage inspector.</p>
+<p class="muted">Theme: <code>obsidian-signal</code></p>
+</article>
+</div>
 </section>
-<section id="s2" data-toc-title="Quickstart">
-<div class="sec-hd"><h2><span class="sec-num">02</span>Try it in 30 seconds</h2><span class="sec-note">Python 3.9+</span></div>
-<p>From the repository root, compile the agent walkthrough and open the result in your browser.</p><div class="code-box" data-lang="bash"><pre class="code-wrap">python3 scripts/build_page.py --in examples/showcase/coding-agent-anatomy.frag.html --out agent.html --strict
-python3 -m webbrowser -t "file://$PWD/agent.html"</pre></div>
+
+<section id="s2" data-toc-title="10 Studio Themes">
+<div class="sec-hd"><h2><span class="sec-num">02</span>Same fragment, 10 studio themes</h2><span class="sec-note">Zero CSS edits · --theme &lt;slug&gt;</span></div>
+<p>Each link compiles <code>how-the-web-works.frag.html</code> with a single <code>--theme</code> flag. Open any demo to test Light/Dark mode and the waterfall.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>#</th><th>Theme Slug</th><th>Default</th><th>Visual Identity</th><th>Live Demo</th></tr>
+</thead>
+<tbody>
+<tr><td class="num">01</td><td><code>editorial-paper</code></td><td><span class="pill">light</span></td><td>Archival cotton paper, serif display headlines, vermilion italic accent</td><td><a href="./themes/editorial-paper.html">Open ↗</a></td></tr>
+<tr><td class="num">02</td><td><code>swiss-grid</code></td><td><span class="pill">light</span></td><td>Exposed 2px structural gridlines, zero radius, safety orange numerals</td><td><a href="./themes/swiss-grid.html">Open ↗</a></td></tr>
+<tr><td class="num">03</td><td><code>obsidian-signal</code></td><td><span class="pill accent">dark</span></td><td>Pitch obsidian graphite, mint spotlight, italic serif emphasis</td><td><a href="./themes/obsidian-signal.html">Open ↗</a></td></tr>
+<tr><td class="num">04</td><td><code>liquid-glass</code></td><td><span class="pill accent">dark</span></td><td>Diffused aurora mesh, 28px frosted refractive slabs, specular edges</td><td><a href="./themes/liquid-glass.html">Open ↗</a></td></tr>
+<tr><td class="num">05</td><td><code>blueprint-cad</code></td><td><span class="pill accent">dark</span></td><td>Prussian blueprint navy, dual-scale CAD millimeter grid, crosshairs</td><td><a href="./themes/blueprint-cad.html">Open ↗</a></td></tr>
+<tr><td class="num">06</td><td><code>phosphor-crt</code></td><td><span class="pill accent">dark</span></td><td>Amber phosphor engineering console, scanlines, green-bar light mode</td><td><a href="./themes/phosphor-crt.html">Open ↗</a></td></tr>
+<tr><td class="num">07</td><td><code>ceramic-bento</code></td><td><span class="pill">light</span></td><td>Alabaster pearl &amp; titanium matte, 24px soft-depth rounded tiles</td><td><a href="./themes/ceramic-bento.html">Open ↗</a></td></tr>
+<tr><td class="num">08</td><td><code>ft-salmon</code></td><td><span class="pill">light</span></td><td>Financial Times salmon paper, claret &amp; oxford teal ledger tables</td><td><a href="./themes/ft-salmon.html">Open ↗</a></td></tr>
+<tr><td class="num">09</td><td><code>risograph-zine</code></td><td><span class="pill">light</span></td><td>Uncoated print stock, cobalt &amp; coral dual ink, hard offset shadows</td><td><a href="./themes/risograph-zine.html">Open ↗</a></td></tr>
+<tr><td class="num">10</td><td><code>kyoto-washi</code></td><td><span class="pill">light</span></td><td>Washi paper &amp; sumi ink, vermilion seal, kintsugi gold dark mode</td><td><a href="./themes/kyoto-washi.html">Open ↗</a></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="s3" data-toc-title="Quickstart">
+<div class="sec-hd"><h2><span class="sec-num">03</span>Try it in 30 seconds</h2><span class="sec-note">Python 3.9+ · zero deps</span></div>
+<p>Compile the same semantic fragment with any studio theme and verify it with headless visual QA.</p>
+<div class="code-box" data-lang="bash"><pre class="code-wrap"># Compile with any of the 10 curated studio themes
+python3 scripts/build_page.py \
+  --in examples/showcase/how-the-web-works.frag.html \
+  --out web-works.html \
+  --theme liquid-glass \
+  --strict --qa
+
+# Switch visual direction instantly — zero edits to your fragment
+python3 scripts/build_page.py \
+  --in examples/showcase/how-the-web-works.frag.html \
+  --out web-works-swiss.html \
+  --theme swiss-grid \
+  --strict</pre></div>
 </section>

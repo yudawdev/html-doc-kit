@@ -18,7 +18,7 @@ description: >
 ## 4-Step Standard Workflow
 
 1. **Read the catalog (and optional recipe contract)**
-   - Read `CATALOG.md` in this skill directory to inspect available templates (`doc`, `map`, etc.) and pluggable components (`hero`, `kpi`, `card`, `inspector`, `filter-bar`, `catalog`, `compare-tray`, `chart`, `flow`, `table`, `tabs`, `code`, `callout`, `details`).
+   - Read `CATALOG.md` in this skill directory to inspect available templates (`doc`, `map`), 10 curated studio visual themes (`editorial-paper`, `swiss-grid`, `obsidian-signal`, `liquid-glass`, `blueprint-cad`, `phosphor-crt`, `ceramic-bento`, `ft-salmon`, `risograph-zine`, `kyoto-washi`, or `default`), and 16 pluggable components (`hero`, `kpi`, `card`, `inspector`, `waterfall`, `filter-bar`, `catalog`, `compare-tray`, `chart`, `flow`, `table`, `tabs`, `code`, `callout`, `details`, `section`).
    - Before modifying a template or interactive component, inspect its migration contract and live entry-point line numbers:
      ```bash
      python3 scripts/build_page.py --list-recipes
@@ -30,7 +30,8 @@ description: >
      ```bash
      python3 scripts/build_page.py --init <slug>.frag.html --template doc --accent indigo --lang en --title "Page Title"
      ```
-   - Put metadata in a leading HTML comment block (`title`, `template`, `accent: indigo|emerald|slate`, optional `lang: en|zh-CN`, optional `theme_key`, optional `eyebrow`, optional `uses`).
+   - Put metadata in a leading HTML comment block (`title`, `template`, optional `theme: default | <studio-theme>`, `accent: indigo|emerald|slate`, optional `lang: en|zh-CN`, optional `theme_key`, optional `eyebrow`, optional `uses`).
+   - Switch visual direction at compile time with `--theme <slug>` (zero edits to your semantic fragment).
    - `lang` is auto-detected from content if omitted (switches template chrome and `core.js` UI strings automatically between English and Chinese).
    - `theme_key` configures the `localStorage` persistence key (priority: `--theme-key` CLI > `HTML_DOC_THEME_KEY` env > fragment `theme_key` > default `html_doc_theme`).
    - Output semantic body markup only—no `<!DOCTYPE>`, `<html>`, `<head>`, `<body>`, `<style>`, or `<script>`.
@@ -54,6 +55,7 @@ description: >
      - Zero uncaught `pageerror` / `console.error`.
      - Zero horizontal overflow at Desktop `1440px` and Mobile `390px`.
      - Light ↔ Dark toggle updates `data-theme` and computed background color.
+     - Interactive click integrity across every preset, facet, tab, and waterfall row (no wiped button labels).
    - Outputs a 2×2 labelled Contact Sheet PNG (`/tmp/html-doc-qa/<slug>-qa.png`: Desktop Light, Desktop Mid Scroll, Desktop Dark, Mobile Light).
    - **Inspect the PNG before delivery** to confirm visual balance, legible dark-mode contrast, and zero clipping.
 

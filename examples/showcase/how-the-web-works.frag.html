@@ -1,27 +1,33 @@
 <!--
 title: What Happens When You Type google.com?
 template: doc
+theme: obsidian-signal
 accent: emerald
 lang: en
 eyebrow: BROWSER INTERNALS · 02
 -->
 <header class="hero">
 <span class="eyebrow">BROWSER INTERNALS · 02</span>
-<h1>What Happens When You Type google.com?</h1>
-<p class="subtitle">Trace 71 ms from DNS to frame submission. This example serializes work browsers often race. It is not a Google benchmark.</p>
+<h1>What Happens When You Type <em>google.com</em>?</h1>
+<p class="subtitle">Trace 71 ms from DNS to frame submission. Click any stage in the waterfall to inspect its protocol and latency budget.</p>
 <div class="kpi-row"><div class="kpi"><div class="kpi-num accent">71 ms</div><div class="kpi-lbl">Frame submitted</div></div>
 <div class="kpi"><div class="kpi-num ">54 ms</div><div class="kpi-lbl">Network budget</div></div>
 <div class="kpi"><div class="kpi-num ">15 ms</div><div class="kpi-lbl">Parse to paint</div></div>
 <div class="kpi"><div class="kpi-num ">2,000 µs</div><div class="kpi-lbl">Composite</div></div></div>
 </header>
-<section id="s1" data-toc-title="Timeline">
-<div class="sec-hd"><h2><span class="sec-num">01</span>From hostname to pixels</h2><span class="sec-note">HTTPS navigation</span></div>
-<div class="step-list"><div class="step-row"><div class="step-badge">01</div><div class="step-main"><strong>Resolve the origin</strong><p>The browser misses its address cache. The resolver returns an IP address for google.com.</p></div><div class="step-out">DNS · 14 ms</div></div>
-<div class="step-row"><div class="step-badge">02</div><div class="step-main"><strong>Authenticate a fallback</strong><p>TCP negotiates h2 as a fallback. A cached Alt-Svc hint tells the browser to try QUIC before sending the request.</p></div><div class="step-out">TCP + TLS 1.3 · 22 ms</div></div>
-<div class="step-row"><div class="step-badge">03</div><div class="step-main"><strong>Fetch over QUIC</strong><p>A separate UDP connection negotiates h3 and delivers the critical HTML. HTTP/3 never runs inside the TCP connection.</p></div><div class="step-out">HTTP/3 · 18 ms</div></div>
-<div class="step-row"><div class="step-badge">04</div><div class="step-main"><strong>Build the render tree</strong><p>The parser builds the DOM. Blocking stylesheets must be ready before the engine can resolve the styles needed for this frame.</p></div><div class="step-out">HTML + CSSOM · 9 ms</div></div>
-<div class="step-row"><div class="step-badge">05</div><div class="step-main"><strong>Turn boxes into pixels</strong><p>Layout computes geometry. Paint records drawing commands, then raster workers produce tiles.</p></div><div class="step-out">Layout + Paint · 6 ms</div></div>
-<div class="step-row"><div class="step-badge">06</div><div class="step-main"><strong>Submit the frame</strong><p>The compositor assembles visible tiles into a frame. Display scanout is outside this budget.</p></div><div class="step-out">Composite · 2 ms</div></div></div>
+<section id="s1" data-toc-title="Waterfall">
+<div class="sec-hd"><h2><span class="sec-num">01</span>Interactive timing waterfall</h2><span class="sec-note">Click any bar to inspect · 71 ms</span></div>
+<div class="waterfall-box" data-waterfall data-wf-unit="ms">
+<div class="wf-list">
+<div class="wf-row active" data-wf-start="0" data-wf-dur="14" data-wf-tone="blue" data-wf-proto="UDP / 53" data-wf-sub="OS &amp; Recursive DNS" data-wf-desc="The browser misses its local address cache and queries the recursive resolver for an edge IP for google.com."><div class="wf-label"><strong>DNS Lookup</strong><span>UDP/53 · Cache miss</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">14 ms</div></div>
+<div class="wf-row" data-wf-start="14" data-wf-dur="22" data-wf-tone="accent" data-wf-proto="TCP + TLS 1.3" data-wf-sub="Fallback Handshake" data-wf-desc="TCP establishes an h2 fallback while a cached Alt-Svc hint instructs the browser to race QUIC before sending the request."><div class="wf-label"><strong>TCP + TLS 1.3</strong><span>1-RTT Auth</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">22 ms</div></div>
+<div class="wf-row" data-wf-start="36" data-wf-dur="18" data-wf-tone="green" data-wf-proto="QUIC / HTTP/3" data-wf-sub="UDP Transport" data-wf-desc="A separate UDP connection negotiates h3 and streams the critical HTML document. HTTP/3 never runs inside TCP."><div class="wf-label"><strong>HTTP/3 Fetch</strong><span>QUIC · Document</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">18 ms</div></div>
+<div class="wf-row" data-wf-start="54" data-wf-dur="9" data-wf-tone="amber" data-wf-proto="HTML + CSSOM" data-wf-sub="Main Thread Parser" data-wf-desc="The HTML parser builds the DOM incrementally while render-blocking stylesheets resolve the CSSOM before style calc."><div class="wf-label"><strong>Parse &amp; CSSOM</strong><span>DOM + Styles</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">9 ms</div></div>
+<div class="wf-row" data-wf-start="63" data-wf-dur="6" data-wf-tone="blue" data-wf-proto="Layout + Paint" data-wf-sub="Blink + Raster" data-wf-desc="Layout computes box geometry, Paint records display lists, and raster workers turn paint ops into GPU tiles."><div class="wf-label"><strong>Layout &amp; Paint</strong><span>Geometry + Tiles</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">6 ms</div></div>
+<div class="wf-row" data-wf-start="69" data-wf-dur="2" data-wf-tone="green" data-wf-proto="GPU Compositor" data-wf-sub="Frame Commit" data-wf-desc="The compositor assembles visible rasterized tiles and submits the frame. Display scanout sits outside this 71 ms budget."><div class="wf-label"><strong>GPU Composite</strong><span>2,000 µs commit</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">2 ms</div></div>
+</div>
+<div class="wf-detail" data-wf-detail></div>
+</div>
 </section>
 <section id="s2" data-toc-title="Critical path">
 <div class="sec-hd"><h2><span class="sec-num">02</span>Inspect the critical path</h2><span class="sec-note"></span></div>

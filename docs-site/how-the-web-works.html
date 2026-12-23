@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-accent="emerald" data-theme-key="html_doc_theme" data-theme-preset="default" data-default-mode="auto">
+<html lang="en" data-accent="emerald" data-theme-key="html_doc_theme" data-theme-preset="obsidian-signal" data-default-mode="dark">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -610,109 +610,6 @@ details.details-box[open] > summary::after { transform: rotate(90deg); }
   font-size: 13px;
 }
 
-/* component: flow */
-.diagram-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 18px 20px;
-  box-shadow: var(--shadow);
-  overflow-x: auto;
-}
-.diagram-card svg {
-  width: 100%;
-  min-width: 720px;
-  height: auto;
-  display: block;
-  font-family: var(--sans);
-}
-.flow-row {
-  display: flex;
-  align-items: stretch;
-  gap: 10px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-}
-.flow-node {
-  flex: 1 1 180px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 14px;
-  box-shadow: var(--shadow);
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.flow-node.highlight {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-.flow-step {
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--accent-ink);
-}
-.flow-title { font-size: 14px; font-weight: 700; color: var(--ink); }
-.flow-desc { font-size: 12.5px; color: var(--ink2); margin: 0; }
-.flow-arrow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink3);
-  font-family: var(--mono);
-  font-weight: 700;
-  font-size: 16px;
-}
-
-.step-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.step-row {
-  display: grid;
-  grid-template-columns: 78px minmax(0, 1fr) auto;
-  gap: 14px;
-  align-items: start;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  box-shadow: var(--shadow);
-}
-.step-badge {
-  font-family: var(--mono);
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--accent-ink);
-  background: var(--accent-soft);
-  border-radius: 7px;
-  padding: 4px 8px;
-  text-align: center;
-}
-.step-main strong { display: block; font-size: 13.5px; color: var(--ink); margin-bottom: 3px; }
-.step-main p { margin: 0; font-size: 12.5px; color: var(--ink2); }
-.step-out {
-  font-family: var(--mono);
-  font-size: 11.5px;
-  color: var(--ink2);
-  background: var(--subtle);
-  border: 1px solid var(--line);
-  border-radius: 7px;
-  padding: 6px 10px;
-  max-width: 240px;
-  word-break: break-all;
-}
-
-@media (max-width: 860px) {
-  .flow-row { flex-direction: column; }
-  .flow-arrow { transform: rotate(90deg); height: 20px; }
-  .step-row { grid-template-columns: 1fr; }
-  .step-out { max-width: none; }
-}
-
 /* component: hero */
 .hero {
   position: relative;
@@ -1060,6 +957,150 @@ details.details-box[open] > summary::after { transform: rotate(90deg); }
   font-size: 11.5px;
   color: var(--ink3);
 }
+
+/* component: waterfall */
+.waterfall-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--card-shine), var(--shadow);
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.95fr);
+  gap: 20px;
+  align-items: stretch;
+}
+.wf-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wf-row {
+  display: grid;
+  grid-template-columns: 152px minmax(0, 1fr) 60px;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
+}
+.wf-row:hover {
+  background: var(--subtle);
+}
+.wf-row.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.wf-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.wf-label strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink);
+  line-height: 1.3;
+}
+.wf-label span {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink3);
+  margin-top: 1px;
+}
+.wf-track {
+  position: relative;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--subtle);
+  overflow: hidden;
+}
+.wf-bar {
+  position: absolute;
+  top: 2px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.2s ease-out;
+}
+.wf-row[data-wf-tone="blue"] .wf-bar { background: var(--chart-2); }
+.wf-row[data-wf-tone="green"] .wf-bar { background: var(--chart-3); }
+.wf-row[data-wf-tone="amber"] .wf-bar { background: var(--chart-4); }
+.wf-row[data-wf-tone="accent"] .wf-bar { background: var(--accent); }
+.wf-dur {
+  text-align: right;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink2);
+}
+.wf-row.active .wf-dur { color: var(--accent-ink); }
+
+.wf-detail {
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 0.85);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+.wf-det-tag {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.wf-det-title {
+  margin: 4px 0 6px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.wf-det-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink2);
+  line-height: 1.55;
+}
+.wf-det-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.wf-det-kv {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 8px 10px;
+}
+.wf-det-kv span {
+  display: block;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink3);
+}
+.wf-det-kv strong {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .waterfall-box { grid-template-columns: 1fr; padding: 16px; }
+  .wf-row { grid-template-columns: 112px minmax(0, 1fr) 48px; gap: 8px; padding: 9px 10px; }
+}
 .tpl-doc-top {
   position: sticky;
   top: 0;
@@ -1183,7 +1224,84 @@ details.details-box[open] > summary::after { transform: rotate(90deg); }
   .tpl-doc-toc-link { border-left: none; margin-left: 0; padding: 4px 10px; border-radius: 999px; background: var(--subtle); font-size: 12px; }
   .tpl-doc-toc-link.is-active { background: var(--accent-soft); color: var(--accent-ink); }
 }
+/* theme: obsidian-signal */
+[data-theme-preset="obsidian-signal"] {
+  --bg: #f6f8f7;
+  --surface: #ffffff;
+  --subtle: #edf2f0;
+  --ink: #0c1210;
+  --ink2: rgba(12, 18, 16, 0.68);
+  --ink3: rgba(12, 18, 16, 0.46);
+  --line: rgba(12, 18, 16, 0.09);
+  --line-strong: rgba(12, 18, 16, 0.18);
+  --topbar-bg: rgba(246, 248, 247, 0.82);
 
+  --accent: #059669;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(5, 150, 105, 0.1);
+  --accent-ink: #047857;
+  --hero-glow: rgba(5, 150, 105, 0.14);
+  --hero-dot: rgba(5, 150, 105, 0.08);
+  --hero-grad: linear-gradient(180deg, #0c1210 20%, #3d524c 100%);
+  --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+}
+
+[data-theme-preset="obsidian-signal"][data-theme="dark"] {
+  --bg: #07080a;
+  --surface: #0e1014;
+  --subtle: #14181f;
+  --ink: #edf1f0;
+  --ink2: rgba(237, 241, 240, 0.68);
+  --ink3: rgba(237, 241, 240, 0.42);
+  --line: rgba(255, 255, 255, 0.085);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --topbar-bg: rgba(7, 8, 10, 0.78);
+
+  --accent: #6ee7c8;
+  --accent-fg: #04130f;
+  --accent-soft: rgba(110, 231, 200, 0.13);
+  --accent-ink: #6ee7c8;
+  --hero-glow: rgba(110, 231, 200, 0.22);
+  --hero-dot: rgba(110, 231, 200, 0.07);
+  --hero-grad: linear-gradient(180deg, #ffffff 30%, #9fb3ae 100%);
+
+  --chart-1: #6ee7c8;
+  --chart-2: #7dd3fc;
+  --chart-3: #fcd34d;
+  --chart-4: #34d399;
+}
+
+[data-theme-preset="obsidian-signal"] body {
+  background-image:
+    radial-gradient(ellipse 68% 42% at 50% -6%, var(--hero-glow), transparent 68%),
+    radial-gradient(var(--hero-dot) 1px, transparent 1px);
+  background-size: 100% 560px, 28px 28px;
+  background-repeat: no-repeat, repeat;
+}
+
+[data-theme-preset="obsidian-signal"] .hero h1 {
+  font-size: clamp(30px, 4vw, 46px);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+[data-theme-preset="obsidian-signal"] .hero h1 em {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.15em;
+  letter-spacing: -0.01em;
+  -webkit-text-fill-color: var(--accent);
+  color: var(--accent);
+}
+
+[data-theme-preset="obsidian-signal"] .eyebrow::before {
+  box-shadow: 0 0 8px var(--accent);
+}
+
+[data-theme-preset="obsidian-signal"][data-theme="dark"] .card:hover,
+[data-theme-preset="obsidian-signal"][data-theme="dark"] .catalog-item:hover {
+  border-color: rgba(110, 231, 200, 0.34);
+}
 </style>
 </head>
 <body>
@@ -1202,21 +1320,26 @@ details.details-box[open] > summary::after { transform: rotate(90deg); }
     <main class="tpl-doc-main">
       <header class="hero">
 <span class="eyebrow">BROWSER INTERNALS · 02</span>
-<h1>What Happens When You Type google.com?</h1>
-<p class="subtitle">Trace 71 ms from DNS to frame submission. This example serializes work browsers often race. It is not a Google benchmark.</p>
+<h1>What Happens When You Type <em>google.com</em>?</h1>
+<p class="subtitle">Trace 71 ms from DNS to frame submission. Click any stage in the waterfall to inspect its protocol and latency budget.</p>
 <div class="kpi-row"><div class="kpi"><div class="kpi-num accent">71 ms</div><div class="kpi-lbl">Frame submitted</div></div>
 <div class="kpi"><div class="kpi-num ">54 ms</div><div class="kpi-lbl">Network budget</div></div>
 <div class="kpi"><div class="kpi-num ">15 ms</div><div class="kpi-lbl">Parse to paint</div></div>
 <div class="kpi"><div class="kpi-num ">2,000 µs</div><div class="kpi-lbl">Composite</div></div></div>
 </header>
-<section id="s1" data-toc-title="Timeline">
-<div class="sec-hd"><h2><span class="sec-num">01</span>From hostname to pixels</h2><span class="sec-note">HTTPS navigation</span></div>
-<div class="step-list"><div class="step-row"><div class="step-badge">01</div><div class="step-main"><strong>Resolve the origin</strong><p>The browser misses its address cache. The resolver returns an IP address for google.com.</p></div><div class="step-out">DNS · 14 ms</div></div>
-<div class="step-row"><div class="step-badge">02</div><div class="step-main"><strong>Authenticate a fallback</strong><p>TCP negotiates h2 as a fallback. A cached Alt-Svc hint tells the browser to try QUIC before sending the request.</p></div><div class="step-out">TCP + TLS 1.3 · 22 ms</div></div>
-<div class="step-row"><div class="step-badge">03</div><div class="step-main"><strong>Fetch over QUIC</strong><p>A separate UDP connection negotiates h3 and delivers the critical HTML. HTTP/3 never runs inside the TCP connection.</p></div><div class="step-out">HTTP/3 · 18 ms</div></div>
-<div class="step-row"><div class="step-badge">04</div><div class="step-main"><strong>Build the render tree</strong><p>The parser builds the DOM. Blocking stylesheets must be ready before the engine can resolve the styles needed for this frame.</p></div><div class="step-out">HTML + CSSOM · 9 ms</div></div>
-<div class="step-row"><div class="step-badge">05</div><div class="step-main"><strong>Turn boxes into pixels</strong><p>Layout computes geometry. Paint records drawing commands, then raster workers produce tiles.</p></div><div class="step-out">Layout + Paint · 6 ms</div></div>
-<div class="step-row"><div class="step-badge">06</div><div class="step-main"><strong>Submit the frame</strong><p>The compositor assembles visible tiles into a frame. Display scanout is outside this budget.</p></div><div class="step-out">Composite · 2 ms</div></div></div>
+<section id="s1" data-toc-title="Waterfall">
+<div class="sec-hd"><h2><span class="sec-num">01</span>Interactive timing waterfall</h2><span class="sec-note">Click any bar to inspect · 71 ms</span></div>
+<div class="waterfall-box" data-waterfall data-wf-unit="ms">
+<div class="wf-list">
+<div class="wf-row active" data-wf-start="0" data-wf-dur="14" data-wf-tone="blue" data-wf-proto="UDP / 53" data-wf-sub="OS &amp; Recursive DNS" data-wf-desc="The browser misses its local address cache and queries the recursive resolver for an edge IP for google.com."><div class="wf-label"><strong>DNS Lookup</strong><span>UDP/53 · Cache miss</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">14 ms</div></div>
+<div class="wf-row" data-wf-start="14" data-wf-dur="22" data-wf-tone="accent" data-wf-proto="TCP + TLS 1.3" data-wf-sub="Fallback Handshake" data-wf-desc="TCP establishes an h2 fallback while a cached Alt-Svc hint instructs the browser to race QUIC before sending the request."><div class="wf-label"><strong>TCP + TLS 1.3</strong><span>1-RTT Auth</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">22 ms</div></div>
+<div class="wf-row" data-wf-start="36" data-wf-dur="18" data-wf-tone="green" data-wf-proto="QUIC / HTTP/3" data-wf-sub="UDP Transport" data-wf-desc="A separate UDP connection negotiates h3 and streams the critical HTML document. HTTP/3 never runs inside TCP."><div class="wf-label"><strong>HTTP/3 Fetch</strong><span>QUIC · Document</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">18 ms</div></div>
+<div class="wf-row" data-wf-start="54" data-wf-dur="9" data-wf-tone="amber" data-wf-proto="HTML + CSSOM" data-wf-sub="Main Thread Parser" data-wf-desc="The HTML parser builds the DOM incrementally while render-blocking stylesheets resolve the CSSOM before style calc."><div class="wf-label"><strong>Parse &amp; CSSOM</strong><span>DOM + Styles</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">9 ms</div></div>
+<div class="wf-row" data-wf-start="63" data-wf-dur="6" data-wf-tone="blue" data-wf-proto="Layout + Paint" data-wf-sub="Blink + Raster" data-wf-desc="Layout computes box geometry, Paint records display lists, and raster workers turn paint ops into GPU tiles."><div class="wf-label"><strong>Layout &amp; Paint</strong><span>Geometry + Tiles</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">6 ms</div></div>
+<div class="wf-row" data-wf-start="69" data-wf-dur="2" data-wf-tone="green" data-wf-proto="GPU Compositor" data-wf-sub="Frame Commit" data-wf-desc="The compositor assembles visible rasterized tiles and submits the frame. Display scanout sits outside this 71 ms budget."><div class="wf-label"><strong>GPU Composite</strong><span>2,000 µs commit</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">2 ms</div></div>
+</div>
+<div class="wf-detail" data-wf-detail></div>
+</div>
 </section>
 <section id="s2" data-toc-title="Critical path">
 <div class="sec-hd"><h2><span class="sec-num">02</span>Inspect the critical path</h2><span class="sec-note"></span></div>

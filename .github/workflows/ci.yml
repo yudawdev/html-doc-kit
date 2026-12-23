@@ -32,4 +32,8 @@ jobs:
       - name: Verify showcase docs-site has zero build drift
         run: |
           python3 scripts/build_page.py --rebuild-all --src-dir examples/showcase --out-dir docs-site
+          for t in themes/*.css; do
+            slug=$(basename "$t" .css)
+            python3 scripts/build_page.py --in examples/showcase/how-the-web-works.frag.html --out "docs-site/themes/${slug}.html" --theme "$slug" --strict
+          done
           git diff --exit-code -- docs-site

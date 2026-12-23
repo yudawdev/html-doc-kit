@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-accent="indigo" data-theme-key="html_doc_theme" data-theme-preset="default" data-default-mode="auto">
+<html lang="en" data-accent="indigo" data-theme-key="html_doc_theme" data-theme-preset="editorial-paper" data-default-mode="light">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1217,7 +1217,147 @@ details.details-box[open] > summary::after { transform: rotate(90deg); }
   .tpl-doc-toc-link { border-left: none; margin-left: 0; padding: 4px 10px; border-radius: 999px; background: var(--subtle); font-size: 12px; }
   .tpl-doc-toc-link.is-active { background: var(--accent-soft); color: var(--accent-ink); }
 }
+/* theme: editorial-paper */
+[data-theme-preset="editorial-paper"] {
+  --bg: #f7f3eb;
+  --surface: #fcfaf5;
+  --subtle: #efe9dc;
+  --ink: #161412;
+  --ink2: #4a453e;
+  --ink3: #7d7569;
+  --line: #dcd4c6;
+  --line-strong: #161412;
+  --topbar-bg: rgba(247, 243, 235, 0.88);
 
+  --accent: #c83e1d;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(200, 62, 29, 0.09);
+  --accent-ink: #9f2d12;
+  --hero-glow: rgba(200, 62, 29, 0.05);
+  --hero-dot: transparent;
+  --hero-grad: none;
+
+  --green: #1d6a53;
+  --amber: #b46a14;
+  --blue: #24487a;
+  --chart-1: #c83e1d;
+  --chart-2: #24487a;
+  --chart-3: #1d6a53;
+  --chart-4: #b46a14;
+
+  --shadow: none;
+  --shadow-hover: 0 2px 10px rgba(22, 20, 18, 0.06);
+  --card-shine: none;
+  --radius: 2px;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Songti SC", serif;
+}
+
+[data-theme-preset="editorial-paper"][data-theme="dark"] {
+  --bg: #151311;
+  --surface: #1d1a17;
+  --subtle: #26221d;
+  --ink: #f2ece1;
+  --ink2: #bfb6a7;
+  --ink3: #8c8273;
+  --line: rgba(242, 236, 225, 0.14);
+  --line-strong: rgba(242, 236, 225, 0.65);
+  --topbar-bg: rgba(21, 19, 17, 0.86);
+
+  --accent: #ea6542;
+  --accent-fg: #151311;
+  --accent-soft: rgba(234, 101, 66, 0.14);
+  --accent-ink: #f4977d;
+  --hero-glow: rgba(234, 101, 66, 0.09);
+  --green: #49b896;
+  --amber: #e3a249;
+  --blue: #74a4e8;
+}
+
+/* Archival paper grain */
+[data-theme-preset="editorial-paper"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.03;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+[data-theme-preset="editorial-paper"] .hero {
+  background: transparent;
+  border: none;
+  border-top: 3px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  padding: 28px 0 24px;
+  box-shadow: none;
+}
+[data-theme-preset="editorial-paper"] .hero::before { display: none; }
+
+[data-theme-preset="editorial-paper"] .eyebrow {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+}
+[data-theme-preset="editorial-paper"] .eyebrow::before { display: none; }
+
+[data-theme-preset="editorial-paper"] .hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(32px, 4.2vw, 48px);
+  font-weight: 400;
+  line-height: 1.09;
+  letter-spacing: -0.025em;
+  background: none;
+  -webkit-text-fill-color: var(--ink);
+  color: var(--ink);
+}
+[data-theme-preset="editorial-paper"] .hero h1 em {
+  font-style: italic;
+  color: var(--accent);
+  -webkit-text-fill-color: var(--accent);
+}
+[data-theme-preset="editorial-paper"] .subtitle {
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+[data-theme-preset="editorial-paper"] .kpi-num {
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 400;
+}
+
+[data-theme-preset="editorial-paper"] .sec-hd {
+  border-bottom: none;
+  border-top: 2px solid var(--line-strong);
+  padding-top: 12px;
+  padding-bottom: 0;
+}
+[data-theme-preset="editorial-paper"] .sec-hd h2 {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 400;
+}
+[data-theme-preset="editorial-paper"] .sec-num {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  font-size: 12px;
+}
+
+[data-theme-preset="editorial-paper"] .card,
+[data-theme-preset="editorial-paper"] .inspector,
+[data-theme-preset="editorial-paper"] .table-wrap,
+[data-theme-preset="editorial-paper"] .catalog-item,
+[data-theme-preset="editorial-paper"] .waterfall-box {
+  border-radius: 2px;
+  box-shadow: none;
+}
 </style>
 </head>
 <body>
@@ -1236,7 +1376,7 @@ details.details-box[open] > summary::after { transform: rotate(90deg); }
     <main class="tpl-doc-main">
       <header class="hero">
 <span class="eyebrow">SYSTEMS FIELD NOTES · 01</span>
-<h1>The Anatomy of an AI Coding Agent</h1>
+<h1>The Anatomy of an <em>AI Coding Agent</em></h1>
 <p class="subtitle">A retry loop runs once too often. Follow the agent from a failing assertion to a verified patch, and see where the tokens go.</p>
 <div class="kpi-row"><div class="kpi"><div class="kpi-num accent">8.4 s</div><div class="kpi-lbl">Loop latency</div></div>
 <div class="kpi"><div class="kpi-num ">128k</div><div class="kpi-lbl">Context window</div></div>
