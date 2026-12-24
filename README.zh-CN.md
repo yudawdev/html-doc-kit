@@ -2,7 +2,12 @@
 
 **编译文档，而不是视觉抽盲盒。**
 
-[English](./README.md) · [案例展厅](./docs-site/index.html) · [主题路线图](./docs/THEME-ROADMAP.md) · [贡献指南](./CONTRIBUTING.md) · [更新日志](./CHANGELOG.md)
+👉 **[在线案例展厅（10 套主题实时试看）](https://yudawdev.github.io/html-doc-kit/)** · [English](./README.md) · [主题路线图](./docs/THEME-ROADMAP.md) · [贡献指南](./CONTRIBUTING.md) · [更新日志](./CHANGELOG.md)
+
+```bash
+# 一行安装为 Agent Skill（支持 Claude Code / Codex / Cursor / Antigravity）
+npx skills add yudawdev/html-doc-kit
+```
 
 面向 AI Coding Agent 的确定性 HTML 文档编译器、**10 套精选视觉主题**与双层视觉/交互质检门禁。只写干净的语义片段，一键编译为零依赖、单文件自包含 HTML，自动保障亮暗主题与桌面/移动端响应式排版。
 
@@ -62,16 +67,16 @@ python3 scripts/build_page.py \
 
 | # | 主题参数（`--theme`） | 默认模式 | 视觉调性与代表材质 | 同题交互 Demo |
 | :---: | :--- | :---: | :--- | :---: |
-| 01 | `editorial-paper` | `light` | 暖棉纸质底、衬线大标题与朱红斜体强调（Stripe Press × NYT） | [在线试看](./docs-site/themes/editorial-paper.html) |
-| 02 | `swiss-grid` | `light` | 外露 2px 结构黑线、零圆角、超大粗黑数字与安全橙（Teenage Engineering） | [在线试看](./docs-site/themes/swiss-grid.html) |
-| 03 | `obsidian-signal` | `dark` | 深黑石墨、薄荷绿环境光晕与斜体衬线关键词（Linear × Raycast） | [在线试看](./docs-site/themes/obsidian-signal.html) |
-| 04 | `liquid-glass` | `dark` | 漫反射极光底、28px 毛玻璃折射面板与双层高光描边（iOS 26 / visionOS） | [在线试看](./docs-site/themes/liquid-glass.html) |
-| 05 | `blueprint-cad` | `dark` | 普鲁士蓝底、双刻度毫米工程坐标网与十字准星（Aerospace CAD） | [在线试看](./docs-site/themes/blueprint-cad.html) |
-| 06 | `phosphor-crt` | `dark` | 复古琥珀磷光终端、细腻扫描线与浅色绿条电脑纸（Hacker News 极客风） | [在线试看](./docs-site/themes/phosphor-crt.html) |
-| 07 | `ceramic-bento` | `light` | 珍珠白陶瓷与哑光钛黑、24px 柔光圆角卡片与钴蓝点缀（Apple 规格页风） | [在线试看](./docs-site/themes/ceramic-bento.html) |
-| 08 | `ft-salmon` | `light` | 标志性鲑鱼粉纸底、酒红/牛津青财经语义与账本表格（Financial Times） | [在线试看](./docs-site/themes/ft-salmon.html) |
-| 09 | `risograph-zine` | `light` | 非涂布纸质感、钴蓝 × 荧光珊瑚红双色油墨与硬偏移阴影（孔版印刷风） | [在线试看](./docs-site/themes/risograph-zine.html) |
-| 10 | `kyoto-washi` | `light` | 京都和纸 × 墨韵明朝衬线与朱红印章，深色自动切换黑漆金缮风 | [在线试看](./docs-site/themes/kyoto-washi.html) |
+| 01 | `editorial-paper` | `light` | 暖棉纸质底、衬线大标题与朱红斜体强调（Stripe Press × NYT） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/editorial-paper.html) |
+| 02 | `swiss-grid` | `light` | 外露 2px 结构黑线、零圆角、超大粗黑数字与安全橙（Teenage Engineering） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/swiss-grid.html) |
+| 03 | `obsidian-signal` | `dark` | 深黑石墨、薄荷绿环境光晕与斜体衬线关键词（Linear × Raycast） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/obsidian-signal.html) |
+| 04 | `liquid-glass` | `dark` | 漫反射极光底、28px 毛玻璃折射面板与双层高光描边（iOS 26 / visionOS） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/liquid-glass.html) |
+| 05 | `blueprint-cad` | `dark` | 普鲁士蓝底、双刻度毫米工程坐标网与十字准星（Aerospace CAD） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/blueprint-cad.html) |
+| 06 | `phosphor-crt` | `dark` | 复古琥珀磷光终端、细腻扫描线与浅色绿条电脑纸（Hacker News 极客风） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/phosphor-crt.html) |
+| 07 | `ceramic-bento` | `light` | 珍珠白陶瓷与哑光钛黑、24px 柔光圆角卡片与钴蓝点缀（Apple 规格页风） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/ceramic-bento.html) |
+| 08 | `ft-salmon` | `light` | 标志性鲑鱼粉纸底、酒红/牛津青财经语义与账本表格（Financial Times） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/ft-salmon.html) |
+| 09 | `risograph-zine` | `light` | 非涂布纸质感、钴蓝 × 荧光珊瑚红双色油墨与硬偏移阴影（孔版印刷风） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/risograph-zine.html) |
+| 10 | `kyoto-washi` | `light` | 京都和纸 × 墨韵明朝衬线与朱红印章，深色自动切换黑漆金缮风 | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/kyoto-washi.html) |
 
 *（省略 `--theme` 时回退极简 `default` 基准皮肤，支持 `--accent indigo | emerald | slate`。）*
 
@@ -105,10 +110,10 @@ python3 tests/run_fixtures.py --with-qa
 
 | 文档案例 | 编译产物 | 体积 | 主题与组件亮点 |
 | :--- | :--- | :---: | :--- |
-| **展厅首页 & 10 主题总览** | [index.html](./docs-site/index.html) | 69.2 KB | `obsidian-signal` · 3 篇旗舰案例 + 10 套主题同题直达 |
-| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](./docs-site/open-source-ai-stack.html) | 87.4 KB | `map` + `ceramic-bento` · 工作流预设、双维筛选、并排对比托盘 |
-| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](./docs-site/coding-agent-anatomy.html) | 81.6 KB | `doc` + `editorial-paper` · 分步检视器、Token 账本、JSON 调用轨迹 |
-| **What Happens When You Type google.com?** | [how-the-web-works.html](./docs-site/how-the-web-works.html) | 80.8 KB | `doc` + `obsidian-signal` · 交互式 **`waterfall` 瀑布流**、关键路径检视、延迟预算 |
+| **展厅首页 & 10 主题总览** | [index.html](https://yudawdev.github.io/html-doc-kit/) | 69.2 KB | `obsidian-signal` · 3 篇旗舰案例 + 10 套主题同题直达 |
+| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](https://yudawdev.github.io/html-doc-kit/open-source-ai-stack.html) | 87.4 KB | `map` + `ceramic-bento` · 工作流预设、双维筛选、并排对比托盘 |
+| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](https://yudawdev.github.io/html-doc-kit/coding-agent-anatomy.html) | 81.6 KB | `doc` + `editorial-paper` · 分步检视器、Token 账本、JSON 调用轨迹 |
+| **What Happens When You Type google.com?** | [how-the-web-works.html](https://yudawdev.github.io/html-doc-kit/how-the-web-works.html) | 80.8 KB | `doc` + `obsidian-signal` · 交互式 **`waterfall` 瀑布流**、关键路径检视、延迟预算 |
 
 <details>
 <summary>展开查看 3 篇旗舰案例的 4 格视觉审片图</summary>

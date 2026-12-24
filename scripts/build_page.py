@@ -22,7 +22,11 @@ RECIPES_DIR = ROOT / "recipes"
 TOKENS_CSS = ROOT / "tokens.css"
 CORE_JS = ROOT / "core.js"
 QA_SCRIPT = ROOT / "scripts" / "qa_page.mjs"
-CATALOG_MD = ROOT / "skills" / "html-doc-kit" / "CATALOG.md"
+CATALOG_MD = (
+    ROOT / "CATALOG.md"
+    if (ROOT / "CATALOG.md").exists()
+    else ROOT / "skills" / "html-doc-kit" / "CATALOG.md"
+)
 
 ALLOWED_ACCENTS = ("indigo", "emerald", "slate")
 DEFAULT_THEME_KEY = "html_doc_theme"
@@ -38,7 +42,7 @@ HEX_COLOR_RE = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 EXTERNAL_URL_RE = re.compile(r"^\s*https?://", re.I)
 CSS_EXT_URL_RE = re.compile(r"url\(\s*['\"]?https?://", re.I)
 
-# Density & readability thresholds (inspired by Skillry's validate-site.mjs)
+# Density & readability thresholds
 MAX_PARAGRAPH_CHARS = 150
 MAX_CARD_CHARS = 340
 MAX_OPEN_DETAILS_CHARS = 400

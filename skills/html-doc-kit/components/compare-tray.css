@@ -1,0 +1,157 @@
+/*
+@component compare-tray
+@summary 底部悬浮候选对比托盘与半双向 Agent 指令回传条（勾选 data-pick-id 条目后自动浮现，支持并排对比弹窗与一键复制结构化 Prompt）
+@triggers .compare-tray, data-compare-tray
+@example <div class="compare-tray" data-compare-tray data-prompt-prefix="我选定了以下候选项，请给出接入方案："><div class="compare-tray-in"><div class="compare-chips" data-compare-chips></div><div class="compare-actions"><button class="btn" type="button" data-compare-open>并排对比</button><button class="btn btn-primary" type="button" data-compare-copy>复制给 Agent</button><button class="filter-reset-btn" type="button" data-compare-clear>清空</button></div></div></div>
+*/
+.compare-tray {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translate(-50%, 16px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 40;
+  width: min(860px, calc(100vw - 28px));
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
+  padding: 10px 14px;
+  transition: opacity 0.18s ease-out, transform 0.18s ease-out;
+}
+[data-theme="dark"] .compare-tray {
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+}
+.compare-tray.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+.compare-tray-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.compare-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 180px;
+}
+.compare-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+.compare-chip-x {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  padding: 0 2px;
+  opacity: 0.75;
+}
+.compare-chip-x:hover { opacity: 1; }
+.compare-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+.btn-primary:hover {
+  color: var(--accent-fg);
+  opacity: 0.92;
+}
+
+/* Side-by-side comparison modal */
+.compare-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(15, 23, 42, 0.48);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.compare-backdrop.is-open {
+  display: flex;
+}
+.compare-modal {
+  width: min(960px, 100%);
+  max-height: 82dvh;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 20px 48px rgba(15, 23, 42, 0.25);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.compare-modal-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--subtle);
+}
+.compare-modal-hd h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.compare-modal-body {
+  padding: 16px 18px;
+  overflow: auto;
+}
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.compare-table th,
+.compare-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.compare-table th {
+  width: 96px;
+  color: var(--ink3);
+  font-weight: 600;
+  background: var(--subtle);
+  white-space: nowrap;
+}
+.compare-table tr:last-child td,
+.compare-table tr:last-child th {
+  border-bottom: none;
+}
+.compare-modal-ft {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--line);
+}

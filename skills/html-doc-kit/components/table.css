@@ -1,0 +1,38 @@
+/*
+@component table
+@summary Horizontally scrollable editorial comparison table (tabular-nums .num, subtle accent row hover)
+@triggers .table-wrap
+@example <div class="table-wrap"><table><thead><tr><th>Column</th><th>Status</th></tr></thead><tbody><tr><td>Item</td><td><span class="pill green">Done</span></td></tr></tbody></table></div>
+*/
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  box-shadow: var(--card-shine), var(--shadow);
+}
+.table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.table-wrap th,
+.table-wrap td {
+  text-align: left;
+  padding: 12px 15px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+.table-wrap th {
+  background: var(--subtle);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--ink3);
+  white-space: nowrap;
+}
+.table-wrap tr:last-child td { border-bottom: none; }
+.table-wrap tbody tr:hover td { background: var(--accent-soft); }

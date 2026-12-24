@@ -1,0 +1,1061 @@
+#!/usr/bin/env python3
+"""html-doc-kit assembler, linter, and catalog generator (Python 3 stdlib only)."""
+
+from __future__ import annotations
+
+import argparse
+import html
+from html.parser import HTMLParser
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+TEMPLATES_DIR = ROOT / "templates"
+COMPONENTS_DIR = ROOT / "components"
+THEMES_DIR = ROOT / "themes"
+RECIPES_DIR = ROOT / "recipes"
+TOKENS_CSS = ROOT / "tokens.css"
+CORE_JS = ROOT / "core.js"
+QA_SCRIPT = ROOT / "scripts" / "qa_page.mjs"
+CATALOG_MD = (
+    ROOT / "CATALOG.md"
+    if (ROOT / "CATALOG.md").exists()
+    else ROOT / "skills" / "html-doc-kit" / "CATALOG.md"
+)
+
+ALLOWED_ACCENTS = ("indigo", "emerald", "slate")
+DEFAULT_THEME_KEY = "html_doc_theme"
+CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+HTML_TAG_RE = re.compile(r"<[^>]+>")
+LEADING_COMMENT_RE = re.compile(r"^\s*<!--(.*?)-->\s*", re.S)
+CSS_HEADER_RE = re.compile(r"^\s*/\*(.*?)\*/\s*", re.S)
+CLASS_ATTR_RE = re.compile(r'\bclass\s*=\s*["\']([^"\']+)["\']', re.I)
+INLINE_STYLE_RE = re.compile(r'\bstyle\s*=\s*["\']', re.I)
+CSS_VAR_DEF_RE = re.compile(r"(--[a-zA-Z0-9_-]+)\s*:")
+CSS_VAR_USE_RE = re.compile(r"var\(\s*(--[a-zA-Z0-9_-]+)")
+HEX_COLOR_RE = re.compile(r"#[0-9a-fA-F]{3,8}\b")
+EXTERNAL_URL_RE = re.compile(r"^\s*https?://", re.I)
+CSS_EXT_URL_RE = re.compile(r"url\(\s*['\"]?https?://", re.I)
+
+# Density & readability thresholds
+MAX_PARAGRAPH_CHARS = 150
+MAX_CARD_CHARS = 340
+MAX_OPEN_DETAILS_CHARS = 400
+MAX_TOC_HEADING_CHARS = 16
+
+
+def load_known_css_tokens() -> set[str]:
+    tokens = set(CSS_VAR_DEF_RE.findall(TOKENS_CSS.read_text(encoding="utf-8")))
+    for p in COMPONENTS_DIR.glob("*.css"):
+        tokens.update(CSS_VAR_DEF_RE.findall(p.read_text(encoding="utf-8")))
+    return tokens
+
+
+class FragmentAuditParser(HTMLParser):
+    """Single-pass stdlib DOM auditor for density, self-containment, and token hygiene."""
+
+    VOID_TAGS = {
+        "area", "base", "br", "col", "embed", "hr", "img",
+        "input", "link", "meta", "param", "source", "track", "wbr",
+    }
+
+    def __init__(self, known_tokens: set[str]) -> None:
+        super().__init__(convert_charrefs=True)
+        self.known_tokens = known_tokens
+        self.warnings: list[str] = []
+        self.stack: list[tuple[str, set[str], dict[str, str | None]]] = []
+        self.in_svg = 0
+        self.in_pre = 0
+        self.in_details = 0
+        self.card_stack: list[list[str]] = []
+        self.block_stack: list[tuple[str, list[str]]] = []
+        self.open_details_stack: list[list[str]] = []
+        self.section_stack: list[tuple[str, bool, list[str] | None]] = []
+        self.in_sec_h2 = False
+        self.svg_hex_colors: set[str] = set()
+        self.svg_unknown_vars: set[str] = set()
+        self.img_missing_alt = 0
+        self.ext_assets: list[str] = []
+        self.dense_blocks: list[tuple[str, int, str]] = []
+        self.dense_cards: list[tuple[int, str]] = []
+        self.long_toc_sections: list[tuple[str, str]] = []
+        self.bloated_open_details: list[int] = []
+
+    def _compact_len(self, chunks: list[str]) -> tuple[int, str]:
+        text = re.sub(r"\s+", " ", "".join(chunks)).strip()
+        return len(text), text[:36]
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        attr_map = {k.lower(): v for k, v in attrs}
+        classes = set((attr_map.get("class") or "").split())
+
+        if t == "img":
+            if "alt" not in attr_map:
+                self.img_missing_alt += 1
+            src = attr_map.get("src") or ""
+            if EXTERNAL_URL_RE.match(src):
+                self.ext_assets.append(f"<img src={src[:48]}>")
+        elif t in ("link", "iframe", "video", "audio", "source"):
+            ref = attr_map.get("href") or attr_map.get("src") or ""
+            if EXTERNAL_URL_RE.match(ref):
+                self.ext_assets.append(f"<{t} {ref[:48]}>")
+
+        style_val = attr_map.get("style") or ""
+        if style_val and CSS_EXT_URL_RE.search(style_val):
+            self.ext_assets.append("inline style url(http...)")
+
+        if t == "svg":
+            self.in_svg += 1
+
+        if self.in_svg > 0:
+            for k in ("fill", "stroke", "stop-color", "color", "style"):
+                val = attr_map.get(k) or ""
+                if not val:
+                    continue
+                for hx in HEX_COLOR_RE.findall(val):
+                    self.svg_hex_colors.add(hx)
+                for var_name in CSS_VAR_USE_RE.findall(val):
+                    if var_name not in self.known_tokens:
+                        self.svg_unknown_vars.add(var_name)
+
+        if t in self.VOID_TAGS:
+            return
+
+        self.stack.append((t, classes, attr_map))
+        if t == "pre":
+            self.in_pre += 1
+        elif t == "details":
+            self.in_details += 1
+            if "open" in attr_map:
+                self.open_details_stack.append([])
+        elif t == "section" and attr_map.get("id"):
+            has_toc = bool(attr_map.get("data-toc-title"))
+            self.section_stack.append((attr_map["id"] or "", has_toc, None))
+        elif t == "h2" and self.section_stack and not self.section_stack[-1][1] and self.section_stack[-1][2] is None:
+            sec_id, has_toc, _ = self.section_stack[-1]
+            self.section_stack[-1] = (sec_id, has_toc, [])
+            self.in_sec_h2 = True
+
+        if "card" in classes and self.in_details == 0:
+            self.card_stack.append([])
+
+        if t in ("p", "li") and self.in_pre == 0 and self.in_details == 0 and self.in_svg == 0:
+            self.block_stack.append((t, []))
+
+    def handle_data(self, data: str) -> None:
+        if self.in_svg > 0:
+            return
+        if self.in_sec_h2 and self.section_stack and self.section_stack[-1][2] is not None:
+            self.section_stack[-1][2].append(data)
+        if self.open_details_stack and self.in_pre == 0:
+            self.open_details_stack[-1].append(data)
+        if self.in_pre == 0 and self.in_details == 0:
+            if self.card_stack:
+                self.card_stack[-1].append(data)
+            if self.block_stack:
+                self.block_stack[-1][1].append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t == "svg" and self.in_svg > 0:
+            self.in_svg -= 1
+        if t == "h2" and self.in_sec_h2:
+            self.in_sec_h2 = False
+
+        # Pop matching tag from stack
+        matched_classes: set[str] = set()
+        matched_attrs: dict[str, str | None] = {}
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == t:
+                _, matched_classes, matched_attrs = self.stack.pop(i)
+                break
+
+        if t in ("p", "li") and self.block_stack and self.block_stack[-1][0] == t:
+            btag, chunks = self.block_stack.pop()
+            n, snippet = self._compact_len(chunks)
+            if n > MAX_PARAGRAPH_CHARS:
+                self.dense_blocks.append((btag, n, snippet))
+
+        if "card" in matched_classes and self.card_stack:
+            chunks = self.card_stack.pop()
+            n, snippet = self._compact_len(chunks)
+            if n > MAX_CARD_CHARS:
+                self.dense_cards.append((n, snippet))
+
+        if t == "pre" and self.in_pre > 0:
+            self.in_pre -= 1
+        elif t == "details":
+            if self.in_details > 0:
+                self.in_details -= 1
+            if "open" in matched_attrs and self.open_details_stack:
+                chunks = self.open_details_stack.pop()
+                n, _ = self._compact_len(chunks)
+                if n > MAX_OPEN_DETAILS_CHARS:
+                    self.bloated_open_details.append(n)
+        elif t == "section" and matched_attrs.get("id") and self.section_stack:
+            sec_id, has_toc, h2_chunks = self.section_stack.pop()
+            if not has_toc and h2_chunks:
+                n, txt = self._compact_len(h2_chunks)
+                if n > MAX_TOC_HEADING_CHARS:
+                    self.long_toc_sections.append((sec_id, txt))
+
+    def build_warnings(self) -> list[str]:
+        out: list[str] = []
+        if self.ext_assets:
+            sample = ", ".join(self.ext_assets[:3])
+            out.append(f"External asset URL(s) detected ({len(self.ext_assets)}: {sample}); standalone HTML should stay offline self-contained.")
+        if self.img_missing_alt:
+            out.append(f"{self.img_missing_alt} <img> tag(s) missing alt attribute.")
+        if self.svg_hex_colors:
+            out.append(f"Hardcoded hex color(s) inside <svg>: {', '.join(sorted(self.svg_hex_colors)[:5])}; use tokens.css var(--*) for light/dark sync.")
+        if self.svg_unknown_vars:
+            out.append(f"Undefined CSS token(s) inside <svg>: {', '.join(sorted(self.svg_unknown_vars))}; verify names in tokens.css.")
+        if self.dense_blocks:
+            worst = max(self.dense_blocks, key=lambda x: x[1])
+            out.append(
+                f"Text density: {len(self.dense_blocks)} <p>/<li> block(s) exceed {MAX_PARAGRAPH_CHARS} chars "
+                f"(max {worst[1]} chars: '{worst[2]}…'); split into clear short paragraphs/bullets or move reference detail to <details> "
+                f"(do not compress into cryptic jargon by dropping context, subjects, or examples)."
+            )
+        if self.dense_cards:
+            worst = max(self.dense_cards, key=lambda x: x[0])
+            out.append(
+                f"Card density: {len(self.dense_cards)} .card block(s) exceed {MAX_CARD_CHARS} visible chars "
+                f"(max {worst[0]} chars: '{worst[1]}…'); split into separate cards or move supporting notes to <details> "
+                f"(never strip clarity or examples just to fit one card)."
+            )
+        if self.bloated_open_details:
+            out.append(
+                f"{len(self.bloated_open_details)} default-open <details open> exceed {MAX_OPEN_DETAILS_CHARS} chars; remove 'open' to keep initial view airy."
+            )
+        if self.long_toc_sections:
+            ids = ", ".join(f"#{sid}" for sid, _ in self.long_toc_sections[:4])
+            out.append(f"Section(s) {ids} have long <h2> (> {MAX_TOC_HEADING_CHARS} chars) without data-toc-title; add short sidebar labels.")
+        return out
+
+
+def parse_kv_block(text: str) -> dict[str, str]:
+    meta: dict[str, str] = {}
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if ":" in line:
+            k, v = line.split(":", 1)
+            meta[k.strip().lower()] = v.strip()
+    return meta
+
+
+def parse_component_meta(path: Path) -> dict[str, object]:
+    raw = path.read_text(encoding="utf-8")
+    m = CSS_HEADER_RE.match(raw)
+    summary = ""
+    triggers: list[str] = []
+    example = ""
+    body = raw
+    if m:
+        body = raw[m.end():].strip()
+        for line in m.group(1).splitlines():
+            s = line.strip()
+            if s.startswith("@summary "):
+                summary = s[len("@summary "):].strip()
+            elif s.startswith("@triggers "):
+                triggers = [t.strip() for t in s[len("@triggers "):].split(",") if t.strip()]
+            elif s.startswith("@example "):
+                example = s[len("@example "):].strip()
+    return {
+        "name": path.stem,
+        "summary": summary or "(no summary)",
+        "triggers": triggers,
+        "example": example,
+        "css": body,
+    }
+
+
+def parse_template_meta(path: Path) -> dict[str, str]:
+    raw = path.read_text(encoding="utf-8")
+    m = LEADING_COMMENT_RE.match(raw)
+    meta: dict[str, str] = {}
+    body = raw
+    if m:
+        meta = parse_kv_block(m.group(1))
+        body = raw[m.end():]
+    return {
+        "name": meta.get("name", path.stem),
+        "summary": meta.get("summary", "(no summary)"),
+        "best_for": meta.get("best_for", ""),
+        "html": body,
+    }
+
+
+def load_components() -> dict[str, dict[str, object]]:
+    out: dict[str, dict[str, object]] = {}
+    for p in sorted(COMPONENTS_DIR.glob("*.css")):
+        info = parse_component_meta(p)
+        out[str(info["name"])] = info
+    return out
+
+
+def load_templates() -> dict[str, dict[str, str]]:
+    out: dict[str, dict[str, str]] = {}
+    for p in sorted(TEMPLATES_DIR.glob("*.html")):
+        info = parse_template_meta(p)
+        out[p.stem] = info
+    return out
+
+
+def load_themes() -> dict[str, dict[str, str]]:
+    out: dict[str, dict[str, str]] = {}
+    if not THEMES_DIR.is_dir():
+        return out
+    for p in sorted(THEMES_DIR.glob("*.css")):
+        raw = p.read_text(encoding="utf-8")
+        m = CSS_HEADER_RE.match(raw)
+        summary = ""
+        default_mode = "auto"
+        best_for = ""
+        body = raw
+        if m:
+            body = raw[m.end():].strip()
+            for line in m.group(1).splitlines():
+                s = line.strip()
+                if s.startswith("@summary "):
+                    summary = s[len("@summary "):].strip()
+                elif s.startswith("@default_mode "):
+                    default_mode = s[len("@default_mode "):].strip()
+                elif s.startswith("@best_for "):
+                    best_for = s[len("@best_for "):].strip()
+        out[p.stem] = {
+            "name": p.stem,
+            "summary": summary or "(no summary)",
+            "default_mode": default_mode,
+            "best_for": best_for,
+            "css": body,
+        }
+    return out
+
+
+def load_recipes() -> dict[str, dict[str, object]]:
+    out: dict[str, dict[str, object]] = {}
+    if not RECIPES_DIR.is_dir():
+        return out
+    for p in sorted(RECIPES_DIR.glob("*.json")):
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except Exception as exc:
+            print(f"[WARN] Failed to parse recipe {p.name}: {exc}", file=sys.stderr)
+            continue
+        rid = str(data.get("id") or p.stem)
+        data["id"] = rid
+        data["_path"] = str(p)
+        out[rid] = data
+    return out
+
+
+def resolve_recipe_entry_points(recipe: dict[str, object]) -> list[dict[str, object]]:
+    """Resolve each entry_point pattern to exact 1-based line numbers in repo files."""
+    resolved: list[dict[str, object]] = []
+    raw_eps = recipe.get("entry_points") or []
+    if not isinstance(raw_eps, list):
+        return resolved
+    for ep in raw_eps:
+        if not isinstance(ep, dict):
+            continue
+        rel_file = str(ep.get("file") or "")
+        pattern = str(ep.get("pattern") or "")
+        fpath = ROOT / rel_file if rel_file else None
+        line_no: int | None = None
+        snippet = ""
+        if fpath and fpath.is_file() and pattern:
+            for idx, line in enumerate(fpath.read_text(encoding="utf-8").splitlines(), 1):
+                if pattern in line:
+                    line_no = idx
+                    snippet = line.strip()
+                    break
+        resolved.append({
+            "label": str(ep.get("label") or ""),
+            "file": rel_file,
+            "line": line_no,
+            "pattern": pattern,
+            "snippet": snippet,
+            "note": str(ep.get("note") or ""),
+        })
+    return resolved
+
+
+def show_recipe(target: str, as_json: bool = False) -> int:
+    recipes = load_recipes()
+    if target == "all":
+        payload = []
+        for rid, rec in recipes.items():
+            item = dict(rec)
+            item.pop("_path", None)
+            item["resolved_entry_points"] = resolve_recipe_entry_points(rec)
+            payload.append(item)
+        if as_json:
+            print(json.dumps(payload, indent=2, ensure_ascii=False))
+            return 0
+        for idx, item in enumerate(payload):
+            if idx > 0:
+                print("\n" + "=" * 64 + "\n")
+            _print_recipe_text(item)
+        return 0
+
+    rec = recipes.get(target)
+    if not rec:
+        avail = ", ".join(sorted(recipes)) or "(none)"
+        print(f"[FAIL] Recipe '{target}' not found. Available: {avail}", file=sys.stderr)
+        return 1
+
+    item = dict(rec)
+    item.pop("_path", None)
+    item["resolved_entry_points"] = resolve_recipe_entry_points(rec)
+    if as_json:
+        print(json.dumps(item, indent=2, ensure_ascii=False))
+        return 0
+    _print_recipe_text(item)
+    return 0
+
+
+def _print_recipe_text(item: dict[str, object]) -> None:
+    print(f"# Recipe:  {item['id']} ({item.get('kind', 'unknown')}) — {item.get('title', '')}")
+    if item.get("summary"):
+        print(f"# Summary: {item['summary']}")
+    print()
+    for section, label in (("keep", "KEEP (核心不变量 / 勿破坏)"), ("change", "CHANGE (业务内容与数据插槽)"), ("check", "CHECK (验收检查点)")):
+        vals = item.get(section) or []
+        print(f"## {label}")
+        if isinstance(vals, list):
+            for v in vals:
+                print(f"  - {v}")
+        print()
+    eps = item.get("resolved_entry_points") or []
+    if isinstance(eps, list) and eps:
+        print("## ENTRY POINTS (改造入口行号)")
+        for ep in eps:
+            loc = f"{ep['file']}:L{ep['line']}" if ep.get("line") else f"{ep['file']} (pattern: {ep.get('pattern')})"
+            note = f" — {ep['note']}" if ep.get("note") else ""
+            print(f"  - [{ep['label']}] {loc}{note}")
+
+
+def list_recipes(as_json: bool = False) -> int:
+    recipes = load_recipes()
+    if as_json:
+        out = [
+            {
+                "id": rid,
+                "kind": rec.get("kind", ""),
+                "title": rec.get("title", ""),
+                "summary": rec.get("summary", ""),
+            }
+            for rid, rec in recipes.items()
+        ]
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+        return 0
+    if not recipes:
+        print("No recipes found in recipes/.")
+        return 0
+    print(f"HTML-DOC-KIT Recipes ({len(recipes)}):")
+    for rid, rec in recipes.items():
+        print(f"  - {rid:<12} [{rec.get('kind', '?'):<9}] {rec.get('summary', '')}")
+    print("\nRun: python3 scripts/build_page.py --recipe <id>")
+    return 0
+
+
+def parse_fragment(path: Path) -> tuple[dict[str, str], str]:
+    raw = path.read_text(encoding="utf-8")
+    m = LEADING_COMMENT_RE.match(raw)
+    if m:
+        return parse_kv_block(m.group(1)), raw[m.end():].strip()
+    return {}, raw.strip()
+
+
+def detect_components(body: str, components: dict[str, dict[str, object]]) -> list[str]:
+    classes: set[str] = set()
+    for m in CLASS_ATTR_RE.finditer(body):
+        for cls in m.group(1).split():
+            classes.add(cls.strip())
+
+    used: list[str] = []
+    for name, info in components.items():
+        triggers = info["triggers"]
+        assert isinstance(triggers, list)
+        matched = False
+        for trig in triggers:
+            if trig.startswith("."):
+                if trig[1:] in classes:
+                    matched = True
+                    break
+            elif trig in body:
+                matched = True
+                break
+        if matched:
+            used.append(name)
+    return used
+
+
+def lint_fragment(
+    body: str,
+    meta: dict[str, str],
+    templates: dict[str, dict[str, str]],
+    components: dict[str, dict[str, object]],
+    template_name: str,
+    accent: str,
+    explicit_uses: list[str],
+) -> tuple[list[str], list[str]]:
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    if re.search(r"<\s*style\b", body, re.I):
+        errors.append("Forbidden <style> block in fragment. Put reusable styles in components/*.css.")
+    if re.search(r"<\s*script\b", body, re.I):
+        errors.append("Forbidden <script> block in fragment. Put shared interactions in core.js.")
+    if re.search(r"<!DOCTYPE|<\s*html\b|<\s*head\b|<\s*body\b", body, re.I):
+        errors.append("Fragment must contain body markup only (no <!DOCTYPE>/<html>/<head>/<body>).")
+
+    if template_name not in templates:
+        errors.append(f"Unknown template '{template_name}'. Available: {', '.join(sorted(templates))}")
+    if accent not in ALLOWED_ACCENTS:
+        errors.append(f"Unknown accent '{accent}'. Allowed: {', '.join(ALLOWED_ACCENTS)}")
+
+    for comp in explicit_uses:
+        if comp not in components:
+            errors.append(f"Unknown component '{comp}' in uses. Available: {', '.join(sorted(components))}")
+
+    inline_styles = len(INLINE_STYLE_RE.findall(body))
+    if inline_styles > 8:
+        warnings.append(f"Found {inline_styles} inline style= attributes; prefer component classes from CATALOG.md.")
+
+    auditor = FragmentAuditParser(load_known_css_tokens())
+    auditor.feed(body)
+    warnings.extend(auditor.build_warnings())
+
+    return errors, warnings
+
+
+def run_visual_qa(html_path: Path, qa_out: Path | None = None) -> int:
+    node = shutil.which("node")
+    if not node:
+        print("[WARN] node not found; skipping --qa visual check.", file=sys.stderr)
+        return 0
+    if not QA_SCRIPT.is_file():
+        print(f"[WARN] QA script missing: {QA_SCRIPT}", file=sys.stderr)
+        return 0
+    cmd = [node, str(QA_SCRIPT), str(html_path)]
+    if qa_out is not None:
+        cmd.extend(["--out", str(qa_out)])
+    proc = subprocess.run(cmd)
+    return proc.returncode
+
+
+def resolve_lang(body: str, title: str, cli_lang: str | None, meta_lang: str | None) -> str:
+    if cli_lang:
+        return cli_lang.strip()
+    if meta_lang:
+        return meta_lang.strip()
+    plain = HTML_TAG_RE.sub(" ", f"{title} {body}")
+    non_ws = re.sub(r"\s+", "", plain)
+    if not non_ws:
+        return "en"
+    cjk_count = len(CJK_RE.findall(non_ws))
+    if cjk_count >= 12 or (cjk_count / len(non_ws)) >= 0.15:
+        return "zh-CN"
+    return "en"
+
+
+def ui_strings(lang: str) -> dict[str, str]:
+    if lang.lower().startswith("zh"):
+        return {
+            "toc_heading": "章节导览",
+            "theme_label": "🌙 深色",
+            "theme_toggle_aria": "切换亮暗主题",
+            "search_placeholder": "过滤条目关键词…",
+            "search_aria": "过滤页面条目",
+        }
+    return {
+        "toc_heading": "On this page",
+        "theme_label": "🌙 Dark",
+        "theme_toggle_aria": "Toggle light/dark theme",
+        "search_placeholder": "Filter items…",
+        "search_aria": "Filter page items",
+    }
+
+
+def build_one(
+    in_path: Path,
+    out_path: Path | None,
+    cli_title: str | None = None,
+    cli_template: str | None = None,
+    cli_accent: str | None = None,
+    cli_theme: str | None = None,
+    cli_theme_key: str | None = None,
+    cli_lang: str | None = None,
+    check_only: bool = False,
+    strict: bool = False,
+    run_qa: bool = False,
+    qa_out: Path | None = None,
+) -> int:
+    templates = load_templates()
+    components = load_components()
+    themes = load_themes()
+    meta, body = parse_fragment(in_path)
+
+    title = cli_title or meta.get("title") or in_path.stem.replace(".frag", "")
+    template_name = cli_template or meta.get("template") or "doc"
+    accent = cli_accent or meta.get("accent") or "indigo"
+    theme_preset = (cli_theme or meta.get("theme") or "default").strip().lower()
+    theme_key = (
+        cli_theme_key
+        or os.environ.get("HTML_DOC_THEME_KEY")
+        or meta.get("theme_key")
+        or DEFAULT_THEME_KEY
+    )
+    lang = resolve_lang(body, title, cli_lang, meta.get("lang"))
+    strings = ui_strings(lang)
+    eyebrow_meta = meta.get("eyebrow") or f"HTML-DOC-KIT · {template_name.upper()}"
+
+    explicit_uses = [u.strip() for u in meta.get("uses", "").split(",") if u.strip()]
+    errors, warnings = lint_fragment(
+        body, meta, templates, components, template_name, accent, explicit_uses
+    )
+    if theme_preset != "default" and theme_preset not in themes:
+        errors.append(
+            f"Unknown theme '{theme_preset}'. Available: default, {', '.join(sorted(themes))}"
+        )
+
+    for w in warnings:
+        print(f"[WARN] {in_path.name}: {w}", file=sys.stderr)
+    if strict and warnings:
+        errors.extend(f"(strict) {w}" for w in warnings)
+    if errors:
+        for e in errors:
+            print(f"[FAIL] {in_path.name}: {e}", file=sys.stderr)
+        return 1
+
+    detected = detect_components(body, components)
+    chosen = sorted(set(explicit_uses) | set(detected))
+
+    if check_only:
+        print(
+            f"[OK] {in_path.name} -> template={template_name} theme={theme_preset} accent={accent} "
+            f"lang={lang} theme_key={theme_key} components=[{', '.join(chosen) or 'none'}]"
+        )
+        return 0
+
+    if out_path is None:
+        meta_out = meta.get("out")
+        if meta_out:
+            out_path = Path(meta_out).expanduser()
+        else:
+            stem = in_path.name.replace(".frag.html", "").replace(".html", "")
+            out_path = in_path.with_name(f"{stem}.html")
+
+    css_parts = [TOKENS_CSS.read_text(encoding="utf-8").strip()]
+    for name in chosen:
+        css_parts.append(f"/* component: {name} */\n{components[name]['css']}")
+    combined_css = "\n\n".join(css_parts)
+    theme_css = f"/* theme: {theme_preset} */\n{themes[theme_preset]['css']}" if theme_preset in themes else ""
+    default_mode = themes[theme_preset]["default_mode"] if theme_preset in themes else "auto"
+    js_code = CORE_JS.read_text(encoding="utf-8").strip()
+
+    tpl_html = templates[template_name]["html"]
+    rendered = (
+        tpl_html
+        .replace("{{title}}", html.escape(title))
+        .replace("{{lang}}", html.escape(lang))
+        .replace("{{accent}}", html.escape(accent))
+        .replace("{{theme_key}}", html.escape(theme_key))
+        .replace("{{theme_preset}}", html.escape(theme_preset))
+        .replace("{{default_mode}}", html.escape(default_mode))
+        .replace("{{eyebrow_meta}}", html.escape(eyebrow_meta))
+        .replace("{{toc_heading}}", html.escape(strings["toc_heading"]))
+        .replace("{{theme_label}}", html.escape(strings["theme_label"]))
+        .replace("{{theme_toggle_aria}}", html.escape(strings["theme_toggle_aria"]))
+        .replace("{{search_placeholder}}", html.escape(strings["search_placeholder"]))
+        .replace("{{search_aria}}", html.escape(strings["search_aria"]))
+        .replace("{{css}}", combined_css)
+        .replace("{{theme_css}}", theme_css)
+        .replace("{{body}}", body)
+        .replace("{{js}}", js_code)
+    )
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(rendered, encoding="utf-8")
+    size_kb = round(out_path.stat().st_size / 1024, 1)
+    print(
+        f"[BUILT] {out_path} ({size_kb} KB) | template={template_name} theme={theme_preset} accent={accent} "
+        f"lang={lang} theme_key={theme_key} components=[{', '.join(chosen) or 'none'}]"
+    )
+    if run_qa:
+        return run_visual_qa(out_path, qa_out=qa_out)
+    return 0
+
+
+def generate_catalog() -> int:
+    templates = load_templates()
+    components = load_components()
+    themes = load_themes()
+    recipes = load_recipes()
+
+    theme_choices = " | ".join(["default", *sorted(themes)])
+    lines: list[str] = [
+        "# HTML Doc Kit — Templates, Themes & Components Catalog (Auto-Generated)",
+        "",
+        "> Auto-generated by `scripts/build_page.py --gen-catalog`. Do not edit manually.",
+        "> Workflow: **Pick 1 Template + 1 Visual Theme -> Compose verified Components -> Never write raw `<style>` or `<script>`**.",
+        "",
+        "## 1. Fragment Frontmatter Comment (top of `*.frag.html`)",
+        "",
+        "```html",
+        "<!--",
+        "title: Page Title",
+        f"template: {' | '.join(sorted(templates))}",
+        f"theme: {theme_choices}",
+        f"accent: {' | '.join(ALLOWED_ACCENTS)}   # default: indigo (used with theme: default)",
+        "lang: en | zh-CN                  # optional, auto-detected if omitted",
+        "theme_key: html_doc_theme         # optional localStorage key for theme sync",
+        "eyebrow: Optional header badge",
+        "uses: Optional comma-separated component overrides (auto-detected by default)",
+        "-->",
+        "```",
+        "",
+        f"## 1b. Visual Themes (`themes/*.css`, {len(themes)} studio themes + default)",
+        "",
+        "| Theme (`theme:`) | Default Mode | Visual Identity | Best For |",
+        "|---|---|---|---|",
+    ]
+    for name, info in themes.items():
+        lines.append(f"| `{name}` | `{info['default_mode']}` | {info['summary']} | {info['best_for']} |")
+    lines.extend([
+        "",
+        f"## 2. Page Templates ({len(templates)} available)",
+        "",
+        "| Template (`template:`) | Layout Summary | Best For |",
+        "|---|---|---|",
+    ])
+    for name, info in templates.items():
+        lines.append(f"| `{name}` | {info['summary']} | {info['best_for']} |")
+
+    lines.extend([
+        "",
+        f"## 3. Pluggable Components ({len(components)} available, auto-injected on demand)",
+        "",
+        "| Component | Purpose | Trigger Selectors / Attributes |",
+        "|---|---|---|",
+    ])
+    for name, info in components.items():
+        trigs = ", ".join(f"`{t}`" for t in info["triggers"])  # type: ignore[union-attr]
+        lines.append(f"| `{name}` | {info['summary']} | {trigs} |")
+
+    lines.extend([
+        "",
+        "## 4. Minimal Component Snippets",
+        "",
+    ])
+    for name, info in components.items():
+        example = str(info["example"]).strip()
+        if not example:
+            continue
+        lines.append(f"### `{name}`")
+        lines.append("```html")
+        lines.append(example)
+        lines.append("```")
+        lines.append("")
+
+    lines.extend([
+        "## 5. Utility Classes (from `tokens.css`, always available)",
+        "",
+        "- Grid & layout: `.grid-2` / `.grid-3` / `.stack` / `.mt-14` / `.muted` / `.num` (tabular numerals)",
+        "- Status badges: `.pill` (accentuated) and `.dot-badge` (neutral surface + semantic dot, ideal for catalogs) + `.accent` / `.green` / `.amber` / `.red` / `.blue`",
+        "- Auto TOC pills: `<nav class=\"nav-pills\" data-auto-toc></nav>` (`core.js` indexes all `section[id] h2` automatically)",
+        "- Filtering & comparison: add `data-filter-item` for search, `data-facets=\"k:v1|v2\"` for multi-facet filter bars, and `data-pick-id` + `[data-pick-toggle]` for the comparison tray",
+        "",
+    ])
+
+    if recipes:
+        lines.extend([
+            f"## 6. Recipe Migration Contracts ({len(recipes)} available, with live line numbers)",
+            "",
+            "> Before modifying a template or interactive component, run `python3 scripts/build_page.py --recipe <id>` for full `keep / change / check` invariants and exact entry-point line numbers.",
+            "",
+            "| ID | Kind | KEEP (Invariants) | CHANGE (Safe Slots) | CHECK (Verification) |",
+            "|---|---|---|---|---|",
+        ])
+        for rid, rec in recipes.items():
+            kind = str(rec.get("kind", ""))
+            keep_s = "; ".join(str(x) for x in (rec.get("keep") or [])[:2])
+            change_s = "; ".join(str(x) for x in (rec.get("change") or [])[:2])
+            check_s = "; ".join(str(x) for x in (rec.get("check") or [])[:2])
+            lines.append(f"| `{rid}` | `{kind}` | {keep_s} | {change_s} | {check_s} |")
+        lines.append("")
+
+    CATALOG_MD.parent.mkdir(parents=True, exist_ok=True)
+    CATALOG_MD.write_text("\n".join(lines), encoding="utf-8")
+    print(f"[CATALOG] Updated {CATALOG_MD} ({len(templates)} templates, {len(components)} components, {len(recipes)} recipes)")
+    return 0
+
+
+def init_fragment(
+    out_path: Path,
+    cli_title: str | None = None,
+    cli_template: str | None = None,
+    cli_accent: str | None = None,
+    cli_lang: str | None = None,
+) -> int:
+    templates = load_templates()
+    template_name = (cli_template or "doc").strip()
+    accent = (cli_accent or "indigo").strip()
+    lang = (cli_lang or "en").strip()
+
+    if template_name not in templates:
+        print(
+            f"[FAIL] Unknown template '{template_name}'. Available: {', '.join(sorted(templates))}",
+            file=sys.stderr,
+        )
+        return 1
+    if accent not in ALLOWED_ACCENTS:
+        print(
+            f"[FAIL] Unknown accent '{accent}'. Allowed: {', '.join(ALLOWED_ACCENTS)}",
+            file=sys.stderr,
+        )
+        return 1
+
+    is_zh = lang.lower().startswith("zh")
+    if cli_title:
+        title = cli_title.strip()
+    elif is_zh:
+        title = "HTML-DOC-KIT 起手页" if template_name == "doc" else "HTML-DOC-KIT 速查地图"
+    else:
+        title = "HTML Doc Kit Starter" if template_name == "doc" else "HTML Doc Kit Reference Map"
+
+    eyebrow = f"STARTER · {template_name.upper()}"
+    filter_attr = " data-filter-item" if template_name == "map" else ""
+    nav_block = (
+        '\n<nav class="nav-pills" data-auto-toc aria-label="章节导览"></nav>\n'
+        if (template_name == "doc" and is_zh)
+        else '\n<nav class="nav-pills" data-auto-toc aria-label="On this page"></nav>\n'
+        if template_name == "doc"
+        else "\n"
+    )
+
+    if is_zh:
+        body = f"""<!--
+title: {title}
+template: {template_name}
+accent: {accent}
+lang: {lang}
+eyebrow: {eyebrow}
+-->
+<header class="hero">
+  <span class="eyebrow">{eyebrow}</span>
+  <h1>{html.escape(title)}</h1>
+  <p class="subtitle">纯语义 HTML 片段模板：零手写 CSS/JS，支持亮暗主题切换并通过严格静态质检。</p>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-num accent">1 文件</div><div class="kpi-lbl">离线自包含单文件产物</div></div>
+    <div class="kpi"><div class="kpi-num green">0 告警</div><div class="kpi-lbl">默认通过 --strict 校验</div></div>
+    <div class="kpi"><div class="kpi-num">{html.escape(template_name)}</div><div class="kpi-lbl">当前布局模板</div></div>
+  </div>
+</header>
+{nav_block}<section id="overview" data-toc-title="核心概览">
+  <div class="sec-hd">
+    <h2><span class="sec-num">01</span>核心概览</h2>
+    <span class="sec-note">替换为你的业务内容</span>
+  </div>
+  <div class="grid-2">
+    <div class="card" data-tone="good"{filter_attr}>
+      <div class="card-hd"><h3 class="card-title">关键结论</h3><span class="pill green">推荐</span></div>
+      <ul class="clean-list">
+        <li><strong>结论先行</strong>：每条要点控制在两行内，便于快速扫读。</li>
+        <li><strong>样式隔离</strong>：仅使用 <code>CATALOG.md</code> 中的语义类。</li>
+      </ul>
+    </div>
+    <div class="card" data-tone="info"{filter_attr}>
+      <div class="card-hd"><h3 class="card-title">下一步</h3><span class="pill accent">待填充</span></div>
+      <ul class="clean-list">
+        <li><strong>补充章节</strong>：按需添加 <code>table</code>、<code>tabs</code> 或 <code>flow</code>。</li>
+        <li><strong>编译验收</strong>：运行 <code>--strict --qa</code> 检查排版与暗黑模式。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="notes" data-toc-title="附录说明">
+  <div class="sec-hd">
+    <h2><span class="sec-num">02</span>附录说明</h2>
+    <span class="sec-note">长细节收纳在折叠块内</span>
+  </div>
+  <details class="details-box"{filter_attr}>
+    <summary>展开查看参考说明与补充上下文</summary>
+    <div class="details-body">将次要参数、长日志或背景说明放在折叠块中，保持主视图清爽易读。</div>
+  </details>
+</section>
+"""
+    else:
+        body = f"""<!--
+title: {title}
+template: {template_name}
+accent: {accent}
+lang: {lang}
+eyebrow: {eyebrow}
+-->
+<header class="hero">
+  <span class="eyebrow">{eyebrow}</span>
+  <h1>{html.escape(title)}</h1>
+  <p class="subtitle">Clean semantic fragment starter: zero hand-written CSS or JS, light/dark ready, and passes strict static checks.</p>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-num accent">1 File</div><div class="kpi-lbl">Offline self-contained HTML</div></div>
+    <div class="kpi"><div class="kpi-num green">0 Warns</div><div class="kpi-lbl">Passes --strict out of the box</div></div>
+    <div class="kpi"><div class="kpi-num">{html.escape(template_name)}</div><div class="kpi-lbl">Selected layout template</div></div>
+  </div>
+</header>
+{nav_block}<section id="overview" data-toc-title="Overview">
+  <div class="sec-hd">
+    <h2><span class="sec-num">01</span>Key Overview</h2>
+    <span class="sec-note">Replace with your content</span>
+  </div>
+  <div class="grid-2">
+    <div class="card" data-tone="good"{filter_attr}>
+      <div class="card-hd"><h3 class="card-title">Key Takeaways</h3><span class="pill green">Ready</span></div>
+      <ul class="clean-list">
+        <li><strong>Conclusion first</strong>: Keep each bullet concise for fast scanning.</li>
+        <li><strong>Zero slop CSS</strong>: Compose verified classes from <code>CATALOG.md</code>.</li>
+      </ul>
+    </div>
+    <div class="card" data-tone="info"{filter_attr}>
+      <div class="card-hd"><h3 class="card-title">Next Steps</h3><span class="pill accent">Draft</span></div>
+      <ul class="clean-list">
+        <li><strong>Add blocks</strong>: Mix in <code>table</code>, <code>tabs</code>, or <code>flow</code> as needed.</li>
+        <li><strong>Compile &amp; QA</strong>: Run <code>--strict --qa</code> to verify light and dark views.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="notes" data-toc-title="Notes">
+  <div class="sec-hd">
+    <h2><span class="sec-num">02</span>Appendix Notes</h2>
+    <span class="sec-note">Keep long details collapsed</span>
+  </div>
+  <details class="details-box"{filter_attr}>
+    <summary>Expand supporting details and reference notes</summary>
+    <div class="details-body">Place secondary parameters, logs, or background context inside collapsible blocks to keep the initial view airy.</div>
+  </details>
+</section>
+"""
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(body, encoding="utf-8")
+    out_html = out_path.with_name(
+        out_path.name.replace(".frag.html", ".html")
+        if out_path.name.endswith(".frag.html")
+        else f"{out_path.stem}.html"
+    )
+    print(f"[INIT] Created {out_path} (template={template_name}, accent={accent}, lang={lang})")
+    print(f"Next: python3 scripts/build_page.py --in {out_path} --out {out_html} --strict")
+    return 0
+
+
+def rebuild_all(
+    src_dir: Path,
+    out_dir: Path,
+    cli_theme_key: str | None = None,
+    cli_lang: str | None = None,
+) -> int:
+    frags = sorted(src_dir.glob("*.frag.html"))
+    if not frags:
+        print(f"[WARN] No *.frag.html found in {src_dir}")
+        return 0
+    rc = 0
+    for frag in frags:
+        stem = frag.name[:-len(".frag.html")]
+        out_path = out_dir / f"{stem}.html"
+        rc |= build_one(frag, out_path, cli_theme_key=cli_theme_key, cli_lang=cli_lang)
+    return rc
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description="Build controlled standalone HTML pages from fragments.")
+    p.add_argument("--init", dest="init_file", help="Scaffold a clean starter *.frag.html that passes --strict")
+    p.add_argument("--in", dest="in_file", help="Input *.frag.html fragment path")
+    p.add_argument("--out", dest="out_file", help="Output standalone .html path")
+    p.add_argument("--title", help="Override page title")
+    p.add_argument("--template", help="Override template name")
+    p.add_argument("--theme", help="Override studio visual theme (default or any themes/*.css stem)")
+    p.add_argument("--accent", help="Override accent preset (indigo|emerald|slate)")
+    p.add_argument("--theme-key", dest="theme_key", help="Override localStorage theme persistence key (env: HTML_DOC_THEME_KEY, default: html_doc_theme)")
+    p.add_argument("--lang", help="Override document language (e.g. en, zh-CN; default: auto-detect)")
+    p.add_argument("--check", action="store_true", help="Lint fragment without writing HTML")
+    p.add_argument("--strict", action="store_true", help="Promote lint warnings to hard errors")
+    p.add_argument("--qa", action="store_true", help="Run headless visual QA & generate 4-panel Contact Sheet after build")
+    p.add_argument("--qa-out", dest="qa_out", help="Optional output PNG path for --qa Contact Sheet")
+    p.add_argument("--gen-catalog", action="store_true", help="Regenerate skills/html-doc-kit/CATALOG.md")
+    p.add_argument("--recipe", help="Show Recipe migration contract (keep/change/check + line entry points) for a template/component ID or 'all'")
+    p.add_argument("--list-recipes", action="store_true", help="List available Recipe migration contracts")
+    p.add_argument("--json", action="store_true", help="Output JSON (with --recipe or --list-recipes)")
+    p.add_argument("--rebuild-all", action="store_true", help="Rebuild all *.frag.html in --src-dir")
+    p.add_argument("--src-dir", help="Source directory for --rebuild-all")
+    p.add_argument("--out-dir", help="Output directory for --rebuild-all")
+
+    args = p.parse_args(argv)
+
+    if args.init_file:
+        return init_fragment(
+            out_path=Path(args.init_file).expanduser(),
+            cli_title=args.title,
+            cli_template=args.template,
+            cli_accent=args.accent,
+            cli_lang=args.lang,
+        )
+
+    if args.list_recipes:
+        return list_recipes(as_json=args.json)
+
+    if args.recipe:
+        return show_recipe(args.recipe, as_json=args.json)
+
+    if args.gen_catalog:
+        return generate_catalog()
+
+    if args.rebuild_all:
+        if not args.src_dir or not args.out_dir:
+            p.error("--rebuild-all requires --src-dir and --out-dir")
+        return rebuild_all(
+            Path(args.src_dir).expanduser(),
+            Path(args.out_dir).expanduser(),
+            cli_theme_key=args.theme_key,
+            cli_lang=args.lang,
+        )
+
+    if not args.in_file:
+        p.error("Provide --init <fragment>, --in <fragment>, --recipe <id>, --list-recipes, --gen-catalog, or --rebuild-all")
+
+    in_path = Path(args.in_file).expanduser()
+    if not in_path.is_file():
+        print(f"[FAIL] Input file not found: {in_path}", file=sys.stderr)
+        return 1
+    out_path = Path(args.out_file).expanduser() if args.out_file else None
+    qa_out = Path(args.qa_out).expanduser() if args.qa_out else None
+    return build_one(
+        in_path=in_path,
+        out_path=out_path,
+        cli_title=args.title,
+        cli_template=args.template,
+        cli_accent=args.accent,
+        cli_theme=args.theme,
+        cli_theme_key=args.theme_key,
+        cli_lang=args.lang,
+        check_only=args.check,
+        strict=args.strict,
+        run_qa=args.qa,
+        qa_out=qa_out,
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

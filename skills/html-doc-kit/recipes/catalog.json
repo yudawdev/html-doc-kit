@@ -1,0 +1,36 @@
+{
+  "id": "catalog",
+  "kind": "component",
+  "title": "catalog — 双视图高密目录网格",
+  "summary": "卡片/紧凑清单双视图目录，支持关键词筛选、分面标签、场景推荐高亮与对比托盘勾选。",
+  "keep": [
+    ".catalog-grid[data-view=\"grid\"] 与子项 .catalog-item 的 2 列自适应网格与卡片边框/阴影 token",
+    "筛选与对比钩子属性：data-filter-item、data-facets、data-pick-id / data-pick-label / [data-pick-toggle]",
+    "中性色点徽章 .dot-badge（避免高饱和彩虹 .pill 污染目录扫描）",
+    "选中态 .is-picked 与推荐态 .is-recommended 视觉反馈"
+  ],
+  "change": [
+    "每条 .catalog-item 的 .catalog-name、.dot-badge 分类、.catalog-desc 一句话摘要与外链 .catalog-link",
+    "data-facets=\"k:v1|v2\" 分面键值（需与 filter-bar 的 data-facet-group / data-facet-value 一致）",
+    "data-pick-* 元数据（用于 compare-tray 并排对比弹窗与复制给 Agent 的 Prompt）"
+  ],
+  "check": [
+    "切换卡片/清单视图（data-view=\"grid\" ↔ \"list\"）确认排版齐整无错位",
+    "点击 + 对比 按钮确认 .is-picked 高亮生效且底部 compare-tray 正常浮现",
+    "390px 移动端与 Light ↔ Dark 双主题下确认卡片不溢出、链接与徽章清晰可读"
+  ],
+  "entry_points": [
+    {
+      "label": "网格布局与选中/推荐态样式",
+      "file": "components/catalog.css",
+      "pattern": ".catalog-grid {",
+      "note": "keep：repeat(2, minmax(0, 1fr)) 防止子元素撑爆列宽"
+    },
+    {
+      "label": "对比勾选绑定逻辑",
+      "file": "core.js",
+      "pattern": "var toggleBtn = node.querySelector(\"[data-pick-toggle]\")",
+      "note": "keep：依赖 data-pick-id 与 [data-pick-toggle]"
+    }
+  ]
+}

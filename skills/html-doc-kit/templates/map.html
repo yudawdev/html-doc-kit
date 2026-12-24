@@ -1,0 +1,180 @@
+<!--
+name: map
+summary: 宽屏速查地图骨架（max-width 1320px，内置顶部实时搜索过滤条、侧边自动目录与亮暗切换）
+best_for: 目录盘点、系统拓扑地图、参数/命令速查手册、多条目清单
+-->
+<!DOCTYPE html>
+<html lang="{{lang}}" data-accent="{{accent}}" data-theme-key="{{theme_key}}" data-theme-preset="{{theme_preset}}" data-default-mode="{{default_mode}}">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{{title}}</title>
+<style>
+{{css}}
+.tpl-map-top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-height: 52px;
+  background: var(--topbar-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+}
+.tpl-map-top-in {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 9px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.tpl-map-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tpl-map-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  justify-content: flex-end;
+  min-width: 240px;
+}
+.tpl-map-tools [data-theme-toggle] {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.tpl-map-search {
+  width: 100%;
+  max-width: 300px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-family: var(--sans);
+}
+.tpl-map-search:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.tpl-map-count {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  color: var(--ink3);
+  white-space: nowrap;
+}
+.tpl-map-layout {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 24px 96px;
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  gap: 36px;
+  align-items: start;
+}
+.tpl-map-aside {
+  position: sticky;
+  top: 76px;
+  padding: 4px 0;
+}
+.tpl-map-aside-hd {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  padding-left: 12px;
+}
+.tpl-map-toc {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-left: 1px solid var(--line);
+}
+.tpl-map-toc-link {
+  text-decoration: none;
+  color: var(--ink3);
+  font-size: 13px;
+  padding: 6px 8px 6px 12px;
+  margin-left: -1px;
+  border-left: 2px solid transparent;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  line-height: 1.4;
+  transition: color 0.15s ease-out, border-color 0.15s ease-out;
+}
+.tpl-map-toc-link:hover {
+  color: var(--ink);
+  border-left-color: var(--line-strong);
+}
+.tpl-map-toc-link.is-active {
+  color: var(--ink);
+  border-left-color: var(--accent);
+  font-weight: 600;
+}
+.toc-num {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink3);
+  flex-shrink: 0;
+}
+.tpl-map-toc-link.is-active .toc-num {
+  color: var(--accent);
+}
+.toc-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 960px) {
+  .tpl-map-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 20px 18px 72px; }
+  .tpl-map-aside { position: static; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .tpl-map-aside-hd { padding-left: 0; }
+  .tpl-map-toc { flex-direction: row; flex-wrap: wrap; border-left: none; gap: 6px; }
+  .tpl-map-toc-link { border-left: none; margin-left: 0; padding: 4px 10px; border-radius: 999px; background: var(--subtle); font-size: 12px; }
+  .tpl-map-toc-link.is-active { background: var(--accent-soft); color: var(--accent-ink); }
+}
+{{theme_css}}
+</style>
+</head>
+<body>
+  <header class="tpl-map-top">
+    <div class="tpl-map-top-in">
+      <div class="tpl-map-title">
+        <span>{{title}}</span>
+      </div>
+      <div class="tpl-map-tools">
+        <input class="tpl-map-search" type="search" placeholder="{{search_placeholder}}" data-filter-input aria-label="{{search_aria}}" />
+        <span class="tpl-map-count" data-filter-count></span>
+        <button class="btn" type="button" data-theme-toggle aria-label="{{theme_toggle_aria}}">{{theme_label}}</button>
+      </div>
+    </div>
+  </header>
+  <div class="tpl-map-layout">
+    <aside class="tpl-map-aside" aria-label="{{toc_heading}}">
+      <div class="tpl-map-aside-hd">{{toc_heading}}</div>
+      <nav class="tpl-map-toc" data-auto-toc data-toc-item-class="tpl-map-toc-link"></nav>
+    </aside>
+    <main>
+      {{body}}
+    </main>
+  </div>
+<script>
+{{js}}
+</script>
+</body>
+</html>

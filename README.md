@@ -2,7 +2,12 @@
 
 **Compile documents. Not design lottery.**
 
-[简体中文](./README.zh-CN.md) · [Showcase Gallery](./docs-site/index.html) · [Theme Roadmap](./docs/THEME-ROADMAP.md) · [Contributing](./CONTRIBUTING.md) · [Changelog](./CHANGELOG.md)
+👉 **[Live Showcase Gallery (10 Themes)](https://yudawdev.github.io/html-doc-kit/)** · [简体中文](./README.zh-CN.md) · [Theme Roadmap](./docs/THEME-ROADMAP.md) · [Contributing](./CONTRIBUTING.md) · [Changelog](./CHANGELOG.md)
+
+```bash
+# Install as an Agent Skill (Claude Code / Codex / Cursor / Antigravity)
+npx skills add yudawdev/html-doc-kit
+```
 
 A deterministic HTML document compiler, **10 curated studio themes**, and a 2-layer visual & interactive QA gate for AI coding agents. Write clean semantic fragments; compile into zero-dependency, self-contained single-file HTML with verified Light/Dark modes and responsive layouts.
 
@@ -62,16 +67,16 @@ Every theme defines a distinct **material, typography, and layout rhythm** (neve
 
 | # | Theme Slug | Default | Visual Identity | Live Demo (Same Fragment) |
 | :---: | :--- | :---: | :--- | :---: |
-| 01 | `editorial-paper` | `light` | Archival cotton paper, serif display headlines, vermilion italic accent | [Demo](./docs-site/themes/editorial-paper.html) |
-| 02 | `swiss-grid` | `light` | Exposed 2px structural gridlines, zero radius, safety orange numerals | [Demo](./docs-site/themes/swiss-grid.html) |
-| 03 | `obsidian-signal` | `dark` | Pitch obsidian graphite, mint spotlight, italic serif emphasis | [Demo](./docs-site/themes/obsidian-signal.html) |
-| 04 | `liquid-glass` | `dark` | Diffused aurora mesh, 28px frosted refractive slabs, specular edges | [Demo](./docs-site/themes/liquid-glass.html) |
-| 05 | `blueprint-cad` | `dark` | Prussian blueprint navy, dual-scale CAD millimeter grid, crosshairs | [Demo](./docs-site/themes/blueprint-cad.html) |
-| 06 | `phosphor-crt` | `dark` | Amber phosphor engineering console, scanlines, green-bar light mode | [Demo](./docs-site/themes/phosphor-crt.html) |
-| 07 | `ceramic-bento` | `light` | Alabaster pearl & titanium matte, 24px soft-depth rounded tiles | [Demo](./docs-site/themes/ceramic-bento.html) |
-| 08 | `ft-salmon` | `light` | Financial Times salmon paper, claret & oxford teal ledger semantics | [Demo](./docs-site/themes/ft-salmon.html) |
-| 09 | `risograph-zine` | `light` | Uncoated print stock, cobalt & coral dual ink, hard offset shadows | [Demo](./docs-site/themes/risograph-zine.html) |
-| 10 | `kyoto-washi` | `light` | Washi paper & sumi ink, vermilion seal, kintsugi gold dark mode | [Demo](./docs-site/themes/kyoto-washi.html) |
+| 01 | `editorial-paper` | `light` | Archival cotton paper, serif display headlines, vermilion italic accent | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/editorial-paper.html) |
+| 02 | `swiss-grid` | `light` | Exposed 2px structural gridlines, zero radius, safety orange numerals | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/swiss-grid.html) |
+| 03 | `obsidian-signal` | `dark` | Pitch obsidian graphite, mint spotlight, italic serif emphasis | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/obsidian-signal.html) |
+| 04 | `liquid-glass` | `dark` | Diffused aurora mesh, 28px frosted refractive slabs, specular edges | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/liquid-glass.html) |
+| 05 | `blueprint-cad` | `dark` | Prussian blueprint navy, dual-scale CAD millimeter grid, crosshairs | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/blueprint-cad.html) |
+| 06 | `phosphor-crt` | `dark` | Amber phosphor engineering console, scanlines, green-bar light mode | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/phosphor-crt.html) |
+| 07 | `ceramic-bento` | `light` | Alabaster pearl & titanium matte, 24px soft-depth rounded tiles | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/ceramic-bento.html) |
+| 08 | `ft-salmon` | `light` | Financial Times salmon paper, claret & oxford teal ledger semantics | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/ft-salmon.html) |
+| 09 | `risograph-zine` | `light` | Uncoated print stock, cobalt & coral dual ink, hard offset shadows | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/risograph-zine.html) |
+| 10 | `kyoto-washi` | `light` | Washi paper & sumi ink, vermilion seal, kintsugi gold dark mode | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/kyoto-washi.html) |
 
 *(Omit `--theme` to use the minimal `default` editorial baseline with `--accent indigo | emerald | slate`.)*
 
@@ -105,10 +110,10 @@ All flagship pages and all 10 themed variants in `docs-site/` are compiled direc
 
 | Document | Compiled File | Size | Theme & Component Highlights |
 | :--- | :--- | :---: | :--- |
-| **Showcase Hub & 10-Theme Index** | [index.html](./docs-site/index.html) | 69.2 KB | `obsidian-signal` · 3 flagships + all 10 live theme demos |
-| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](./docs-site/open-source-ai-stack.html) | 87.4 KB | `map` + `ceramic-bento` · Presets, facets, side-by-side compare tray |
-| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](./docs-site/coding-agent-anatomy.html) | 81.6 KB | `doc` + `editorial-paper` · Step inspector, token ledger, JSON trace |
-| **What Happens When You Type google.com?** | [how-the-web-works.html](./docs-site/how-the-web-works.html) | 80.8 KB | `doc` + `obsidian-signal` · Interactive **`waterfall`**, inspector, budget chart |
+| **Showcase Hub & 10-Theme Index** | [index.html](https://yudawdev.github.io/html-doc-kit/) | 69.2 KB | `obsidian-signal` · 3 flagships + all 10 live theme demos |
+| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](https://yudawdev.github.io/html-doc-kit/open-source-ai-stack.html) | 87.4 KB | `map` + `ceramic-bento` · Presets, facets, side-by-side compare tray |
+| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](https://yudawdev.github.io/html-doc-kit/coding-agent-anatomy.html) | 81.6 KB | `doc` + `editorial-paper` · Step inspector, token ledger, JSON trace |
+| **What Happens When You Type google.com?** | [how-the-web-works.html](https://yudawdev.github.io/html-doc-kit/how-the-web-works.html) | 80.8 KB | `doc` + `obsidian-signal` · Interactive **`waterfall`**, inspector, budget chart |
 
 <details>
 <summary>View 4-panel visual QA sheets for all three flagships</summary>

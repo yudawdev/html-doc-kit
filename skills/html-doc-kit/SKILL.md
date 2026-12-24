@@ -13,6 +13,8 @@ description: >
 
 > **Core rule**: Never write raw `<style>` blocks or inline `<script>` tags inside fragments. Pick a template and verified components from `CATALOG.md`, write semantic HTML only, and let `scripts/build_page.py` assemble, lint, and verify the standalone single-file `.html`.
 >
+> **Runtime path**: Always resolve `scripts/build_page.py` relative to **this installed skill directory (`<SKILL_DIR>/scripts/build_page.py`)** rather than the user's current working directory, while keeping input `*.frag.html` and output `*.html` in the user's workspace. Requires Python 3.9+ (Playwright is optional and only needed for `--qa`).
+>
 > **Scope**: Designed for content-first documents (technical RFCs, architecture maps, research comparisons, postmortems, runbooks) where UI consistency, low token cost, and offline portability matter. For bespoke marketing pages or experimental app prototypes, use a dedicated design workflow.
 
 ## 4-Step Standard Workflow

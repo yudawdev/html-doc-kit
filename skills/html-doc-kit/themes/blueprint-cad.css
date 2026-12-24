@@ -1,0 +1,133 @@
+/*
+@theme blueprint-cad
+@summary Prussian blueprint navy with dual-scale millimeter CAD grid, crosshair registration marks, technical drafting typography (Aerospace CAD)
+@default_mode dark
+@best_for System architecture RFCs, network/protocol diagrams, infrastructure specs, engineering teardowns
+*/
+
+[data-theme-preset="blueprint-cad"] {
+  --bg: #eef5ff;
+  --surface: rgba(255, 255, 255, 0.8);
+  --subtle: rgba(219, 234, 254, 0.65);
+  --ink: #0f2557;
+  --ink2: rgba(15, 37, 87, 0.78);
+  --ink3: rgba(29, 78, 216, 0.66);
+  --line: rgba(29, 78, 216, 0.28);
+  --line-strong: rgba(30, 64, 175, 0.78);
+  --topbar-bg: rgba(238, 245, 255, 0.88);
+
+  --accent: #1d4ed8;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(29, 78, 216, 0.1);
+  --accent-ink: #1e40af;
+  --hero-glow: transparent;
+  --hero-dot: transparent;
+  --hero-grad: none;
+  --grid-minor: rgba(29, 78, 216, 0.06);
+  --grid-major: rgba(29, 78, 216, 0.14);
+
+  --amber: #b45309;
+  --chart-1: #1d4ed8;
+  --chart-2: #0284c7;
+  --chart-3: #b45309;
+  --chart-4: #047857;
+
+  --shadow: none;
+  --shadow-hover: none;
+  --card-shine: none;
+  --radius: 2px;
+}
+
+[data-theme-preset="blueprint-cad"][data-theme="dark"] {
+  --bg: #081e3a;
+  --surface: rgba(11, 37, 69, 0.76);
+  --subtle: rgba(19, 58, 107, 0.68);
+  --ink: #f0f9ff;
+  --ink2: rgba(224, 242, 254, 0.8);
+  --ink3: rgba(147, 197, 253, 0.7);
+  --line: rgba(186, 230, 253, 0.32);
+  --line-strong: rgba(224, 242, 254, 0.78);
+  --topbar-bg: rgba(8, 30, 58, 0.86);
+
+  --accent: #38bdf8;
+  --accent-fg: #051326;
+  --accent-soft: rgba(56, 189, 248, 0.16);
+  --accent-ink: #7dd3fc;
+  --grid-minor: rgba(125, 211, 252, 0.08);
+  --grid-major: rgba(125, 211, 252, 0.18);
+
+  --amber: #fcd34d;
+  --chart-1: #38bdf8;
+  --chart-2: #fcd34d;
+  --chart-3: #6ee7b7;
+  --chart-4: #93c5fd;
+}
+
+[data-theme-preset="blueprint-cad"] body {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid-minor) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+  background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+}
+
+[data-theme-preset="blueprint-cad"] .hero {
+  background: var(--surface);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 0;
+  box-shadow: none;
+}
+[data-theme-preset="blueprint-cad"] .hero::before {
+  content: "+";
+  position: absolute;
+  top: 6px;
+  left: 9px;
+  right: auto;
+  height: auto;
+  background: none;
+  opacity: 1;
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--accent);
+}
+[data-theme-preset="blueprint-cad"] .hero::after {
+  content: "+";
+  position: absolute;
+  bottom: 6px;
+  right: 9px;
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--accent);
+}
+
+[data-theme-preset="blueprint-cad"] .hero h1,
+[data-theme-preset="blueprint-cad"] .sec-hd h2 {
+  font-family: var(--mono);
+  background: none;
+  -webkit-text-fill-color: var(--ink);
+  color: var(--ink);
+}
+[data-theme-preset="blueprint-cad"] .hero h1 em {
+  font-style: normal;
+  color: var(--amber);
+  -webkit-text-fill-color: var(--amber);
+}
+
+[data-theme-preset="blueprint-cad"] .card,
+[data-theme-preset="blueprint-cad"] .inspector,
+[data-theme-preset="blueprint-cad"] .table-wrap,
+[data-theme-preset="blueprint-cad"] .catalog-item,
+[data-theme-preset="blueprint-cad"] .waterfall-box,
+[data-theme-preset="blueprint-cad"] .flow-node,
+[data-theme-preset="blueprint-cad"] .step-row,
+[data-theme-preset="blueprint-cad"] details.details-box {
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+[data-theme-preset="blueprint-cad"] .kpi {
+  border-right-style: dashed;
+}

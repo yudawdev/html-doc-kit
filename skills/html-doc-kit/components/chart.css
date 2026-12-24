@@ -1,0 +1,255 @@
+/*
+@component chart
+@summary 零依赖轻量 SVG 统计图表（支持柱状图 data-chart="bar"、横向条形图 "hbar"、环形圆饼图 "donut"，自动适配亮暗主题并支持点击联动筛选）
+@triggers .chart-card, data-chart
+@example <div class="chart-card" data-chart="bar" data-chart-title="分类统计" data-chart-unit="项" data-chart-items='[{"label":"A","value":7},{"label":"B","value":4}]'></div>
+*/
+.chart-row {
+  margin-bottom: 18px;
+}
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.chart-hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.chart-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.chart-sub {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink3);
+}
+.chart-stage {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+.chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.chart-grid-line {
+  stroke: var(--line);
+  stroke-dasharray: 3 3;
+  stroke-width: 1;
+}
+.chart-axis-text {
+  fill: var(--ink3);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.chart-label-text {
+  fill: var(--ink2);
+  font-family: var(--sans);
+  font-size: 11.5px;
+}
+.chart-val-text {
+  fill: var(--ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.chart-bar-rect,
+.chart-slice {
+  transition: opacity 0.15s ease-out, transform 0.15s ease-out;
+}
+.chart-interactive {
+  cursor: pointer;
+}
+.chart-stage.has-hover .chart-bar-rect:not(.is-hovered),
+.chart-stage.has-hover .chart-slice:not(.is-hovered) {
+  opacity: 0.42;
+}
+.chart-bar-rect.is-active,
+.chart-slice.is-active {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+/* Donut layout */
+.chart-donut-wrap {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+}
+.chart-donut-box {
+  position: relative;
+  width: 168px;
+  height: 168px;
+  margin: 0 auto;
+}
+.chart-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-align: center;
+  padding: 24px;
+}
+.chart-donut-num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.15;
+}
+.chart-donut-lbl {
+  font-size: 11.5px;
+  color: var(--ink3);
+  margin-top: 3px;
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chart-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.chart-legend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12.5px;
+  text-align: left;
+  width: 100%;
+  transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
+}
+.chart-legend-row.chart-interactive:hover,
+.chart-legend-row.is-hovered {
+  background: var(--subtle);
+}
+.chart-legend-row.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.chart-legend-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.chart-legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.chart-legend-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink2);
+}
+.chart-legend-val {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.chart-legend-pct {
+  color: var(--ink3);
+  font-weight: 400;
+  margin-left: 5px;
+}
+
+/* Horizontal bar layout */
+.chart-hbar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.chart-hbar-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 128px) minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+.chart-hbar-name {
+  color: var(--ink2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chart-hbar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--subtle);
+  overflow: hidden;
+}
+.chart-hbar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+.chart-hbar-num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: right;
+}
+
+/* Tooltip */
+.chart-tip {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: var(--subtle);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease-out;
+}
+.chart-tip.is-visible {
+  opacity: 1;
+}
+
+@media (max-width: 640px) {
+  .chart-donut-wrap {
+    grid-template-columns: 1fr;
+  }
+}
