@@ -102,6 +102,6 @@
 @media (max-width: 860px) {
   .flow-row { flex-direction: column; }
   .flow-arrow { transform: rotate(90deg); height: 20px; }
-  .step-row { grid-template-columns: 1fr; }
+  .step-row { grid-template-columns: minmax(0, 1fr); }
   .step-out { max-width: none; }
 }

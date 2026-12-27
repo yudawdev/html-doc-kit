@@ -1,0 +1,42 @@
+<!--
+title: Regression Fixture: Wide Code Blocks Inside Mobile Grid Cards
+template: doc
+theme: editorial-paper
+lang: en
+eyebrow: REGRESSION FIXTURE · 11
+-->
+
+<header class="hero">
+  <span class="eyebrow">REGRESSION FIXTURE · MOBILE GRID OVERFLOW</span>
+  <h1>Wide Code Blocks Inside Grid Cards</h1>
+  <p class="subtitle">Verifies that long unbroken code lines nested inside .grid-2 &gt; .card &gt; .code-box scroll internally without overflowing a 390px viewport.</p>
+</header>
+
+<section id="s1" data-toc-title="SQL Comparison">
+  <div class="sec-hd">
+    <h2><span class="sec-num">01</span>Batched Query Regression Check</h2>
+    <span class="sec-note">390px safe</span>
+  </div>
+  <div class="grid-2">
+    <div class="card" data-tone="bad">
+      <div class="card-hd">
+        <h3 class="card-title">Before: Per-Row Query</h3>
+        <span class="pill red">Faulty</span>
+      </div>
+      <div class="code-box" data-lang="sql">
+        <pre class="code-wrap">-- BEFORE: executed N times per cart inside BEGIN...COMMIT transaction boundary
+SELECT rate, jurisdiction_code FROM tax_rules WHERE sku_id = $1 AND country_code = $2;</pre>
+      </div>
+    </div>
+    <div class="card" data-tone="good">
+      <div class="card-hd">
+        <h3 class="card-title">After: Batched Lookup</h3>
+        <span class="pill green">Fix</span>
+      </div>
+      <div class="code-box" data-lang="sql">
+        <pre class="code-wrap">-- AFTER: single batched lookup outside transaction + 5-min LRU cache for all SKUs
+SELECT sku_id, rate, jurisdiction_code FROM tax_rules WHERE sku_id = ANY($1::text[]) AND country_code = $2;</pre>
+      </div>
+    </div>
+  </div>
+</section>

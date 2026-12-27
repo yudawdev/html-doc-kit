@@ -237,6 +237,7 @@ pre code { background: none; border: none; padding: 0; }
 /* Layout helpers */
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.grid-2 > *, .grid-3 > * { min-width: 0; }
 .stack { display: flex; flex-direction: column; gap: 12px; }
 .mt-14 { margin-top: 14px; }
 .muted { color: var(--ink3); font-size: 12.5px; }
@@ -263,7 +264,7 @@ pre code { background: none; border: none; padding: 0; }
 .nav-pill:hover { border-color: var(--accent); color: var(--accent); }
 
 @media (max-width: 900px) {
-  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -275,6 +276,7 @@ pre code { background: none; border: none; padding: 0; }
 
 /* component: card */
 .card {
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -571,11 +573,47 @@ pre code { background: none; border: none; padding: 0; }
 
 /* component: table */
 .table-wrap {
+  position: relative;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   overflow-x: auto;
   box-shadow: var(--card-shine), var(--shadow);
+  transition: box-shadow 0.15s ease-out;
+}
+.table-wrap.can-scroll-right {
+  box-shadow: inset -22px 0 18px -16px rgba(15, 23, 42, 0.28), var(--card-shine), var(--shadow);
+}
+.table-wrap.can-scroll-left {
+  box-shadow: inset 22px 0 18px -16px rgba(15, 23, 42, 0.28), var(--card-shine), var(--shadow);
+}
+.table-wrap.can-scroll-left.can-scroll-right {
+  box-shadow: inset 22px 0 18px -16px rgba(15, 23, 42, 0.28), inset -22px 0 18px -16px rgba(15, 23, 42, 0.28), var(--card-shine), var(--shadow);
+}
+[data-theme="dark"] .table-wrap.can-scroll-right {
+  box-shadow: inset -24px 0 20px -14px rgba(0, 0, 0, 0.65), var(--card-shine), var(--shadow);
+}
+[data-theme="dark"] .table-wrap.can-scroll-left {
+  box-shadow: inset 24px 0 20px -14px rgba(0, 0, 0, 0.65), var(--card-shine), var(--shadow);
+}
+[data-theme="dark"] .table-wrap.can-scroll-left.can-scroll-right {
+  box-shadow: inset 24px 0 20px -14px rgba(0, 0, 0, 0.65), inset -24px 0 20px -14px rgba(0, 0, 0, 0.65), var(--card-shine), var(--shadow);
+}
+.table-scroll-hint {
+  display: none;
+  position: sticky;
+  left: 0;
+  padding: 6px 14px;
+  border-top: 1px solid var(--line);
+  background: var(--subtle);
+  color: var(--ink3);
+  font-family: var(--mono);
+  font-size: 11px;
+  text-align: right;
+  user-select: none;
+}
+.table-wrap.is-scrollable .table-scroll-hint {
+  display: block;
 }
 .table-wrap table {
   width: 100%;
@@ -585,7 +623,7 @@ pre code { background: none; border: none; padding: 0; }
 .table-wrap th,
 .table-wrap td {
   text-align: left;
-  padding: 12px 15px;
+  padding: 11px 14px;
   border-bottom: 1px solid var(--line);
   vertical-align: top;
   font-variant-numeric: tabular-nums;
@@ -965,7 +1003,8 @@ python3 scripts/build_page.py \
     donutChart: "圆饼图",
     total: function (unit) { return unit ? "总计 (" + unit + ")" : "总计"; },
     metaOpen: "（",
-    metaClose: "）"
+    metaClose: "）",
+    tableScrollHint: "↔ 左右滑动查看完整列"
   } : {
     light: "☀️ Light",
     dark: "🌙 Dark",
@@ -993,7 +1032,8 @@ python3 scripts/build_page.py \
     donutChart: "Donut chart",
     total: function (unit) { return unit ? "Total (" + unit + ")" : "Total"; },
     metaOpen: " (",
-    metaClose: ")"
+    metaClose: ")",
+    tableScrollHint: "↔ Scroll horizontally for all columns"
   };
 
   var themeBtns = document.querySelectorAll("[data-theme-toggle]");
@@ -1911,6 +1951,7 @@ python3 scripts/build_page.py \
           var nEl = document.createElement("span");
           nEl.className = "chart-hbar-name";
           nEl.textContent = it.label;
+          nEl.title = it.label;
           var trk = document.createElement("div");
           trk.className = "chart-hbar-track";
           var fill = svgEl("svg", { class: "chart-hbar-fill", width: "100%", height: "100%", "aria-hidden": "true" });
@@ -2071,6 +2112,36 @@ python3 scripts/build_page.py \
       });
     });
   });
+
+  /* 10. Wide table scroll affordance (.table-wrap) */
+  var tableWraps = Array.prototype.slice.call(document.querySelectorAll(".table-wrap"));
+  if (tableWraps.length > 0) {
+    function syncTableScroll(wrap) {
+      var maxScroll = wrap.scrollWidth - wrap.clientWidth;
+      var scrollable = maxScroll > 2;
+      wrap.classList.toggle("is-scrollable", scrollable);
+      wrap.classList.toggle("can-scroll-left", scrollable && wrap.scrollLeft > 2);
+      wrap.classList.toggle("can-scroll-right", scrollable && wrap.scrollLeft < maxScroll - 2);
+      if (scrollable) {
+        if (!wrap.hasAttribute("tabindex")) wrap.setAttribute("tabindex", "0");
+        if (!wrap.querySelector(".table-scroll-hint")) {
+          var hint = document.createElement("div");
+          hint.className = "table-scroll-hint";
+          hint.setAttribute("aria-hidden", "true");
+          hint.textContent = T.tableScrollHint;
+          wrap.appendChild(hint);
+        }
+      }
+    }
+
+    tableWraps.forEach(function (wrap) {
+      syncTableScroll(wrap);
+      wrap.addEventListener("scroll", function () { syncTableScroll(wrap); }, { passive: true });
+    });
+    window.addEventListener("resize", function () {
+      tableWraps.forEach(syncTableScroll);
+    }, { passive: true });
+  }
 })();
 </script>
 </body>

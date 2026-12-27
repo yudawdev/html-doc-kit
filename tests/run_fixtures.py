@@ -111,6 +111,8 @@ def check_clean_fragments(suite: SuiteRunner) -> None:
         ROOT / "examples" / "doc-demo.frag.html",
         ROOT / "examples" / "map-demo.frag.html",
         FIXED_DIR / "10-mobile-overflow-fixed.frag.html",
+        FIXED_DIR / "11-grid-code-mobile-safe.frag.html",
+        FIXED_DIR / "12-chart-table-polish.frag.html",
         *sorted((ROOT / "examples" / "showcase").glob("*.frag.html")),
     ]
     for path in clean_files:
@@ -194,6 +196,56 @@ def check_runtime_qa(suite: SuiteRunner) -> None:
             "qa-pass: 10-mobile-overflow-fixed.html (mobileOverflow=0px)",
             ok_fixed,
             f"rc={proc_fixed.returncode}, png_exists={fixed_png.is_file()}\n{fixed_out}",
+        )
+
+        # 3. Wide code-box inside .grid-2 > .card must stay mobileOverflow=0px on 390px
+        grid_frag = FIXED_DIR / "11-grid-code-mobile-safe.frag.html"
+        grid_html = tmp_dir / "11-grid-code-mobile-safe.html"
+        grid_png = tmp_dir / "grid-code-qa.png"
+        proc_grid_build = run_build("--in", str(grid_frag), "--out", str(grid_html), "--theme", "editorial-paper", "--strict")
+        if proc_grid_build.returncode != 0:
+            suite.record(
+                "qa-pass: build 11-grid-code-mobile-safe.frag.html",
+                False,
+                f"rc={proc_grid_build.returncode}\n{proc_grid_build.stdout}\n{proc_grid_build.stderr}",
+            )
+            return
+        proc_grid_qa = run_cmd([node, str(QA_SCRIPT), str(grid_html), "--out", str(grid_png)])
+        grid_out = proc_grid_qa.stdout + "\n" + proc_grid_qa.stderr
+        ok_grid = (
+            proc_grid_qa.returncode == 0
+            and grid_png.is_file()
+            and "mobileOverflow=0px" in grid_out
+        )
+        suite.record(
+            "qa-pass: 11-grid-code-mobile-safe.html (mobileOverflow=0px)",
+            ok_grid,
+            f"rc={proc_grid_qa.returncode}, png_exists={grid_png.is_file()}\n{grid_out}",
+        )
+
+        # 4. Long hbar labels & 7-column wide table scroll affordance must stay mobileOverflow=0px
+        ct_frag = FIXED_DIR / "12-chart-table-polish.frag.html"
+        ct_html = tmp_dir / "12-chart-table-polish.html"
+        ct_png = tmp_dir / "chart-table-qa.png"
+        proc_ct_build = run_build("--in", str(ct_frag), "--out", str(ct_html), "--theme", "ceramic-bento", "--strict")
+        if proc_ct_build.returncode != 0:
+            suite.record(
+                "qa-pass: build 12-chart-table-polish.frag.html",
+                False,
+                f"rc={proc_ct_build.returncode}\n{proc_ct_build.stdout}\n{proc_ct_build.stderr}",
+            )
+            return
+        proc_ct_qa = run_cmd([node, str(QA_SCRIPT), str(ct_html), "--out", str(ct_png)])
+        ct_out = proc_ct_qa.stdout + "\n" + proc_ct_qa.stderr
+        ok_ct = (
+            proc_ct_qa.returncode == 0
+            and ct_png.is_file()
+            and "mobileOverflow=0px" in ct_out
+        )
+        suite.record(
+            "qa-pass: 12-chart-table-polish.html (mobileOverflow=0px)",
+            ok_ct,
+            f"rc={proc_ct_qa.returncode}, png_exists={ct_png.is_file()}\n{ct_out}",
         )
 
 

@@ -5,6 +5,7 @@
 @example <div class="card" data-tone="good"><div class="card-hd"><h3 class="card-title">Title</h3><span class="pill green">OK</span></div><ul class="clean-list"><li><strong>Key</strong>: Detail</li></ul></div>
 */
 .card {
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);

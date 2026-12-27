@@ -89,10 +89,10 @@ HTML Doc Kit enforces quality through a **2-layer gate**:
 1. **Layer 1 — Static Lint (`--check` / `--strict`)**: Blocks inline `<style>` / `<script>`, full HTML shells, unknown components/themes, walls of text, bloated cards, external CDN assets, and raw AI purple hex codes.
 2. **Layer 2 — Headless Visual & Interactive QA (`--qa`)**: Renders the compiled page across **Desktop (1440px) × Mobile (390px) × Light/Dark**, clicks every preset/facet/tab/waterfall control to assert zero JS errors or wiped button labels, asserts `0px` horizontal overflow, and stitches a 4-panel Contact Sheet for instant human sign-off.
 
-| Before — Caught by QA (`FAIL`) | After — Fixed & Verified (`PASS`) |
+| Regression Fixture — Caught by QA (`FAIL`) | Compiled Equivalent — Verified (`PASS`) |
 | :---: | :---: |
 | ![QA Fail Before](./assets/qa-fail-before.png) | ![QA Pass After](./assets/qa-pass-after.png) |
-| **FAIL:** `+413px` mobile horizontal overflow & broken dark mode contrast | **PASS:** `0px` mobile overflow & verified Light/Dark surfaces |
+| **FAIL (fixture `10-mobile-overflow-slop.html`):** `+413px` mobile overflow & broken dark toggle | **PASS (compiled `10-mobile-overflow-fixed`):** `0px` mobile overflow & verified Light/Dark |
 
 Run the built-in regression suite (10 failure fixtures + showcase strict checks + catalog drift check):
 

@@ -118,7 +118,7 @@
 
 /* Compact list mode (toggled via [data-view-toggle]) */
 .catalog-grid[data-view="list"] {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -160,9 +160,9 @@
 }
 
 @media (max-width: 820px) {
-  .catalog-grid { grid-template-columns: 1fr; }
+  .catalog-grid { grid-template-columns: minmax(0, 1fr); }
   .catalog-grid[data-view="list"] .catalog-item {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
   }
   .catalog-grid[data-view="list"] .catalog-ft {

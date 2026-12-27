@@ -193,26 +193,26 @@
 .chart-hbar-list {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 10px;
 }
 .chart-hbar-row {
   display: grid;
-  grid-template-columns: minmax(90px, 128px) minmax(0, 1fr) 48px;
+  grid-template-columns: minmax(110px, 210px) minmax(0, 1fr) minmax(48px, auto);
   align-items: center;
   gap: 10px;
   font-size: 12.5px;
 }
 .chart-hbar-name {
   color: var(--ink2);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 .chart-hbar-track {
   height: 10px;
   border-radius: 999px;
   background: var(--subtle);
   overflow: hidden;
+  min-width: 0;
 }
 .chart-hbar-fill {
   height: 100%;
@@ -225,6 +225,7 @@
   font-weight: 600;
   color: var(--ink);
   text-align: right;
+  white-space: nowrap;
 }
 
 /* Tooltip */
@@ -250,6 +251,22 @@
 
 @media (max-width: 640px) {
   .chart-donut-wrap {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chart-hbar-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 5px;
+  }
+  .chart-hbar-name {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .chart-hbar-num {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .chart-hbar-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 }

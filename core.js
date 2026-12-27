@@ -67,7 +67,8 @@
     donutChart: "圆饼图",
     total: function (unit) { return unit ? "总计 (" + unit + ")" : "总计"; },
     metaOpen: "（",
-    metaClose: "）"
+    metaClose: "）",
+    tableScrollHint: "↔ 左右滑动查看完整列"
   } : {
     light: "☀️ Light",
     dark: "🌙 Dark",
@@ -95,7 +96,8 @@
     donutChart: "Donut chart",
     total: function (unit) { return unit ? "Total (" + unit + ")" : "Total"; },
     metaOpen: " (",
-    metaClose: ")"
+    metaClose: ")",
+    tableScrollHint: "↔ Scroll horizontally for all columns"
   };
 
   var themeBtns = document.querySelectorAll("[data-theme-toggle]");
@@ -1013,6 +1015,7 @@
           var nEl = document.createElement("span");
           nEl.className = "chart-hbar-name";
           nEl.textContent = it.label;
+          nEl.title = it.label;
           var trk = document.createElement("div");
           trk.className = "chart-hbar-track";
           var fill = svgEl("svg", { class: "chart-hbar-fill", width: "100%", height: "100%", "aria-hidden": "true" });
@@ -1173,4 +1176,34 @@
       });
     });
   });
+
+  /* 10. Wide table scroll affordance (.table-wrap) */
+  var tableWraps = Array.prototype.slice.call(document.querySelectorAll(".table-wrap"));
+  if (tableWraps.length > 0) {
+    function syncTableScroll(wrap) {
+      var maxScroll = wrap.scrollWidth - wrap.clientWidth;
+      var scrollable = maxScroll > 2;
+      wrap.classList.toggle("is-scrollable", scrollable);
+      wrap.classList.toggle("can-scroll-left", scrollable && wrap.scrollLeft > 2);
+      wrap.classList.toggle("can-scroll-right", scrollable && wrap.scrollLeft < maxScroll - 2);
+      if (scrollable) {
+        if (!wrap.hasAttribute("tabindex")) wrap.setAttribute("tabindex", "0");
+        if (!wrap.querySelector(".table-scroll-hint")) {
+          var hint = document.createElement("div");
+          hint.className = "table-scroll-hint";
+          hint.setAttribute("aria-hidden", "true");
+          hint.textContent = T.tableScrollHint;
+          wrap.appendChild(hint);
+        }
+      }
+    }
+
+    tableWraps.forEach(function (wrap) {
+      syncTableScroll(wrap);
+      wrap.addEventListener("scroll", function () { syncTableScroll(wrap); }, { passive: true });
+    });
+    window.addEventListener("resize", function () {
+      tableWraps.forEach(syncTableScroll);
+    }, { passive: true });
+  }
 })();

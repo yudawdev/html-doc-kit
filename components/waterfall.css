@@ -143,6 +143,6 @@
 }
 
 @media (max-width: 900px) {
-  .waterfall-box { grid-template-columns: 1fr; padding: 16px; }
+  .waterfall-box { grid-template-columns: minmax(0, 1fr); padding: 16px; }
   .wf-row { grid-template-columns: 112px minmax(0, 1fr) 48px; gap: 8px; padding: 9px 10px; }
 }

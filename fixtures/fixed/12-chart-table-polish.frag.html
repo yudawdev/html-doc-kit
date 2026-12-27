@@ -1,0 +1,68 @@
+<!--
+title: Regression Fixture: Long Chart Labels & Wide Table Scroll Cue
+template: doc
+theme: ceramic-bento
+lang: zh-CN
+eyebrow: REGRESSION FIXTURE · 12
+-->
+
+<header class="hero">
+  <span class="eyebrow">REGRESSION FIXTURE · CHART &amp; WIDE TABLE</span>
+  <h1>长标签横向柱状图与宽表滚动提示回归检查</h1>
+  <p class="subtitle">验证横向柱状图在超长中英文标签下不截断、移动端自动堆叠，同时宽表在横向溢出时自动显示清晰的滚动提示且页面零溢出。</p>
+</header>
+
+<section id="s1" data-toc-title="长标签柱状图">
+  <div class="sec-hd">
+    <h2><span class="sec-num">01</span>横向柱状图长标签自适应</h2>
+    <span class="sec-note">无省略号硬截断</span>
+  </div>
+  <div class="chart-card"
+       data-chart="hbar"
+       data-chart-title="按场景统计条目分布（测试长标签不截断）"
+       data-chart-unit="条"
+       data-chart-items='[{"label":"生活、购物与家居助手（第 34–47 条）","value":14},{"label":"办公套件、表格公式与浏览器技能","value":11},{"label":"安全防诈、水印识别与家长控制","value":9},{"label":"Developer API &amp; Open Weights","value":7}]'>
+  </div>
+</section>
+
+<section id="s2" data-toc-title="七列宽表提示">
+  <div class="sec-hd">
+    <h2><span class="sec-num">02</span>宽表横向滚动边界提示</h2>
+    <span class="sec-note">桌面与 390px 均零溢出</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Algorithm</th>
+          <th>P99 Latency</th>
+          <th>Memory / Key</th>
+          <th>Burst Accuracy</th>
+          <th>Boundary Spike</th>
+          <th>Distributed Sync</th>
+          <th>Verdict</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Fixed Window Counter</strong></td>
+          <td class="num">0.8 ms</td>
+          <td class="num">32 B</td>
+          <td>Low (2x edge spike)</td>
+          <td>High</td>
+          <td>Very Low (1 INCR)</td>
+          <td><span class="pill red">Reject</span></td>
+        </tr>
+        <tr>
+          <td><strong>Sliding Window Counter</strong></td>
+          <td class="num">1.3 ms</td>
+          <td class="num">64 B</td>
+          <td>High (±1.5%)</td>
+          <td>Minimal</td>
+          <td>Low (2 keys + Lua)</td>
+          <td><span class="pill green">Recommended</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
