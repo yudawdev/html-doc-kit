@@ -27,23 +27,17 @@ eyebrow: SYSTEMS FIELD NOTES · 01
 </div>
 </section>
 <section id="s2" data-toc-title="Ledger">
-<div class="sec-hd"><h2><span class="sec-num">02</span>Replay the token ledger</h2><span class="sec-note">Four model turns</span></div>
-<div class="inspector" data-inspector>
-<div class="inspector-rail" role="tablist">
-<button class="inspector-btn active" type="button" data-step="s0"><span class="inspector-idx">01</span><span class="inspector-meta"><strong>Plan</strong><span>Isolate the failure</span></span></button>
-<button class="inspector-btn" type="button" data-step="s1"><span class="inspector-idx">02</span><span class="inspector-meta"><strong>Tool Call</strong><span>Read the contract</span></span></button>
-<button class="inspector-btn" type="button" data-step="s2"><span class="inspector-idx">03</span><span class="inspector-meta"><strong>Observe</strong><span>Challenge the patch</span></span></button>
-<button class="inspector-btn" type="button" data-step="s3"><span class="inspector-idx">04</span><span class="inspector-meta"><strong>Compact</strong><span>Keep a restart point</span></span></button>
-</div><div class="inspector-stage">
-<div class="inspector-panel active" data-step-panel="s0"><h3>Plan</h3><p>A retry test expects three attempts but sees four. Before editing the loop, check whether the public option counts retries or total attempts.</p><div class="inspector-kv"><div class="inspector-kv-item"><div class="inspector-kv-lbl">Cumulative tokens</div><div class="inspector-kv-val">2400</div></div>
-<div class="inspector-kv-item"><div class="inspector-kv-lbl">Cumulative cost</div><div class="inspector-kv-val">$0.012</div></div></div></div>
-<div class="inspector-panel" data-step-panel="s1"><h3>Tool Call</h3><p>Read the option definition and its callers. The CLI promises three total attempts. Patch the loop boundary, not the test expectation.</p><div class="inspector-kv"><div class="inspector-kv-item"><div class="inspector-kv-lbl">Cumulative tokens</div><div class="inspector-kv-val">5600</div></div>
-<div class="inspector-kv-item"><div class="inspector-kv-lbl">Cumulative cost</div><div class="inspector-kv-val">$0.028</div></div></div></div>
-<div class="inspector-panel" data-step-panel="s2"><h3>Observe</h3><p>Run the focused test and a one-attempt boundary case. A green retry test alone cannot rule out skipping the first request.</p><div class="inspector-kv"><div class="inspector-kv-item"><div class="inspector-kv-lbl">Cumulative tokens</div><div class="inspector-kv-val">10400</div></div>
-<div class="inspector-kv-item"><div class="inspector-kv-lbl">Cumulative cost</div><div class="inspector-kv-val">$0.052</div></div></div></div>
-<div class="inspector-panel" data-step-panel="s3"><h3>Compact</h3><p>Save the contract, diff hash and test results. Drop repeated logs. If the working tree changes, invalidate the green result before handing off.</p><div class="inspector-kv"><div class="inspector-kv-item"><div class="inspector-kv-lbl">Cumulative tokens</div><div class="inspector-kv-val">12000</div></div>
-<div class="inspector-kv-item"><div class="inspector-kv-lbl">Cumulative cost</div><div class="inspector-kv-val">$0.060</div></div></div></div>
-<div class="inspector-ft"><span class="inspector-counter" data-inspector-counter>1 / 4</span><div class="inspector-nav"><button class="btn" type="button" data-inspector-prev>← Previous</button><button class="btn" type="button" data-inspector-next>Next →</button></div></div></div></div><p class="muted">Budget model: $5 per million tokens, blended across input and output. Replayed context counts again on every request.</p>
+<div class="sec-hd"><h2><span class="sec-num">02</span>Token ledger across four turns</h2><span class="sec-note">4 turns · 12k tokens</span></div>
+<div class="ed-col">
+<div class="ed-hd"><span class="ed-kicker">CUMULATIVE SPEND · 4 TURNS</span><span class="ed-sub">Replayed context grows every turn</span></div>
+<div class="ed-rows">
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">01</span><div class="ed-row-title">Plan — Isolate the failure</div><span class="ed-tag">2,400 tok · $0.012</span></div><div class="ed-row-body">A retry test expects three attempts but sees four. Check whether the public option counts retries or total attempts first.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">02</span><div class="ed-row-title">Tool Call — Read the contract</div><span class="ed-tag">5,600 tok · $0.028</span></div><div class="ed-row-body">Read the option definition and callers. The CLI promises three total attempts, so patch the loop boundary, not the test.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">03</span><div class="ed-row-title">Observe — Challenge the patch</div><span class="ed-tag">10,400 tok · $0.052</span></div><div class="ed-row-body">Run the focused test plus a one-attempt boundary case. A green retry test alone cannot rule out skipping the first request.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">04</span><div class="ed-row-title">Compact — Keep a restart point</div><span class="ed-tag">12,000 tok · $0.060</span></div><div class="ed-row-body">Save the contract, diff hash, and test results while dropping raw logs. Invalidate any green result if the working tree changes.</div></div>
+</div>
+</div>
+<p class="muted mt-14">Budget model: $5 per million tokens, blended across input and output. Replayed context counts again on every request.</p>
 </section>
 <section id="s3" data-toc-title="Trade-offs">
 <div class="sec-hd"><h2><span class="sec-num">03</span>Where to put the guardrails</h2><span class="sec-note">3 execution boundaries</span></div>

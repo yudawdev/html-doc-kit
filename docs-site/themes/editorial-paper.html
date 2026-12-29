@@ -739,6 +739,114 @@ details.details-box[open] > summary::after { transform: rotate(90deg); }
   font-size: 13px;
 }
 
+/* component: editorial-rows */
+.ed-col {
+  min-width: 0;
+}
+.ed-hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  padding-bottom: 11px;
+  border-top: 2px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+.ed-col[data-tone="good"] .ed-hd { border-top-color: var(--green); }
+.ed-col[data-tone="warn"] .ed-hd { border-top-color: var(--amber); }
+.ed-col[data-tone="bad"] .ed-hd { border-top-color: var(--red); }
+
+.ed-kicker {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.ed-col[data-tone="good"] .ed-kicker { color: var(--green); }
+.ed-col[data-tone="warn"] .ed-kicker { color: var(--amber); }
+.ed-col[data-tone="bad"] .ed-kicker { color: var(--red); }
+
+.ed-sub {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink3);
+}
+
+.ed-rows {
+  display: flex;
+  flex-direction: column;
+}
+.ed-row {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ed-row:last-child {
+  border-bottom: none;
+  padding-bottom: 4px;
+}
+.ed-row-hd {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.ed-idx {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink3);
+  flex-shrink: 0;
+  min-width: 18px;
+}
+.ed-row-title {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--ink);
+  line-height: 1.4;
+}
+.ed-row-body {
+  font-size: 14px;
+  color: var(--ink2);
+  line-height: 1.66;
+}
+.ed-row-hd:has(.ed-idx) + .ed-row-body {
+  padding-left: 28px;
+}
+
+.ed-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+  gap: 28px;
+  align-items: start;
+}
+.ed-quote {
+  border-left: 2px solid var(--accent);
+  padding: 4px 0 4px 16px;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.ed-quote small {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--ink3);
+  line-height: 1.55;
+}
+
+.grid-2 > .ed-col {
+  align-self: start;
+}
+
+@media (max-width: 820px) {
+  .ed-split { grid-template-columns: 1fr; gap: 18px; }
+}
+
 /* component: hero */
 .hero {
   position: relative;
@@ -816,191 +924,6 @@ details.details-box[open] > summary::after { transform: rotate(90deg); }
 }
 @media (max-width: 640px) {
   .hero { padding: 22px 20px 20px; }
-}
-
-/* component: inspector */
-@keyframes inspectorFadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.inspector {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--card-shine), var(--shadow);
-  display: grid;
-  grid-template-columns: minmax(220px, 268px) minmax(0, 1fr);
-  overflow: hidden;
-}
-.inspector-rail {
-  position: relative;
-  background: var(--subtle);
-  border-right: 1px solid var(--line);
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.inspector-btn {
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--ink2);
-  border-radius: var(--radius-control);
-  padding: 10px 11px;
-  text-align: left;
-  cursor: pointer;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  transition: background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out;
-}
-.inspector-btn:hover {
-  background: var(--surface);
-  color: var(--ink);
-}
-.inspector-btn.active {
-  background: var(--surface);
-  border-color: var(--accent);
-  color: var(--ink);
-  box-shadow: var(--shadow);
-}
-.inspector-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.inspector-idx {
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--ink3);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-badge);
-  padding: 2px 6px;
-  flex-shrink: 0;
-  margin-top: 1px;
-}
-.inspector-btn.active .inspector-idx {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-fg);
-}
-.inspector-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.inspector-meta strong {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 1.3;
-}
-.inspector-meta span {
-  font-size: 11.5px;
-  color: var(--ink3);
-  line-height: 1.35;
-}
-.inspector-stage {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.inspector-panel {
-  display: block;
-  padding: 20px 22px;
-  flex: 1;
-}
-html.js-ready .inspector-panel:not(.active) {
-  display: none;
-}
-.inspector-panel + .inspector-panel {
-  border-top: 1px solid var(--line);
-}
-html.js-ready .inspector-panel + .inspector-panel {
-  border-top: none;
-}
-.inspector-panel.active {
-  display: block;
-  animation: inspectorFadeIn 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.inspector-panel-hd {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
-}
-.inspector-panel-hd h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-}
-.inspector-kv {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin: 12px 0;
-}
-.inspector-kv-item {
-  background: var(--subtle);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  padding: 9px 11px;
-}
-.inspector-kv-lbl {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--ink3);
-  margin-bottom: 3px;
-}
-.inspector-kv-val {
-  font-size: 12.5px;
-  color: var(--ink);
-  font-weight: 600;
-}
-.inspector-ft {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 18px;
-  border-top: 1px solid var(--line);
-  background: var(--subtle);
-}
-.inspector-counter {
-  font-family: var(--mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 12px;
-  color: var(--ink3);
-}
-.inspector-nav {
-  display: inline-flex;
-  gap: 8px;
-}
-.inspector-nav .btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-@media (max-width: 820px) {
-  .inspector { grid-template-columns: minmax(0, 1fr); }
-  .inspector-rail {
-    border-right: none;
-    border-bottom: 1px solid var(--line);
-    flex-direction: row;
-    overflow-x: auto;
-  }
-  .inspector-btn { flex: 0 0 auto; min-width: 170px; }
-  .inspector-kv { grid-template-columns: minmax(0, 1fr); }
-}
-@media print {
-  .inspector { display: block; border: none; box-shadow: none; }
-  .inspector-rail, .inspector-ft { display: none !important; }
-  html.js-ready .inspector-panel:not(.active) { display: block !important; }
-  .inspector-panel { padding: 12px 0; border-top: 1px solid var(--line); }
-  .inspector-panel:first-child { border-top: none; }
 }
 
 /* component: kpi */
@@ -1590,20 +1513,15 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
 </div>
 </section>
 <section id="s2" data-toc-title="Critical path">
-<div class="sec-hd"><h2><span class="sec-num">02</span>Inspect the critical path</h2><span class="sec-note">3 critical stages</span></div>
-<div class="inspector" data-inspector>
-<div class="inspector-rail" role="tablist">
-<button class="inspector-btn active" type="button" data-step="s0"><span class="inspector-idx">01</span><span class="inspector-meta"><strong>Network Handshake</strong><span>0–54 ms</span></span></button>
-<button class="inspector-btn" type="button" data-step="s1"><span class="inspector-idx">02</span><span class="inspector-meta"><strong>Critical Rendering Path</strong><span>54–69 ms</span></span></button>
-<button class="inspector-btn" type="button" data-step="s2"><span class="inspector-idx">03</span><span class="inspector-meta"><strong>GPU Compositing</strong><span>69–71 ms</span></span></button>
-</div><div class="inspector-stage">
-<div class="inspector-panel active" data-step-panel="s0"><h3>Network Handshake</h3><p>A cached Alt-Svc hint can start QUIC immediately. Race TCP as a fallback instead of adding both connection times.</p><div class="inspector-kv"><div class="inspector-kv-item"><div class="inspector-kv-lbl">Serial cost</div><div class="inspector-kv-val">54 ms</div></div>
-<div class="inspector-kv-item"><div class="inspector-kv-lbl">Negotiated ALPN</div><div class="inspector-kv-val">h3</div></div></div></div>
-<div class="inspector-panel" data-step-panel="s1"><h3>Critical Rendering Path</h3><p>An early HTML response can still leave the viewport blank. Look for a late stylesheet before spending time on JavaScript micro-optimizations.</p><div class="inspector-kv"><div class="inspector-kv-item"><div class="inspector-kv-lbl">Tree construction</div><div class="inspector-kv-val">9 ms</div></div>
-<div class="inspector-kv-item"><div class="inspector-kv-lbl">Layout to raster</div><div class="inspector-kv-val">6 ms</div></div></div></div>
-<div class="inspector-panel" data-step-panel="s2"><h3>GPU Compositing</h3><p>A transform on an already rasterized layer can skip layout and paint. A width change usually cannot. Check the frame trace for new paint records.</p><div class="inspector-kv"><div class="inspector-kv-item"><div class="inspector-kv-lbl">Composition</div><div class="inspector-kv-val">2 ms</div></div>
-<div class="inspector-kv-item"><div class="inspector-kv-lbl">60 Hz interval</div><div class="inspector-kv-val">16.67 ms</div></div></div></div>
-<div class="inspector-ft"><span class="inspector-counter" data-inspector-counter>1 / 3</span><div class="inspector-nav"><button class="btn" type="button" data-inspector-prev>← Previous</button><button class="btn" type="button" data-inspector-next>Next →</button></div></div></div></div>
+<div class="sec-hd"><h2><span class="sec-num">02</span>Critical path breakdown</h2><span class="sec-note">3 serial stages · read top to bottom</span></div>
+<div class="ed-col">
+<div class="ed-hd"><span class="ed-kicker">STAGE BOTTLENECKS · 3</span><span class="ed-sub">Where latency hides from socket to GPU</span></div>
+<div class="ed-rows">
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">01</span><div class="ed-row-title">Network Handshake</div><span class="ed-tag">0–54 ms · ALPN h3</span></div><div class="ed-row-body">A cached Alt-Svc hint starts QUIC right away; race TCP as a fallback instead of paying both handshakes serially.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">02</span><div class="ed-row-title">Critical Rendering Path</div><span class="ed-tag">54–69 ms · 9 ms tree / 6 ms raster</span></div><div class="ed-row-body">Early HTML still leaves the viewport blank if a render-blocking stylesheet arrives late—fix CSSOM before tuning JS.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">03</span><div class="ed-row-title">GPU Compositing</div><span class="ed-tag">69–71 ms · 2 ms / 16.67 ms</span></div><div class="ed-row-body">A transform on an already rasterized layer skips layout and paint; a width change usually does not—check the frame trace.</div></div>
+</div>
+</div>
 </section>
 <section id="s3" data-toc-title="Budget">
 <div class="sec-hd"><h2><span class="sec-num">03</span>Where the clock went</h2><span class="sec-note">Network · 76%</span></div>

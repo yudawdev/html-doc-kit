@@ -128,6 +128,7 @@ class FragmentAuditParser(HTMLParser):
         self.in_thead_tfoot = 0
         self.tbody_stack: list[dict[str, object]] = []
         self.badge_spam_tables: list[tuple[int, int]] = []
+        self.inspector_count = 0
 
     @staticmethod
     def _is_truthy_attr(attr_map: dict[str, str | None], name: str) -> bool:
@@ -293,6 +294,9 @@ class FragmentAuditParser(HTMLParser):
             self.kpi_row_stack.append(0)
         elif "kpi" in classes and self.kpi_row_stack:
             self.kpi_row_stack[-1] += 1
+
+        if ("inspector" in classes or "data-inspector" in attr_map) and not self._is_truthy_attr(attr_map, "data-allow-inspector"):
+            self.inspector_count += 1
 
         self.stack.append((t, classes, attr_map))
         self.is_modal_stack.append(is_modal)
@@ -464,7 +468,11 @@ class FragmentAuditParser(HTMLParser):
             )
         if self.nested_modal_count:
             out.append(
-                f"Nested modal (#3 Never nest modals): {self.nested_modal_count} modal container(s) nested inside another dialog/modal; flatten into .inspector or .tabs."
+                f"Nested modal (#3 Never nest modals): {self.nested_modal_count} modal container(s) nested inside another dialog/modal; flatten into .ed-rows or .tabs-line."
+            )
+        if self.inspector_count:
+            out.append(
+                f"Hidden click-through stepper (deprecated .inspector): {self.inspector_count} .inspector box(es) hide readable prose behind Previous/Next clicks; lay out stages flat with .ed-rows or .table-wrap.matrix (pass data-allow-inspector only for legacy compatibility)."
             )
         if self.bloated_kpi_rows or self.kpi_row_total > MAX_KPI_ROWS_PER_PAGE:
             parts: list[str] = []

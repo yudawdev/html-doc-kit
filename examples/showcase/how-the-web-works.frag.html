@@ -30,20 +30,15 @@ eyebrow: BROWSER INTERNALS · 02
 </div>
 </section>
 <section id="s2" data-toc-title="Critical path">
-<div class="sec-hd"><h2><span class="sec-num">02</span>Inspect the critical path</h2><span class="sec-note">3 critical stages</span></div>
-<div class="inspector" data-inspector>
-<div class="inspector-rail" role="tablist">
-<button class="inspector-btn active" type="button" data-step="s0"><span class="inspector-idx">01</span><span class="inspector-meta"><strong>Network Handshake</strong><span>0–54 ms</span></span></button>
-<button class="inspector-btn" type="button" data-step="s1"><span class="inspector-idx">02</span><span class="inspector-meta"><strong>Critical Rendering Path</strong><span>54–69 ms</span></span></button>
-<button class="inspector-btn" type="button" data-step="s2"><span class="inspector-idx">03</span><span class="inspector-meta"><strong>GPU Compositing</strong><span>69–71 ms</span></span></button>
-</div><div class="inspector-stage">
-<div class="inspector-panel active" data-step-panel="s0"><h3>Network Handshake</h3><p>A cached Alt-Svc hint can start QUIC immediately. Race TCP as a fallback instead of adding both connection times.</p><div class="inspector-kv"><div class="inspector-kv-item"><div class="inspector-kv-lbl">Serial cost</div><div class="inspector-kv-val">54 ms</div></div>
-<div class="inspector-kv-item"><div class="inspector-kv-lbl">Negotiated ALPN</div><div class="inspector-kv-val">h3</div></div></div></div>
-<div class="inspector-panel" data-step-panel="s1"><h3>Critical Rendering Path</h3><p>An early HTML response can still leave the viewport blank. Look for a late stylesheet before spending time on JavaScript micro-optimizations.</p><div class="inspector-kv"><div class="inspector-kv-item"><div class="inspector-kv-lbl">Tree construction</div><div class="inspector-kv-val">9 ms</div></div>
-<div class="inspector-kv-item"><div class="inspector-kv-lbl">Layout to raster</div><div class="inspector-kv-val">6 ms</div></div></div></div>
-<div class="inspector-panel" data-step-panel="s2"><h3>GPU Compositing</h3><p>A transform on an already rasterized layer can skip layout and paint. A width change usually cannot. Check the frame trace for new paint records.</p><div class="inspector-kv"><div class="inspector-kv-item"><div class="inspector-kv-lbl">Composition</div><div class="inspector-kv-val">2 ms</div></div>
-<div class="inspector-kv-item"><div class="inspector-kv-lbl">60 Hz interval</div><div class="inspector-kv-val">16.67 ms</div></div></div></div>
-<div class="inspector-ft"><span class="inspector-counter" data-inspector-counter>1 / 3</span><div class="inspector-nav"><button class="btn" type="button" data-inspector-prev>← Previous</button><button class="btn" type="button" data-inspector-next>Next →</button></div></div></div></div>
+<div class="sec-hd"><h2><span class="sec-num">02</span>Critical path breakdown</h2><span class="sec-note">3 serial stages · read top to bottom</span></div>
+<div class="ed-col">
+<div class="ed-hd"><span class="ed-kicker">STAGE BOTTLENECKS · 3</span><span class="ed-sub">Where latency hides from socket to GPU</span></div>
+<div class="ed-rows">
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">01</span><div class="ed-row-title">Network Handshake</div><span class="ed-tag">0–54 ms · ALPN h3</span></div><div class="ed-row-body">A cached Alt-Svc hint starts QUIC right away; race TCP as a fallback instead of paying both handshakes serially.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">02</span><div class="ed-row-title">Critical Rendering Path</div><span class="ed-tag">54–69 ms · 9 ms tree / 6 ms raster</span></div><div class="ed-row-body">Early HTML still leaves the viewport blank if a render-blocking stylesheet arrives late—fix CSSOM before tuning JS.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">03</span><div class="ed-row-title">GPU Compositing</div><span class="ed-tag">69–71 ms · 2 ms / 16.67 ms</span></div><div class="ed-row-body">A transform on an already rasterized layer skips layout and paint; a width change usually does not—check the frame trace.</div></div>
+</div>
+</div>
 </section>
 <section id="s3" data-toc-title="Budget">
 <div class="sec-hd"><h2><span class="sec-num">03</span>Where the clock went</h2><span class="sec-note">Network · 76%</span></div>

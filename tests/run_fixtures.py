@@ -508,6 +508,31 @@ def check_init_and_lang(suite: SuiteRunner) -> None:
             utd_out,
         )
 
+        # Deprecated .inspector stepper must fail --strict unless explicitly opted in with data-allow-inspector
+        insp_frag = tmp_dir / "deprecated-inspector.frag.html"
+        insp_frag.write_text(
+            "<!--\ntitle: Stepper Test\ntemplate: doc\nlang: en\n-->\n"
+            "<header class=\"hero\"><h1>Stepper Test</h1></header>\n"
+            "<section id=\"s1\" data-toc-title=\"Steps\"><div class=\"sec-hd\"><h2><span class=\"sec-num\">01</span>Steps</h2></div>\n"
+            "<div class=\"inspector\" data-inspector><div class=\"inspector-rail\" role=\"tablist\">"
+            "<button class=\"inspector-btn active\" type=\"button\" data-step=\"s0\"><span class=\"inspector-idx\">01</span><span class=\"inspector-meta\"><strong>One</strong><span>Sub</span></span></button>"
+            "</div><div class=\"inspector-stage\"><div class=\"inspector-panel active\" data-step-panel=\"s0\"><h3>One</h3><p>Short note.</p></div></div></div></section>\n",
+            encoding="utf-8",
+        )
+        proc_insp = run_build("--in", str(insp_frag), "--check", "--strict")
+        insp_out = proc_insp.stdout + "\n" + proc_insp.stderr
+        insp_optin = tmp_dir / "legacy-inspector.frag.html"
+        insp_optin.write_text(
+            insp_frag.read_text(encoding="utf-8").replace('data-inspector>', 'data-inspector data-allow-inspector>'),
+            encoding="utf-8",
+        )
+        proc_optin = run_build("--in", str(insp_optin), "--check", "--strict")
+        suite.record(
+            "deprecated-inspector: blocked by --strict unless data-allow-inspector set",
+            proc_insp.returncode != 0 and "Hidden click-through stepper" in insp_out and proc_optin.returncode == 0,
+            f"blocked_rc={proc_insp.returncode}\n{insp_out}\noptin_rc={proc_optin.returncode}\n{proc_optin.stdout}\n{proc_optin.stderr}",
+        )
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run html-doc-kit fixture regression tests.")

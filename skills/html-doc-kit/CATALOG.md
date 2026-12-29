@@ -55,7 +55,7 @@ uses: Optional comma-separated component overrides (auto-detected by default)
 | `filter-bar` | Editorial frameless preset tabs + multi-facet filter strip & view switcher | `.filter-bar`, `data-facet-group`, `data-preset-bar` |
 | `flow` | 流程与步骤组件：支持横向节点链 .flow-row、编号步骤行 .step-row、以及响应式 SVG 流程图容器 .diagram-card | `.flow-row`, `.step-row`, `.diagram-card` |
 | `hero` | Editorial top overview banner (luminous ambient spotlight, display title, eyebrow badge, and optional hairline KPI strip) | `.hero`, `.eyebrow` |
-| `inspector` | 主从分步检视器（左侧点击阶段/步骤/轨道，右侧聚焦单一详情区，支持上/下一步步进，替代平铺 1 2 3 4 罗列与大段重复表格） | `.inspector`, `data-inspector` |
+| `inspector` | [DEPRECATED] 遗留点击步进检视器（--strict 默认拦截，易产生“AI 仪表盘感”并强迫读者点击翻页；新页面请一律平铺为 .ed-rows 或 .table-wrap.matrix，仅旧页兼容时显式加 data-allow-inspector） | `.inspector`, `data-inspector` |
 | `kpi` | 2~4 column tabular-nums metric strip (hairline editorial columns inside .hero, elevated tiles when .standalone, or stat-anchored editorial strip when .editorial) | `.kpi-row`, `.kpi` |
 | `section` | Numbered editorial section heading (mono index + H2 title + subtle divider + right note) | `.sec-hd`, `.sec-num` |
 | `table` | Horizontally scrollable editorial comparison table (with wide-table scroll cue) & frameless relationship matrix (.table-wrap.matrix for role/permission/comparison grids) | `.table-wrap` |

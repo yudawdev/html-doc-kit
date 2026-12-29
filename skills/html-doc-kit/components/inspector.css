@@ -1,6 +1,6 @@
 /*
 @component inspector
-@summary 主从分步检视器（左侧点击阶段/步骤/轨道，右侧聚焦单一详情区，支持上/下一步步进，替代平铺 1 2 3 4 罗列与大段重复表格）
+@summary [DEPRECATED] 遗留点击步进检视器（--strict 默认拦截，易产生“AI 仪表盘感”并强迫读者点击翻页；新页面请一律平铺为 .ed-rows 或 .table-wrap.matrix，仅旧页兼容时显式加 data-allow-inspector）
 @triggers .inspector, data-inspector
 @example <div class="inspector" data-inspector><div class="inspector-rail" role="tablist"><button class="inspector-btn active" type="button" data-step="s1"><span class="inspector-idx">01</span><span class="inspector-meta"><strong>阶段标题</strong><span>一句摘要</span></span></button></div><div class="inspector-stage"><div class="inspector-panel active" data-step-panel="s1"><h3>阶段标题</h3><p>聚焦详情。</p></div><div class="inspector-ft"><span class="inspector-counter" data-inspector-counter>1 / 1</span><div class="inspector-nav"><button class="btn" type="button" data-inspector-prev>← 上一步</button><button class="btn" type="button" data-inspector-next>下一步 →</button></div></div></div></div>
 */

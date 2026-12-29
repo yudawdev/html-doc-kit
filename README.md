@@ -105,7 +105,7 @@ Every theme defines a distinct **material, typography, and layout rhythm** (neve
 
 HTML Doc Kit enforces quality through a **2-layer gate**:
 
-1. **Layer 1 — Static Lint (`--check` / `--strict`)**: Blocks inline `<style>` / `<script>`, full HTML shells, unknown components/themes, walls of text & bloated table cells (using visual ink units: Latin=1, CJK=2), bloated cards, external CDN assets, raw AI purple hex codes, and stereotypical AI UI slop (decorative inline `border-left` stripes, nested modals, bloated KPI strips, all-row colored status badge spam, and `<img>` tags without reserved dimensions).
+1. **Layer 1 — Static Lint (`--check` / `--strict`)**: Blocks inline `<style>` / `<script>`, full HTML shells, unknown components/themes, walls of text & bloated table cells (using visual ink units: Latin=1, CJK=2), bloated cards, external CDN assets, raw AI purple hex codes, deprecated click-through `.inspector` steppers (preferring flat `.ed-rows`), and stereotypical AI UI slop (decorative inline `border-left` stripes, nested modals, bloated KPI strips, all-row colored status badge spam, and `<img>` tags without reserved dimensions).
 2. **Layer 2 — Headless Visual & Interactive QA (`--qa`)**: Renders the compiled page across **Desktop (1440px) × Mobile (390px) × Light/Dark**, clicks every preset/facet/tab/inspector/waterfall control to assert zero JS errors, zero wiped labels, zero unexpected scroll jumps, and mobile active-item visibility, asserts horizontal overflow stays within subpixel tolerance (`≤2px`, `0px` across all showcase pages), and stitches a 4-panel Contact Sheet for instant human sign-off (`[data-row-links]` click/keyboard/protocol-guard E2E is verified by `tests/run_fixtures.py --with-qa`).
 
 | Regression Fixture — Caught by QA (`FAIL`) | Compiled Equivalent — Verified (`PASS`) |
@@ -129,10 +129,10 @@ All flagship pages and all 10 themed variants in `docs-site/` are compiled direc
 
 | Document | Compiled File | Size | Theme & Component Highlights |
 | :--- | :--- | :---: | :--- |
-| **Showcase Hub & 10-Theme Index** | [index.html](https://yudawdev.github.io/html-doc-kit/) | 83.7 KB | `obsidian-signal` · Frameless `ed-rows`, clickable 10-theme matrix & `tabs-line` quickstart |
-| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](https://yudawdev.github.io/html-doc-kit/open-source-ai-stack.html) | 95.6 KB | `map` + `ceramic-bento` · Presets, facets, side-by-side compare tray |
-| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](https://yudawdev.github.io/html-doc-kit/coding-agent-anatomy.html) | 96.8 KB | `doc` + `editorial-paper` · `ed-rows`, guardrails `matrix`, `kpi-row.editorial`, inspector |
-| **What Happens When You Type google.com?** | [how-the-web-works.html](https://yudawdev.github.io/html-doc-kit/how-the-web-works.html) | 90.3 KB | `doc` + `obsidian-signal` · Interactive **`waterfall`**, `kpi-row.editorial`, inspector, budget chart |
+| **Showcase Hub & 10-Theme Index** | [index.html](https://yudawdev.github.io/html-doc-kit/) | 84.0 KB | `obsidian-signal` · Frameless `ed-rows`, clickable 10-theme matrix & `tabs-line` quickstart |
+| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](https://yudawdev.github.io/html-doc-kit/open-source-ai-stack.html) | 95.9 KB | `map` + `ceramic-bento` · Presets, facets, side-by-side compare tray |
+| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](https://yudawdev.github.io/html-doc-kit/coding-agent-anatomy.html) | 91.3 KB | `doc` + `editorial-paper` · Flat `ed-rows` ledger, guardrails `matrix`, `kpi-row.editorial` |
+| **What Happens When You Type google.com?** | [how-the-web-works.html](https://yudawdev.github.io/html-doc-kit/how-the-web-works.html) | 87.3 KB | `doc` + `obsidian-signal` · Interactive **`waterfall`**, flat `ed-rows`, `kpi-row.editorial`, budget chart |
 
 <details>
 <summary>View 4-panel visual QA sheets for all three flagships</summary>

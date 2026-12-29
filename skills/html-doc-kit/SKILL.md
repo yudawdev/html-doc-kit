@@ -20,7 +20,7 @@ description: >
 ## 4-Step Standard Workflow
 
 1. **Read the catalog (and optional recipe contract)**
-   - Read `CATALOG.md` in this skill directory to inspect available templates (`doc`, `map`), 10 curated studio visual themes (`editorial-paper`, `swiss-grid`, `obsidian-signal`, `liquid-glass`, `blueprint-cad`, `phosphor-crt`, `ceramic-bento`, `ft-salmon`, `risograph-zine`, `kyoto-washi`, or `default`), and 17 pluggable components (lead with editorial reading blocks `editorial-rows`, `table` / `.table-wrap.matrix`, `kpi` / `.kpi-row.editorial`, `code`, `callout`, `details`, `waterfall`, `chart`, `flow`; use `card`, `tabs` / `.tabs-line`, `inspector`, `filter-bar`, `catalog`, `compare-tray` only when their interaction matches the content).
+   - Read `CATALOG.md` in this skill directory to inspect available templates (`doc`, `map`), 10 curated studio visual themes (`editorial-paper`, `swiss-grid`, `obsidian-signal`, `liquid-glass`, `blueprint-cad`, `phosphor-crt`, `ceramic-bento`, `ft-salmon`, `risograph-zine`, `kyoto-washi`, or `default`), and pluggable components (lead with flat editorial reading blocks `editorial-rows`, `table` / `.table-wrap.matrix`, `kpi` / `.kpi-row.editorial`, `code`, `callout`, `details`, `waterfall`, `chart`, `flow`; use `card`, `tabs` / `.tabs-line`, `filter-bar`, `catalog`, `compare-tray` only when their interaction matches the content; **never use deprecated `.inspector`**, which `--strict` blocks by default).
    - Before modifying a template or interactive component, inspect its migration contract and live entry-point line numbers:
      ```bash
      python3 scripts/build_page.py --list-recipes
@@ -45,13 +45,13 @@ description: >
        - Roles, permissions, boundaries, or multi-axis comparisons → `.table-wrap.matrix`.
        - Stat-anchored takeaways → `.kpi-row.editorial`.
        - Sequential pipelines only → `.flow-row` or `.step-list`.
-       - `.tabs-box.tabs-line` (frameless underline tabs) is strictly limited to **3 homogeneous switch cases**: mutually exclusive implementations (`Python/TS/CLI`), same-coordinate before/after comparisons, or secondary >1-screen appendices after conclusions are already stated above. Never hide complementary core sections behind tabs or `.inspector`.
+       - `.tabs-box.tabs-line` (frameless underline tabs) is strictly limited to **3 homogeneous switch cases**: mutually exclusive implementations (`Python/TS/CLI`), same-coordinate before/after comparisons, or secondary >1-screen appendices after conclusions are already stated above. Never hide stages or complementary core prose behind tabs or deprecated `.inspector` steppers—lay them out flat with `.ed-rows`.
      - **Orthogonal semantic colors**: Reserve green/amber/red accents strictly for **risk, permission, or status boundaries**. Express factual verification level or recommendation value with neutral `--line-strong` rules + monospace text labels.
      - **Anti-jargon & CJK breathing budget**: Static density lint uses visual ink units (1 Latin char = 1 unit, 1 CJK hanzi = 2 units): `<p>`/`<li>`/`.ed-row-body` ≤ 150 units (~75 hanzi), `<td>` ≤ 110 units (~55 hanzi), `.card` ≤ 340 units (~170 hanzi). Say each fact **once** (no cross-section repetition), aim for **35–55 hanzi per point** and **≤ 20 hanzi per table cell** (1–2 lines, ≤ 3 columns), and prefer airy single-column `.ed-rows` over cramped multi-column text walls. Never fix a density warning by compressing prose into cryptic telegraphic jargon.
    - **Anti-AI-Slop UI Rules** (`unslop` checklist):
      - **#1 No colored left borders**: Never write inline `border-left` / `border-inline-start` stripes on cards, rows, or callouts; use `.card[data-tone]` or `.callout[data-tone]`.
      - **#2/#4 Plain labels, zero filler subtitles**: Delete redundant explanatory subtitles that repeat the heading; write direct, concrete UI labels.
-     - **#3 Never nest modals**: Do not nest `<dialog>`, `[role="dialog"]`, `[aria-modal="true"]`, or `.modal` inside another modal; flatten with `.inspector` or `.tabs`.
+     - **#3 Never nest modals**: Do not nest `<dialog>`, `[role="dialog"]`, `[aria-modal="true"]`, or `.modal` inside another modal; flatten with `.ed-rows` or `.tabs-line`.
      - **#5 Critique it, then delete more**: Keep 2–4 high-signal `.kpi` tiles per `.kpi-row` and at most 2 `.kpi-row` strips per page—drop vanity filler bars.
      - **#6 Badges are for exceptions**: Keep routine table rows as plain text or neutral `.pill`; reserve semantic colored badges (`.green`/`.amber`/`.red`/`.blue`) for exceptions/blockers (add `data-allow-all-badges` only when full-row coloring is intentional).
      - **#7 No layout shift**: Always reserve explicit `width` + `height` attributes or inline `aspect-ratio` on `<img>`.
