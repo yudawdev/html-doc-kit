@@ -455,6 +455,26 @@ def check_init_and_lang(suite: SuiteRunner) -> None:
             combined,
         )
 
+        # CJK ink-weight check: 85-hanzi <p> (170 ink units > 150) and 65-hanzi <td> (130 > 110) must fail --strict
+        dense_zh = tmp_dir / "dense-zh.frag.html"
+        dense_zh.write_text(
+            "<!--\ntitle: 中文密度测试\ntemplate: doc\nlang: zh-CN\n-->\n"
+            "<header class=\"hero\"><h1>中文密度测试</h1></header>\n"
+            "<section id=\"s1\" data-toc-title=\"密度\"><div class=\"sec-hd\"><h2><span class=\"sec-num\">01</span>密度</h2></div>\n"
+            "<p>" + "这是一段用来测试中文视觉墨水密度的超长段落文字用来确认汉字双倍加权规则生效" * 3 + "</p>\n"
+            "<div class=\"table-wrap matrix\"><table><thead><tr><th>项</th><th>说明</th></tr></thead><tbody>"
+            "<tr><td>示例</td><td>" + "这是一个超过五十五个汉字的臃肿表格单元格应该被静态密度门禁拦截" * 2 + "</td></tr>"
+            "</tbody></table></div></section>\n",
+            encoding="utf-8",
+        )
+        proc_dz = run_build("--in", str(dense_zh), "--check", "--strict")
+        dz_out = proc_dz.stdout + "\n" + proc_dz.stderr
+        suite.record(
+            "cjk-ink-density: flags dense Chinese <p> (~75 CJK) and <td> (~55 CJK)",
+            proc_dz.returncode != 0 and "Text density:" in dz_out and "Table cell density:" in dz_out,
+            dz_out,
+        )
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run html-doc-kit fixture regression tests.")

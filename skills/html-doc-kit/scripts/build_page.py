@@ -42,9 +42,10 @@ HEX_COLOR_RE = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 EXTERNAL_URL_RE = re.compile(r"^\s*https?://", re.I)
 CSS_EXT_URL_RE = re.compile(r"url\(\s*['\"]?https?://", re.I)
 
-# Density & readability thresholds
+# Density & readability thresholds (visual ink units: Latin=1, CJK hanzi=2)
 MAX_PARAGRAPH_CHARS = 150
 MAX_CARD_CHARS = 340
+MAX_TABLE_CELL_UNITS = 110
 MAX_OPEN_DETAILS_CHARS = 400
 MAX_TOC_HEADING_CHARS = 16
 
@@ -103,6 +104,7 @@ class FragmentAuditParser(HTMLParser):
         self.in_details = 0
         self.card_stack: list[list[str]] = []
         self.block_stack: list[tuple[str, list[str]]] = []
+        self.cell_stack: list[list[str]] = []
         self.open_details_stack: list[list[str]] = []
         self.section_stack: list[tuple[str, bool, list[str] | None]] = []
         self.in_sec_h2 = False
@@ -111,8 +113,9 @@ class FragmentAuditParser(HTMLParser):
         self.img_missing_alt = 0
         self.img_missing_dims = 0
         self.ext_assets: list[str] = []
-        self.dense_blocks: list[tuple[str, int, str]] = []
-        self.dense_cards: list[tuple[int, str]] = []
+        self.dense_blocks: list[tuple[str, int, int, str]] = []
+        self.dense_cards: list[tuple[int, int, str]] = []
+        self.dense_cells: list[tuple[int, int, str]] = []
         self.long_toc_sections: list[tuple[str, str]] = []
         self.bloated_open_details: list[int] = []
         self.left_border_count = 0
@@ -171,6 +174,12 @@ class FragmentAuditParser(HTMLParser):
     def _compact_len(self, chunks: list[str]) -> tuple[int, str]:
         text = re.sub(r"\s+", " ", "".join(chunks)).strip()
         return len(text), text[:36]
+
+    def _ink_units(self, chunks: list[str]) -> tuple[int, int, str]:
+        """Compute visual ink units (Latin=1, CJK hanzi=2) so Chinese pages stay as airy as English."""
+        text = re.sub(r"\s+", " ", "".join(chunks)).strip()
+        cjk = len(CJK_RE.findall(text))
+        return len(text) + cjk, len(text), text[:36]
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         t = tag.lower()
@@ -296,8 +305,11 @@ class FragmentAuditParser(HTMLParser):
         if "card" in classes and self.in_details == 0:
             self.card_stack.append([])
 
-        if t in ("p", "li") and self.in_pre == 0 and self.in_details == 0 and self.in_svg == 0:
-            self.block_stack.append((t, []))
+        if (t in ("p", "li") or "ed-row-body" in classes) and self.in_pre == 0 and self.in_details == 0 and self.in_svg == 0:
+            bkey = "ed-row-body" if "ed-row-body" in classes else t
+            self.block_stack.append((bkey, []))
+        elif t == "td" and self.in_pre == 0 and self.in_details == 0 and self.in_svg == 0:
+            self.cell_stack.append([])
 
     def handle_data(self, data: str) -> None:
         if self.in_svg > 0:
@@ -311,6 +323,8 @@ class FragmentAuditParser(HTMLParser):
                 self.card_stack[-1].append(data)
             if self.block_stack:
                 self.block_stack[-1][1].append(data)
+            if self.cell_stack:
+                self.cell_stack[-1].append(data)
 
     def handle_endtag(self, tag: str) -> None:
         t = tag.lower()
@@ -360,17 +374,24 @@ class FragmentAuditParser(HTMLParser):
             if kpi_count > MAX_KPIS_PER_ROW:
                 self.bloated_kpi_rows.append(kpi_count)
 
-        if t in ("p", "li") and self.block_stack and self.block_stack[-1][0] == t:
+        bkey = "ed-row-body" if "ed-row-body" in matched_classes else t
+        if (t in ("p", "li") or "ed-row-body" in matched_classes) and self.block_stack and self.block_stack[-1][0] == bkey:
             btag, chunks = self.block_stack.pop()
-            n, snippet = self._compact_len(chunks)
-            if n > MAX_PARAGRAPH_CHARS:
-                self.dense_blocks.append((btag, n, snippet))
+            units, raw_n, snippet = self._ink_units(chunks)
+            if units > MAX_PARAGRAPH_CHARS:
+                self.dense_blocks.append((btag, units, raw_n, snippet))
+
+        if t == "td" and self.cell_stack:
+            chunks = self.cell_stack.pop()
+            units, raw_n, snippet = self._ink_units(chunks)
+            if units > MAX_TABLE_CELL_UNITS:
+                self.dense_cells.append((units, raw_n, snippet))
 
         if "card" in matched_classes and self.card_stack:
             chunks = self.card_stack.pop()
-            n, snippet = self._compact_len(chunks)
-            if n > MAX_CARD_CHARS:
-                self.dense_cards.append((n, snippet))
+            units, raw_n, snippet = self._ink_units(chunks)
+            if units > MAX_CARD_CHARS:
+                self.dense_cards.append((units, raw_n, snippet))
 
         if t == "pre" and self.in_pre > 0:
             self.in_pre -= 1
@@ -403,15 +424,21 @@ class FragmentAuditParser(HTMLParser):
         if self.dense_blocks:
             worst = max(self.dense_blocks, key=lambda x: x[1])
             out.append(
-                f"Text density: {len(self.dense_blocks)} <p>/<li> block(s) exceed {MAX_PARAGRAPH_CHARS} chars "
-                f"(max {worst[1]} chars: '{worst[2]}…'); split into clear short paragraphs/bullets or move reference detail to <details> "
+                f"Text density: {len(self.dense_blocks)} <p>/<li>/.ed-row-body block(s) exceed {MAX_PARAGRAPH_CHARS} ink units "
+                f"(~75 CJK / 150 Latin; max {worst[1]} units / {worst[2]} chars: '{worst[3]}…'); split into clear short paragraphs/bullets or move reference detail to <details> "
                 f"(do not compress into cryptic jargon by dropping context, subjects, or examples)."
+            )
+        if self.dense_cells:
+            worst = max(self.dense_cells, key=lambda x: x[0])
+            out.append(
+                f"Table cell density: {len(self.dense_cells)} <td> cell(s) exceed {MAX_TABLE_CELL_UNITS} ink units "
+                f"(~55 CJK / 110 Latin; max {worst[0]} units / {worst[1]} chars: '{worst[2]}…'); keep cells concise (1-2 lines) or move long prose to .ed-rows/<details>."
             )
         if self.dense_cards:
             worst = max(self.dense_cards, key=lambda x: x[0])
             out.append(
-                f"Card density: {len(self.dense_cards)} .card block(s) exceed {MAX_CARD_CHARS} visible chars "
-                f"(max {worst[0]} chars: '{worst[1]}…'); split into separate cards or move supporting notes to <details> "
+                f"Card density: {len(self.dense_cards)} .card block(s) exceed {MAX_CARD_CHARS} ink units "
+                f"(~170 CJK / 340 Latin; max {worst[0]} units / {worst[1]} chars: '{worst[2]}…'); split into separate cards or move supporting notes to <details> "
                 f"(never strip clarity or examples just to fit one card)."
             )
         if self.bloated_open_details:

@@ -269,37 +269,67 @@ pre code { background: none; border: none; padding: 0; }
   }
 }
 
-/* CJK readability tuning (scoped strictly to zh documents; zero visual impact on en) */
+/* CJK readability & airy breathing tuning (scoped strictly to zh documents; zero visual impact on en) */
 html[lang^="zh"],
 html[lang^="zh"] body {
-  font-size: 15px;
-  line-height: 1.74;
+  font-size: 16px;
+  line-height: 1.82;
+  letter-spacing: 0.01em;
+}
+html[lang^="zh"] .tpl-doc-layout {
+  gap: 56px;
+}
+html[lang^="zh"] .tpl-doc-main {
+  max-width: 720px;
+}
+html[lang^="zh"] .tpl-doc-main p {
+  max-width: 640px;
+}
+html[lang^="zh"] .sec-hd {
+  margin: 56px 0 22px;
+}
+html[lang^="zh"] .hero {
+  margin-bottom: 42px;
 }
 html[lang^="zh"] .hero h1 em {
   font-style: normal;
 }
 html[lang^="zh"] .clean-list {
-  gap: 11px;
+  gap: 13px;
 }
 html[lang^="zh"] .clean-list li {
-  font-size: 14.5px;
-  line-height: 1.72;
+  font-size: 15px;
+  line-height: 1.78;
 }
 html[lang^="zh"] .clean-list li::before {
-  top: 10px;
+  top: 11px;
+}
+html[lang^="zh"] .ed-row {
+  padding: 18px 0;
+}
+html[lang^="zh"] .ed-row-title {
+  font-size: 16px;
+}
+html[lang^="zh"] .ed-row-body {
+  font-size: 15px;
+  line-height: 1.8;
 }
 html[lang^="zh"] .table-wrap table {
-  font-size: 14px;
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+html[lang^="zh"] .table-wrap.matrix td {
+  padding: 15px 14px 15px 0;
 }
 html[lang^="zh"] .kpi-lbl,
 html[lang^="zh"] .muted,
 html[lang^="zh"] .inspector-meta span {
   font-size: 12.5px;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 html[lang^="zh"] .callout p {
-  font-size: 14.5px;
-  line-height: 1.7;
+  font-size: 15px;
+  line-height: 1.78;
 }
 
 @media print {
