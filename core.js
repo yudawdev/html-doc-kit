@@ -1241,7 +1241,16 @@
       }
     }
     var href = dataHref || (primaryLink ? (primaryLink.getAttribute("href") || "").trim() : "");
-    if (!href || /^\s*(?:javascript|vbscript|data):/i.test(href)) return;
+    if (!href) return;
+    var parsedUrl = null;
+    try {
+      parsedUrl = new URL(href, window.location.href);
+    } catch (e) {
+      return;
+    }
+    var proto = parsedUrl.protocol;
+    if (proto !== "http:" && proto !== "https:" && proto !== "file:") return;
+    if (proto === "file:" && window.location.protocol !== "file:") return;
 
     var openBlank = (tr.getAttribute("data-target") || (primaryLink ? primaryLink.getAttribute("target") : "")) === "_blank";
     tr.classList.add("is-row-link");
@@ -1249,11 +1258,11 @@
 
     function navigate(forceNewTab) {
       if (forceNewTab || openBlank) {
-        window.open(href, "_blank", "noopener,noreferrer");
+        window.open(parsedUrl.href, "_blank", "noopener,noreferrer");
       } else if (href.charAt(0) === "#") {
         window.location.hash = href;
       } else {
-        window.location.href = href;
+        window.location.href = parsedUrl.href;
       }
     }
 

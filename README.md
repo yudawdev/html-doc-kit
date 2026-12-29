@@ -106,7 +106,7 @@ Every theme defines a distinct **material, typography, and layout rhythm** (neve
 HTML Doc Kit enforces quality through a **2-layer gate**:
 
 1. **Layer 1 — Static Lint (`--check` / `--strict`)**: Blocks inline `<style>` / `<script>`, full HTML shells, unknown components/themes, walls of text & bloated table cells (using visual ink units: Latin=1, CJK=2), bloated cards, external CDN assets, raw AI purple hex codes, and stereotypical AI UI slop (decorative inline `border-left` stripes, nested modals, bloated KPI strips, all-row colored status badge spam, and `<img>` tags without reserved dimensions).
-2. **Layer 2 — Headless Visual & Interactive QA (`--qa`)**: Renders the compiled page across **Desktop (1440px) × Mobile (390px) × Light/Dark**, clicks every preset/facet/tab/inspector/waterfall control to assert zero JS errors, zero wiped labels, zero unexpected scroll jumps, and mobile active-item visibility, verifies `[data-row-links]` full-row clickability, asserts `0px` horizontal overflow, and stitches a 4-panel Contact Sheet for instant human sign-off.
+2. **Layer 2 — Headless Visual & Interactive QA (`--qa`)**: Renders the compiled page across **Desktop (1440px) × Mobile (390px) × Light/Dark**, clicks every preset/facet/tab/inspector/waterfall control to assert zero JS errors, zero wiped labels, zero unexpected scroll jumps, and mobile active-item visibility, asserts horizontal overflow stays within subpixel tolerance (`≤2px`, `0px` across all showcase pages), and stitches a 4-panel Contact Sheet for instant human sign-off (`[data-row-links]` click/keyboard/protocol-guard E2E is verified by `tests/run_fixtures.py --with-qa`).
 
 | Regression Fixture — Caught by QA (`FAIL`) | Compiled Equivalent — Verified (`PASS`) |
 | :---: | :---: |
