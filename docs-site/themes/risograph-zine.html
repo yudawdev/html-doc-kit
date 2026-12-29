@@ -276,6 +276,40 @@ pre code { background: none; border: none; padding: 0; }
   }
 }
 
+/* English doc-template editorial rhythm (zero impact on map density, phosphor-crt, or zh) */
+:where(html:not([lang^="zh"]):not([data-theme-preset="phosphor-crt"])) .tpl-doc-main {
+  font-size: 15.5px;
+  line-height: 1.74;
+}
+:where(html:not([lang^="zh"])) .tpl-doc-main p {
+  max-width: 680px;
+}
+:where(html:not([lang^="zh"])) .tpl-doc-main .hero {
+  margin-bottom: 36px;
+}
+:where(html:not([lang^="zh"])) .tpl-doc-main .sec-hd {
+  margin: 46px 0 20px;
+}
+:where(html:not([lang^="zh"]):not([data-theme-preset="phosphor-crt"])) .tpl-doc-main .ed-row {
+  padding: 17px 0;
+}
+:where(html:not([lang^="zh"]):not([data-theme-preset="phosphor-crt"])) .tpl-doc-main .ed-row-title {
+  font-size: 15.5px;
+}
+:where(html:not([lang^="zh"]):not([data-theme-preset="phosphor-crt"])) .tpl-doc-main .ed-row-body {
+  font-size: 15px;
+  line-height: 1.72;
+}
+:where(html:not([lang^="zh"]):not([data-theme-preset="phosphor-crt"])) .tpl-doc-main .clean-list li,
+:where(html:not([lang^="zh"]):not([data-theme-preset="phosphor-crt"])) .tpl-doc-main .callout p {
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+:where(html:not([lang^="zh"]):not([data-theme-preset="phosphor-crt"])) .tpl-doc-main .table-wrap table {
+  font-size: 13.5px;
+  line-height: 1.62;
+}
+
 /* CJK readability & airy breathing tuning (scoped strictly to zh documents; zero visual impact on en) */
 html[lang^="zh"],
 html[lang^="zh"] body {
@@ -283,8 +317,10 @@ html[lang^="zh"] body {
   line-height: 1.82;
   letter-spacing: 0.01em;
 }
-html[lang^="zh"] .tpl-doc-layout {
-  gap: 56px;
+@media (min-width: 961px) {
+  html[lang^="zh"] .tpl-doc-layout {
+    gap: 56px;
+  }
 }
 html[lang^="zh"] .tpl-doc-main {
   max-width: 720px;
@@ -1526,7 +1562,7 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
 </div>
 </section>
 <section id="s2" data-toc-title="Critical path">
-<div class="sec-hd"><h2><span class="sec-num">02</span>Inspect the critical path</h2><span class="sec-note"></span></div>
+<div class="sec-hd"><h2><span class="sec-num">02</span>Inspect the critical path</h2><span class="sec-note">3 critical stages</span></div>
 <div class="inspector" data-inspector>
 <div class="inspector-rail" role="tablist">
 <button class="inspector-btn active" type="button" data-step="s0"><span class="inspector-idx">01</span><span class="inspector-meta"><strong>Network Handshake</strong><span>0–54 ms</span></span></button>
@@ -1543,7 +1579,12 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
 </section>
 <section id="s3" data-toc-title="Budget">
 <div class="sec-hd"><h2><span class="sec-num">03</span>Where the clock went</h2><span class="sec-note">Network · 76%</span></div>
-<div class="chart-card" data-chart="bar" data-chart-title="Serial stage budget" data-chart-unit="ms" data-chart-items='[{"label":"DNS","value":14},{"label":"TLS","value":22},{"label":"H3","value":18},{"label":"Parse","value":9},{"label":"Paint","value":6},{"label":"GPU","value":2}]'></div><details class="details-box"><summary>HTTP/3 and TLS 1.3 · simplified 1-RTT exchange</summary><div class="details-body"><div class="code-box" data-lang="text"><pre class="code-wrap">Client → Server  QUIC Initial: CRYPTO[ClientHello, SNI=google.com, ALPN=h3]
+<div class="kpi-row editorial">
+<div class="kpi"><div class="kpi-num accent">54 ms</div><div class="kpi-title">Network handshake</div><div class="kpi-desc">DNS, TLS 1.3 fallback, and QUIC delivery take 76% of the budget.</div></div>
+<div class="kpi"><div class="kpi-num">15 ms</div><div class="kpi-title">Parse to paint</div><div class="kpi-desc">Blocking CSSOM stalls first paint even when HTML arrives early.</div></div>
+<div class="kpi"><div class="kpi-num">2 ms</div><div class="kpi-title">GPU composite</div><div class="kpi-desc">Tile assembly fits comfortably inside a 16.67 ms 60 Hz frame.</div></div>
+</div>
+<div class="chart-card mt-14" data-chart="bar" data-chart-title="Serial stage budget" data-chart-unit="ms" data-chart-items='[{"label":"DNS","value":14},{"label":"TLS","value":22},{"label":"H3","value":18},{"label":"Parse","value":9},{"label":"Paint","value":6},{"label":"GPU","value":2}]'></div><details class="details-box"><summary>HTTP/3 and TLS 1.3 · simplified 1-RTT exchange</summary><div class="details-body"><div class="code-box" data-lang="text"><pre class="code-wrap">Client → Server  QUIC Initial: CRYPTO[ClientHello, SNI=google.com, ALPN=h3]
 Server → Client  Initial: CRYPTO[ServerHello]
 Server → Client  Handshake: EncryptedExtensions(ALPN=h3),
                  Certificate, CertificateVerify, Finished

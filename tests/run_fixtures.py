@@ -475,6 +475,25 @@ def check_init_and_lang(suite: SuiteRunner) -> None:
             dz_out,
         )
 
+        # Omitted </td> closing tag must still be flushed and caught on </tr>
+        unclosed_td = tmp_dir / "unclosed-td.frag.html"
+        unclosed_td.write_text(
+            "<!--\ntitle: Unclosed TD\ntemplate: doc\nlang: zh-CN\n-->\n"
+            "<header class=\"hero\"><h1>Unclosed TD</h1></header>\n"
+            "<section id=\"s1\" data-toc-title=\"表\"><div class=\"sec-hd\"><h2><span class=\"sec-num\">01</span>表</h2></div>\n"
+            "<div class=\"table-wrap matrix\"><table><thead><tr><th>列</th><th>说明</th></tr></thead><tbody>"
+            "<tr><td>项<td>" + "这是一个未写闭合标签但是明显超过五十五个汉字上限的表格单元格" * 2 + "</tr>"
+            "</tbody></table></div></section>\n",
+            encoding="utf-8",
+        )
+        proc_utd = run_build("--in", str(unclosed_td), "--check", "--strict")
+        utd_out = proc_utd.stdout + "\n" + proc_utd.stderr
+        suite.record(
+            "cjk-ink-density: catches omitted </td> dense cell on </tr>",
+            proc_utd.returncode != 0 and "Table cell density:" in utd_out,
+            utd_out,
+        )
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run html-doc-kit fixture regression tests.")

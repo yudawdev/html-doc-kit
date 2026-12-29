@@ -23,7 +23,7 @@ AI coding agents are great at structuring technical content, but terrible at mai
 | :--- | :--- | :--- | :--- |
 | **Raw AI HTML** | Design lottery — purple gradients, bloated cards, wall-of-text prose | Frequently overflows on mobile; broken or missing dark mode | Unpredictable one-off HTML |
 | **Static Templates** | Fixed layout, hard to adapt to RFCs, postmortems, or interactive maps | Manual CSS edits quickly break responsiveness | Rigid boilerplate |
-| **HTML Doc Kit** | **Deterministic compiler** — 2 templates, **10 studio themes**, **17 components**, strict lint | **2-layer QA gate** — static lint + 4-panel headless visual & click audit | **Self-contained ~69–91 KB single-file HTML** |
+| **HTML Doc Kit** | **Deterministic compiler** — 2 templates, **10 studio themes**, **17 components**, strict lint | **2-layer QA gate** — static lint + 4-panel headless visual & click audit | **Self-contained ~84–97 KB single-file HTML** |
 
 ---
 
@@ -105,8 +105,8 @@ Every theme defines a distinct **material, typography, and layout rhythm** (neve
 
 HTML Doc Kit enforces quality through a **2-layer gate**:
 
-1. **Layer 1 — Static Lint (`--check` / `--strict`)**: Blocks inline `<style>` / `<script>`, full HTML shells, unknown components/themes, walls of text, bloated cards, external CDN assets, raw AI purple hex codes, and stereotypical AI UI slop (decorative inline `border-left` stripes, nested modals, bloated KPI strips, all-row colored status badge spam, and `<img>` tags without reserved dimensions).
-2. **Layer 2 — Headless Visual & Interactive QA (`--qa`)**: Renders the compiled page across **Desktop (1440px) × Mobile (390px) × Light/Dark**, clicks every preset/facet/tab/waterfall control to assert zero JS errors or wiped button labels, verifies `[data-row-links]` full-row clickability, asserts `0px` horizontal overflow, and stitches a 4-panel Contact Sheet for instant human sign-off.
+1. **Layer 1 — Static Lint (`--check` / `--strict`)**: Blocks inline `<style>` / `<script>`, full HTML shells, unknown components/themes, walls of text & bloated table cells (using visual ink units: Latin=1, CJK=2), bloated cards, external CDN assets, raw AI purple hex codes, and stereotypical AI UI slop (decorative inline `border-left` stripes, nested modals, bloated KPI strips, all-row colored status badge spam, and `<img>` tags without reserved dimensions).
+2. **Layer 2 — Headless Visual & Interactive QA (`--qa`)**: Renders the compiled page across **Desktop (1440px) × Mobile (390px) × Light/Dark**, clicks every preset/facet/tab/inspector/waterfall control to assert zero JS errors, zero wiped labels, zero unexpected scroll jumps, and mobile active-item visibility, verifies `[data-row-links]` full-row clickability, asserts `0px` horizontal overflow, and stitches a 4-panel Contact Sheet for instant human sign-off.
 
 | Regression Fixture — Caught by QA (`FAIL`) | Compiled Equivalent — Verified (`PASS`) |
 | :---: | :---: |
@@ -129,10 +129,10 @@ All flagship pages and all 10 themed variants in `docs-site/` are compiled direc
 
 | Document | Compiled File | Size | Theme & Component Highlights |
 | :--- | :--- | :---: | :--- |
-| **Showcase Hub & 10-Theme Index** | [index.html](https://yudawdev.github.io/html-doc-kit/) | 74.9 KB | `obsidian-signal` · 3 flagships + full-row clickable 10-theme directory |
-| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](https://yudawdev.github.io/html-doc-kit/open-source-ai-stack.html) | 91.4 KB | `map` + `ceramic-bento` · Presets, facets, side-by-side compare tray |
-| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](https://yudawdev.github.io/html-doc-kit/coding-agent-anatomy.html) | 87.5 KB | `doc` + `editorial-paper` · Step inspector, token ledger, JSON trace |
-| **What Happens When You Type google.com?** | [how-the-web-works.html](https://yudawdev.github.io/html-doc-kit/how-the-web-works.html) | 84.9 KB | `doc` + `obsidian-signal` · Interactive **`waterfall`**, inspector, budget chart |
+| **Showcase Hub & 10-Theme Index** | [index.html](https://yudawdev.github.io/html-doc-kit/) | 83.7 KB | `obsidian-signal` · Frameless `ed-rows`, clickable 10-theme matrix & `tabs-line` quickstart |
+| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](https://yudawdev.github.io/html-doc-kit/open-source-ai-stack.html) | 95.6 KB | `map` + `ceramic-bento` · Presets, facets, side-by-side compare tray |
+| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](https://yudawdev.github.io/html-doc-kit/coding-agent-anatomy.html) | 96.8 KB | `doc` + `editorial-paper` · `ed-rows`, guardrails `matrix`, `kpi-row.editorial`, inspector |
+| **What Happens When You Type google.com?** | [how-the-web-works.html](https://yudawdev.github.io/html-doc-kit/how-the-web-works.html) | 90.3 KB | `doc` + `obsidian-signal` · Interactive **`waterfall`**, `kpi-row.editorial`, inspector, budget chart |
 
 <details>
 <summary>View 4-panel visual QA sheets for all three flagships</summary>
@@ -174,7 +174,7 @@ When installed as a plugin or skill, your AI coding agent automatically drafts s
 
 ---
 
-## Intentional Non-Goals (v0.1)
+## Intentional Non-Goals (v0.2)
 
 HTML Doc Kit stays small and predictable by saying no to scope creep:
 

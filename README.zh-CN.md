@@ -23,7 +23,7 @@ AI Coding Agent 擅长梳理技术内容，但一旦把空白的 `<style>` 标�
 | :--- | :--- | :--- | :--- |
 | **AI 裸写 HTML** | 视觉抽盲盒——滥用渐变紫、卡片臃肿、大段文字墙 | 移动端频繁横向溢出；暗黑模式缺失或对比度崩坏 | 不可复用的一次性页面 |
 | **静态模板** | 结构僵化，难以适配 RFC、事故复盘或交互式图谱 | 手改 CSS 极易破坏响应式布局 | 繁琐的样板代码 |
-| **HTML Doc Kit** | **确定性编译器**——2 套模板、**10 套视觉主题**、**17 个组件**、严格 Lint | **双层 QA 门禁**——静态 Lint + 4 格无头视觉与交互点击回归 | **单文件自包含 ~69–91 KB HTML** |
+| **HTML Doc Kit** | **确定性编译器**——2 套模板、**10 套视觉主题**、**17 个组件**、严格 Lint | **双层 QA 门禁**——静态 Lint + 4 格无头视觉与交互点击回归 | **单文件自包含 ~84–97 KB HTML** |
 
 ---
 
@@ -105,8 +105,8 @@ python3 scripts/build_page.py \
 
 HTML Doc Kit 通过**双层质检门禁**把控质量：
 
-1. **第一层 · 静态 Lint（`--check` / `--strict`）**：拦截内联 `<style>` / `<script>`、完整文档壳、未注册组件/主题、超长文字墙、臃肿卡片、外部 CDN 资源、硬编码 AI 紫，以及典型 AI 劣质界面套路（内联彩色左边框竖线、弹窗嵌套弹窗、KPI 顶栏堆砌、表格全行刷红黄绿蓝状态徽章、图片未预留宽高防抖动）。
-2. **第二层 · 无头视觉与交互 QA（`--qa`）**：在 **桌面端 (1440px) × 移动端 (390px) × 亮/暗主题** 下实测渲染，自动点遍页面所有预设/筛选/Tab/瀑布流交互控件断言零报错且无按钮文字被擦空，核验 `[data-row-links]` 表格整行可点交互，校验 `0px` 横向溢出并拼出 4 格 Contact Sheet 供一眼终审。
+1. **第一层 · 静态 Lint（`--check` / `--strict`）**：拦截内联 `<style>` / `<script>`、完整文档壳、未注册组件/主题、按视觉墨水单位加权（拉丁=1、汉字=2）的超长文字墙与臃肿表格单元格、臃肿卡片、外部 CDN 资源、硬编码 AI 紫，以及典型 AI 劣质界面套路（内联彩色左边框竖线、弹窗嵌套弹窗、KPI 顶栏堆砌、表格全行刷红黄绿蓝状态徽章、图片未预留宽高防抖动）。
+2. **第二层 · 无头视觉与交互 QA（`--qa`）**：在 **桌面端 (1440px) × 移动端 (390px) × 亮/暗主题** 下实测渲染，自动点遍页面所有预设/筛选/Tab/检视器/瀑布流交互控件，断言零报错、无按钮文字被擦空、无意外初载纵跳且移动端激活项可见，核验 `[data-row-links]` 表格整行可点交互，校验 `0px` 横向溢出并拼出 4 格 Contact Sheet 供一眼终审。
 
 | 内置回归测试样本 — 被 QA 拦截 (`FAIL`) | 编译器等价输出 — 校验通过 (`PASS`) |
 | :---: | :---: |
@@ -129,10 +129,10 @@ python3 tests/run_fixtures.py --with-qa
 
 | 文档案例 | 编译产物 | 体积 | 主题与组件亮点 |
 | :--- | :--- | :---: | :--- |
-| **展厅首页 & 10 主题总览** | [index.html](https://yudawdev.github.io/html-doc-kit/) | 74.9 KB | `obsidian-signal` · 3 篇旗舰案例 + 10 主题整行可点直达表 |
-| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](https://yudawdev.github.io/html-doc-kit/open-source-ai-stack.html) | 91.4 KB | `map` + `ceramic-bento` · 工作流预设、双维筛选、并排对比托盘 |
-| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](https://yudawdev.github.io/html-doc-kit/coding-agent-anatomy.html) | 87.5 KB | `doc` + `editorial-paper` · 分步检视器、Token 账本、JSON 调用轨迹 |
-| **What Happens When You Type google.com?** | [how-the-web-works.html](https://yudawdev.github.io/html-doc-kit/how-the-web-works.html) | 84.9 KB | `doc` + `obsidian-signal` · 交互式 **`waterfall` 瀑布流**、关键路径检视、延迟预算 |
+| **展厅首页 & 10 主题总览** | [index.html](https://yudawdev.github.io/html-doc-kit/) | 83.7 KB | `obsidian-signal` · 无框 `ed-rows`、整行可点 10 主题矩阵与 `tabs-line` 速装 |
+| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](https://yudawdev.github.io/html-doc-kit/open-source-ai-stack.html) | 95.6 KB | `map` + `ceramic-bento` · 工作流预设、双维筛选、并排对比托盘 |
+| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](https://yudawdev.github.io/html-doc-kit/coding-agent-anatomy.html) | 96.8 KB | `doc` + `editorial-paper` · `ed-rows`、护栏 `matrix`、编辑数字锚点、检视器 |
+| **What Happens When You Type google.com?** | [how-the-web-works.html](https://yudawdev.github.io/html-doc-kit/how-the-web-works.html) | 90.3 KB | `doc` + `obsidian-signal` · 交互式 **`waterfall` 瀑布流**、编辑数字锚点、检视器与预算图 |
 
 <details>
 <summary>展开查看 3 篇旗舰案例的 4 格视觉审片图</summary>
@@ -174,7 +174,7 @@ python3 tests/run_fixtures.py --with-qa
 
 ---
 
-## 刻意不做什么（v0.1 Non-Goals）
+## 刻意不做什么（v0.2 Non-Goals）
 
 为了保持小巧、克制与可预测，HTML Doc Kit 明确拒绝以下方向：
 

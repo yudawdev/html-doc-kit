@@ -33,10 +33,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Unified Theme Geometry & Contrast Craft**:
   - Derived `--radius-control: min(var(--radius), 8px)` and `--radius-badge: min(var(--radius), 6px)` in `tokens.css` so buttons, pills, tabs, and inspector controls inherit each theme's geometry (`0px` Swiss Grid, `2px` Editorial Paper / CAD, `8px` Default / Glass) with zero hardcoded corner conflicts.
   - Removed the 48px top gradient wash from `.card[data-tone]` in favor of a crisp `2px` semantic top rule on pure `--surface`.
-  - Raised dark-mode `--ink3` contrast across `tokens.css` and dark themes (`editorial-paper`, `swiss-grid`, `obsidian-signal`, `liquid-glass`, `kyoto-washi`, `phosphor-crt`, `ceramic-bento`), strengthened `editorial-paper` serif section headings, and added scoped `html[lang^="zh"]` airy CJK reading typography (`720px` measure, `16px / 1.82` rhythm, generous `56px` section breathing), stricter mixed-language auto-detection, and visual ink-unit density linting (`Latin=1, CJK=2` + table cell density gate).
-- **Accessibility, Print & QA Hardening**:
+  - Tuned both English (`15.5px / 1.74`, `680px` prose measure, `46px` section rhythm, scoped to `.tpl-doc-main` without altering `map` compactness) and CJK (`16px / 1.82`, `720px` reading column, `56px` section breathing) readability, calibrated dark-mode `--ink3` contrast across themes, tightened mixed-language auto-detection, and added visual ink-unit density linting (`Latin=1, CJK=2` + table cell density gate including omitted `</td>`).
+- **Accessibility, Print, Showcase & QA Hardening**:
   - Gated `.inspector` and `.tabs` hidden panels behind `html.js-ready` + `@media print` full expansion so no-JS and printed views preserve 100% of content.
-  - Fixed mobile `.inspector-rail` scrolling to center horizontally on user clicks only (zero initial vertical scroll jump) and extended `scripts/qa_page.mjs` to assert zero initial scroll jump and mobile inspector active-item visibility.
+  - Fixed mobile `.inspector-rail` scrolling to center horizontally on user clicks only (zero initial vertical scroll jump), forwarded `--strict` / `--qa` in `--rebuild-all`, failed loudly when `--qa` lacks Node, and extended `scripts/qa_page.mjs` to assert zero initial scroll jump, mobile Dark zero-overflow, mobile inspector active-item visibility, and waterfall state reset.
+  - Upgraded `docs-site/` English showcase pages (`index`, `coding-agent-anatomy`, `how-the-web-works`, `open-source-ai-stack`, and all 10 `themes/*.html`) to demonstrate `editorial-rows`, `.table-wrap.matrix`, `.kpi-row.editorial`, and `.tabs-line` out of the box.
 
 ## [0.1.0] - 2026-12-23
 

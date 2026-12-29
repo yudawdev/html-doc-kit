@@ -269,6 +269,40 @@ pre code { background: none; border: none; padding: 0; }
   }
 }
 
+/* English doc-template editorial rhythm (zero impact on map density, phosphor-crt, or zh) */
+:where(html:not([lang^="zh"]):not([data-theme-preset="phosphor-crt"])) .tpl-doc-main {
+  font-size: 15.5px;
+  line-height: 1.74;
+}
+:where(html:not([lang^="zh"])) .tpl-doc-main p {
+  max-width: 680px;
+}
+:where(html:not([lang^="zh"])) .tpl-doc-main .hero {
+  margin-bottom: 36px;
+}
+:where(html:not([lang^="zh"])) .tpl-doc-main .sec-hd {
+  margin: 46px 0 20px;
+}
+:where(html:not([lang^="zh"]):not([data-theme-preset="phosphor-crt"])) .tpl-doc-main .ed-row {
+  padding: 17px 0;
+}
+:where(html:not([lang^="zh"]):not([data-theme-preset="phosphor-crt"])) .tpl-doc-main .ed-row-title {
+  font-size: 15.5px;
+}
+:where(html:not([lang^="zh"]):not([data-theme-preset="phosphor-crt"])) .tpl-doc-main .ed-row-body {
+  font-size: 15px;
+  line-height: 1.72;
+}
+:where(html:not([lang^="zh"]):not([data-theme-preset="phosphor-crt"])) .tpl-doc-main .clean-list li,
+:where(html:not([lang^="zh"]):not([data-theme-preset="phosphor-crt"])) .tpl-doc-main .callout p {
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+:where(html:not([lang^="zh"]):not([data-theme-preset="phosphor-crt"])) .tpl-doc-main .table-wrap table {
+  font-size: 13.5px;
+  line-height: 1.62;
+}
+
 /* CJK readability & airy breathing tuning (scoped strictly to zh documents; zero visual impact on en) */
 html[lang^="zh"],
 html[lang^="zh"] body {
@@ -276,8 +310,10 @@ html[lang^="zh"] body {
   line-height: 1.82;
   letter-spacing: 0.01em;
 }
-html[lang^="zh"] .tpl-doc-layout {
-  gap: 56px;
+@media (min-width: 961px) {
+  html[lang^="zh"] .tpl-doc-layout {
+    gap: 56px;
+  }
 }
 html[lang^="zh"] .tpl-doc-main {
   max-width: 720px;

@@ -30,7 +30,7 @@ CATALOG_MD = (
 
 ALLOWED_ACCENTS = ("indigo", "emerald", "slate")
 DEFAULT_THEME_KEY = "html_doc_theme"
-CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 HTML_TAG_RE = re.compile(r"<[^>]+>")
 LEADING_COMMENT_RE = re.compile(r"^\s*<!--(.*?)-->\s*", re.S)
 CSS_HEADER_RE = re.compile(r"^\s*/\*(.*?)\*/\s*", re.S)
@@ -181,6 +181,14 @@ class FragmentAuditParser(HTMLParser):
         cjk = len(CJK_RE.findall(text))
         return len(text) + cjk, len(text), text[:36]
 
+    def _flush_cell(self) -> None:
+        if not self.cell_stack:
+            return
+        chunks = self.cell_stack.pop()
+        units, raw_n, snippet = self._ink_units(chunks)
+        if units > MAX_TABLE_CELL_UNITS:
+            self.dense_cells.append((units, raw_n, snippet))
+
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         t = tag.lower()
         attr_map = {k.lower(): v for k, v in attrs}
@@ -308,8 +316,11 @@ class FragmentAuditParser(HTMLParser):
         if (t in ("p", "li") or "ed-row-body" in classes) and self.in_pre == 0 and self.in_details == 0 and self.in_svg == 0:
             bkey = "ed-row-body" if "ed-row-body" in classes else t
             self.block_stack.append((bkey, []))
-        elif t == "td" and self.in_pre == 0 and self.in_details == 0 and self.in_svg == 0:
-            self.cell_stack.append([])
+        elif t in ("td", "th") and self.in_pre == 0 and self.in_details == 0 and self.in_svg == 0:
+            if self.cell_stack:
+                self._flush_cell()
+            if t == "td":
+                self.cell_stack.append([])
 
     def handle_data(self, data: str) -> None:
         if self.in_svg > 0:
@@ -382,10 +393,9 @@ class FragmentAuditParser(HTMLParser):
                 self.dense_blocks.append((btag, units, raw_n, snippet))
 
         if t == "td" and self.cell_stack:
-            chunks = self.cell_stack.pop()
-            units, raw_n, snippet = self._ink_units(chunks)
-            if units > MAX_TABLE_CELL_UNITS:
-                self.dense_cells.append((units, raw_n, snippet))
+            self._flush_cell()
+        elif t in ("tr", "tbody", "table") and self.cell_stack:
+            self._flush_cell()
 
         if "card" in matched_classes and self.card_stack:
             chunks = self.card_stack.pop()
@@ -779,11 +789,11 @@ def lint_fragment(
 def run_visual_qa(html_path: Path, qa_out: Path | None = None) -> int:
     node = shutil.which("node")
     if not node:
-        print("[WARN] node not found; skipping --qa visual check.", file=sys.stderr)
-        return 0
+        print("[FAIL] node not found; cannot run --qa visual check.", file=sys.stderr)
+        return 1
     if not QA_SCRIPT.is_file():
-        print(f"[WARN] QA script missing: {QA_SCRIPT}", file=sys.stderr)
-        return 0
+        print(f"[FAIL] QA script missing: {QA_SCRIPT}", file=sys.stderr)
+        return 1
     cmd = [node, str(QA_SCRIPT), str(html_path)]
     if qa_out is not None:
         cmd.extend(["--out", str(qa_out)])
@@ -1254,6 +1264,8 @@ def rebuild_all(
     out_dir: Path,
     cli_theme_key: str | None = None,
     cli_lang: str | None = None,
+    strict: bool = False,
+    run_qa: bool = False,
 ) -> int:
     frags = sorted(src_dir.glob("*.frag.html"))
     if not frags:
@@ -1263,7 +1275,14 @@ def rebuild_all(
     for frag in frags:
         stem = frag.name[:-len(".frag.html")]
         out_path = out_dir / f"{stem}.html"
-        rc |= build_one(frag, out_path, cli_theme_key=cli_theme_key, cli_lang=cli_lang)
+        rc |= build_one(
+            frag,
+            out_path,
+            cli_theme_key=cli_theme_key,
+            cli_lang=cli_lang,
+            strict=strict,
+            run_qa=run_qa,
+        )
     return rc
 
 
@@ -1318,6 +1337,8 @@ def main(argv: list[str] | None = None) -> int:
             Path(args.out_dir).expanduser(),
             cli_theme_key=args.theme_key,
             cli_lang=args.lang,
+            strict=args.strict,
+            run_qa=args.qa,
         )
 
     if not args.in_file:

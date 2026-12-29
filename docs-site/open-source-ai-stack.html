@@ -276,6 +276,40 @@ pre code { background: none; border: none; padding: 0; }
   }
 }
 
+/* English doc-template editorial rhythm (zero impact on map density, phosphor-crt, or zh) */
+:where(html:not([lang^="zh"]):not([data-theme-preset="phosphor-crt"])) .tpl-doc-main {
+  font-size: 15.5px;
+  line-height: 1.74;
+}
+:where(html:not([lang^="zh"])) .tpl-doc-main p {
+  max-width: 680px;
+}
+:where(html:not([lang^="zh"])) .tpl-doc-main .hero {
+  margin-bottom: 36px;
+}
+:where(html:not([lang^="zh"])) .tpl-doc-main .sec-hd {
+  margin: 46px 0 20px;
+}
+:where(html:not([lang^="zh"]):not([data-theme-preset="phosphor-crt"])) .tpl-doc-main .ed-row {
+  padding: 17px 0;
+}
+:where(html:not([lang^="zh"]):not([data-theme-preset="phosphor-crt"])) .tpl-doc-main .ed-row-title {
+  font-size: 15.5px;
+}
+:where(html:not([lang^="zh"]):not([data-theme-preset="phosphor-crt"])) .tpl-doc-main .ed-row-body {
+  font-size: 15px;
+  line-height: 1.72;
+}
+:where(html:not([lang^="zh"]):not([data-theme-preset="phosphor-crt"])) .tpl-doc-main .clean-list li,
+:where(html:not([lang^="zh"]):not([data-theme-preset="phosphor-crt"])) .tpl-doc-main .callout p {
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+:where(html:not([lang^="zh"]):not([data-theme-preset="phosphor-crt"])) .tpl-doc-main .table-wrap table {
+  font-size: 13.5px;
+  line-height: 1.62;
+}
+
 /* CJK readability & airy breathing tuning (scoped strictly to zh documents; zero visual impact on en) */
 html[lang^="zh"],
 html[lang^="zh"] body {
@@ -283,8 +317,10 @@ html[lang^="zh"] body {
   line-height: 1.82;
   letter-spacing: 0.01em;
 }
-html[lang^="zh"] .tpl-doc-layout {
-  gap: 56px;
+@media (min-width: 961px) {
+  html[lang^="zh"] .tpl-doc-layout {
+    gap: 56px;
+  }
 }
 html[lang^="zh"] .tpl-doc-main {
   max-width: 720px;
@@ -1609,37 +1645,37 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
 <section id="s2" data-toc-title="Projects">
 <div class="sec-hd"><h2><span class="sec-num">02</span>Project directory</h2><span class="sec-note">Select + Compare to build a shortlist</span></div>
 <div class="catalog-grid" data-view="grid"><article class="catalog-item" data-filter-item data-facets="layer:inference runtime:gpu" data-pick-id="vllm" data-pick-label="vLLM" data-pick-cat="Inference" data-pick-desc="Batch concurrent requests and page the KV cache. Benchmark time to first token under load.">
-<div class="catalog-hd"><h3 class="catalog-name">vLLM</h3><span class="dot-badge green">Inference</span></div>
+<div class="catalog-hd"><h3 class="catalog-name">vLLM</h3><span class="dot-badge accent">Inference</span></div>
 <p class="catalog-desc">Batch concurrent requests and page the KV cache. Benchmark time to first token under load.</p>
 <div class="catalog-ft"><a class="catalog-link" href="https://vllm.ai" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
 </article>
 <article class="catalog-item" data-filter-item data-facets="layer:inference runtime:laptop" data-pick-id="ollama" data-pick-label="Ollama" data-pick-cat="Inference" data-pick-desc="Run quantized models locally. Leave room in unified memory for a growing context.">
-<div class="catalog-hd"><h3 class="catalog-name">Ollama</h3><span class="dot-badge green">Inference</span></div>
+<div class="catalog-hd"><h3 class="catalog-name">Ollama</h3><span class="dot-badge accent">Inference</span></div>
 <p class="catalog-desc">Run quantized models locally. Leave room in unified memory for a growing context.</p>
 <div class="catalog-ft"><a class="catalog-link" href="https://ollama.com" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
 </article>
 <article class="catalog-item" data-filter-item data-facets="layer:inference runtime:gpu" data-pick-id="sglang" data-pick-label="SGLang" data-pick-cat="Inference" data-pick-desc="Reuse shared prompt prefixes across requests. Measure cache hits on real conversations.">
-<div class="catalog-hd"><h3 class="catalog-name">SGLang</h3><span class="dot-badge green">Inference</span></div>
+<div class="catalog-hd"><h3 class="catalog-name">SGLang</h3><span class="dot-badge accent">Inference</span></div>
 <p class="catalog-desc">Reuse shared prompt prefixes across requests. Measure cache hits on real conversations.</p>
 <div class="catalog-ft"><a class="catalog-link" href="https://sgl-project.github.io" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
 </article>
 <article class="catalog-item" data-filter-item data-facets="layer:gateway runtime:server" data-pick-id="litellm" data-pick-label="LiteLLM" data-pick-cat="Gateway" data-pick-desc="Route requests through one API. Set a spend ceiling before enabling fallbacks.">
-<div class="catalog-hd"><h3 class="catalog-name">LiteLLM</h3><span class="dot-badge green">Gateway</span></div>
+<div class="catalog-hd"><h3 class="catalog-name">LiteLLM</h3><span class="dot-badge blue">Gateway</span></div>
 <p class="catalog-desc">Route requests through one API. Set a spend ceiling before enabling fallbacks.</p>
 <div class="catalog-ft"><a class="catalog-link" href="https://www.litellm.ai" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
 </article>
 <article class="catalog-item" data-filter-item data-facets="layer:retrieval runtime:server" data-pick-id="qdrant" data-pick-label="Qdrant" data-pick-cat="Retrieval" data-pick-desc="Retrieve code by vector similarity. Filter by repository and revision before ranking.">
-<div class="catalog-hd"><h3 class="catalog-name">Qdrant</h3><span class="dot-badge green">Retrieval</span></div>
+<div class="catalog-hd"><h3 class="catalog-name">Qdrant</h3><span class="dot-badge blue">Retrieval</span></div>
 <p class="catalog-desc">Retrieve code by vector similarity. Filter by repository and revision before ranking.</p>
 <div class="catalog-ft"><a class="catalog-link" href="https://qdrant.tech" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
 </article>
 <article class="catalog-item" data-filter-item data-facets="layer:evaluation runtime:server" data-pick-id="langfuse" data-pick-label="Langfuse" data-pick-cat="Evaluation" data-pick-desc="Trace model calls and tool spans. Redact prompts before exporting production traces.">
-<div class="catalog-hd"><h3 class="catalog-name">Langfuse</h3><span class="dot-badge green">Evaluation</span></div>
+<div class="catalog-hd"><h3 class="catalog-name">Langfuse</h3><span class="dot-badge amber">Evaluation</span></div>
 <p class="catalog-desc">Trace model calls and tool spans. Redact prompts before exporting production traces.</p>
 <div class="catalog-ft"><a class="catalog-link" href="https://langfuse.com" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
 </article>
 <article class="catalog-item" data-filter-item data-facets="layer:evaluation runtime:laptop|server" data-pick-id="promptfoo" data-pick-label="Promptfoo" data-pick-cat="Evaluation" data-pick-desc="Replay a fixed case set in CI. Gate changes on regressions, not just mean scores.">
-<div class="catalog-hd"><h3 class="catalog-name">Promptfoo</h3><span class="dot-badge green">Evaluation</span></div>
+<div class="catalog-hd"><h3 class="catalog-name">Promptfoo</h3><span class="dot-badge amber">Evaluation</span></div>
 <p class="catalog-desc">Replay a fixed case set in CI. Gate changes on regressions, not just mean scores.</p>
 <div class="catalog-ft"><a class="catalog-link" href="https://www.promptfoo.dev" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
 </article>
@@ -1654,7 +1690,7 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
 <div class="catalog-ft"><a class="catalog-link" href="https://openhands.dev" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
 </article>
 <article class="catalog-item" data-filter-item data-facets="layer:tools runtime:laptop|server" data-pick-id="mcp" data-pick-label="MCP SDK" data-pick-cat="Tools" data-pick-desc="Expose tools through typed protocol messages. Validate arguments at the server boundary.">
-<div class="catalog-hd"><h3 class="catalog-name">MCP SDK</h3><span class="dot-badge green">Tools</span></div>
+<div class="catalog-hd"><h3 class="catalog-name">MCP SDK</h3><span class="dot-badge">Tools</span></div>
 <p class="catalog-desc">Expose tools through typed protocol messages. Validate arguments at the server boundary.</p>
 <div class="catalog-ft"><a class="catalog-link" href="https://modelcontextprotocol.io/docs/sdk" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
 </article></div>

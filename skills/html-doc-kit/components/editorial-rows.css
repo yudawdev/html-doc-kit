@@ -81,10 +81,6 @@
 .ed-row-hd:has(.ed-idx) + .ed-row-body {
   padding-left: 28px;
 }
-html[lang^="zh"] .ed-row-body {
-  font-size: 14.5px;
-  line-height: 1.72;
-}
 
 .ed-split {
   display: grid;

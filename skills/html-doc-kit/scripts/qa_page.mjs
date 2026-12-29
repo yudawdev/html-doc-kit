@@ -192,6 +192,10 @@ try {
       const firstStep = box.querySelector('.inspector-btn[data-step]');
       if (firstStep) firstStep.click();
     });
+    document.querySelectorAll('[data-waterfall]').forEach((box) => {
+      const firstWf = box.querySelector('.wf-row');
+      if (firstWf) firstWf.click();
+    });
     return Array.from(new Set(errs));
   });
   for (const ie of interactiveErrors) errors.push(ie);
@@ -246,6 +250,18 @@ try {
   const mobileInitScrollY = await mPage.evaluate(() => window.scrollY);
   if (mobileInitScrollY > 4) {
     errors.push(`Mobile initial load caused unexpected vertical scroll jump: ${mobileInitScrollY}px`);
+  }
+  // Check Mobile Dark overflow as well, then restore Light for screenshot
+  const mToggle = await mPage.$('[data-theme-toggle]');
+  if (mToggle) {
+    await mToggle.click();
+    await mPage.waitForTimeout(120);
+    const mobileDarkMetrics = await measurePage(mPage);
+    if (mobileDarkMetrics.overflowPx > 2) {
+      errors.push(`Mobile 390px Dark horizontal overflow: +${mobileDarkMetrics.overflowPx}px`);
+    }
+    await mToggle.click();
+    await mPage.waitForTimeout(120);
   }
   const mobileInspErrors = await mPage.evaluate(() => {
     const errs = [];
