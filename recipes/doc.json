@@ -2,7 +2,7 @@
   "id": "doc",
   "kind": "template",
   "title": "doc — 双栏现代技术文档骨架",
-  "summary": "max-width 1240px，左侧吸顶章节导览 + Scroll-Spy + 顶栏进度条与亮暗主题同步。",
+  "summary": "max-width 1180px，左侧吸顶章节导览 + Scroll-Spy + 顶栏进度条与亮暗主题同步。",
   "keep": [
     "tokens.css 主题变量体系（--bg / --surface / --ink / --accent / --line）与 [data-theme=\"dark\"] 亮暗切换契约",
     "顶栏 [data-theme-toggle]、[data-read-progress] 与侧边 [data-auto-toc] / data-toc-item-class 挂载点",
@@ -13,7 +13,7 @@
   "change": [
     "片段顶部元数据注释：title / template: doc / accent (indigo|emerald|slate) / eyebrow",
     "主体插槽 {{body}}：按 <header class=\"hero\"> + 多个 <section id=\"...\" data-toc-title=\"简短标题\"> 组织内容",
-    "按需组合 CATALOG.md 组件（inspector / kpi / card / flow / table[data-row-links] / chart / details），由 build_page.py 自动按需注入 CSS"
+    "按需组合 CATALOG.md 活跃组件（editorial-rows / kpi / table[data-row-links] / waterfall / chart / flow / details / tabs-line），禁止使用已废弃的 inspector，由 build_page.py 自动按需注入 CSS"
   ],
   "check": [
     "运行 build_page.py --in <frag> --out <html> --strict --qa 确认零 Anti-AI-Slop 告警（无手写左彩条、无嵌套弹窗、单行 KPI ≤4、表格彩标仅标异常、图片已声明宽高）、0 JS 报错、1440px & 390px 零横向溢出",

@@ -438,14 +438,46 @@
 
     setActiveToc(tocSections[0].id);
 
+    Object.keys(tocLinkMap).forEach(function (secId) {
+      tocLinkMap[secId].forEach(function (a) {
+        a.addEventListener("click", function () { setActiveToc(secId); });
+      });
+    });
+
+    function syncScrollToc() {
+      var docEl = document.documentElement;
+      if (docEl.scrollHeight - window.innerHeight > 8 && window.scrollY + window.innerHeight >= docEl.scrollHeight - 24) {
+        for (var i = tocSections.length - 1; i >= 0; i -= 1) {
+          if (!tocSections[i].classList.contains("is-hidden")) {
+            setActiveToc(tocSections[i].id);
+            return;
+          }
+        }
+      }
+      var currentId = null;
+      for (var j = 0; j < tocSections.length; j += 1) {
+        if (tocSections[j].classList.contains("is-hidden")) continue;
+        if (tocSections[j].getBoundingClientRect().top <= 140) {
+          currentId = tocSections[j].id;
+        }
+      }
+      if (currentId) setActiveToc(currentId);
+    }
+
     if (typeof IntersectionObserver !== "undefined") {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) setActiveToc(entry.target.id);
         });
+        syncScrollToc();
       }, { rootMargin: "-18% 0px -68% 0px", threshold: 0 });
       tocSections.forEach(function (sec) { io.observe(sec); });
     }
+    window.addEventListener("scroll", syncScrollToc, { passive: true });
+    window.addEventListener("hashchange", function () {
+      var h = (window.location.hash || "").slice(1);
+      if (h && tocLinkMap[h]) setActiveToc(h);
+    });
   }
 
   var progressBar = document.querySelector("[data-read-progress]");
@@ -555,7 +587,10 @@
         var it = itemMap[id];
         if (!it) return;
         var meta = [it.cat, it.fit].filter(Boolean).join(" · ");
-        lines.push((idx + 1) + ". " + it.label + (meta ? T.metaOpen + meta + T.metaClose : "") + (it.url ? " — " + it.url : ""));
+        var line = (idx + 1) + ". " + it.label + (meta ? T.metaOpen + meta + T.metaClose : "");
+        if (it.desc) line += ": " + it.desc;
+        if (it.url) line += " — " + it.url;
+        lines.push(line);
       });
       return lines.join("\n");
     }
@@ -568,16 +603,43 @@
       });
     }
 
+    var lastFocusedBeforeModal = null;
+
+    function openCompareModal() {
+      if (pickedOrder.length === 0) return;
+      lastFocusedBeforeModal = document.activeElement;
+      renderCompareTable();
+      backdrop.classList.add("is-open");
+      closeBtn.focus();
+    }
+
+    function closeCompareModal() {
+      if (!backdrop.classList.contains("is-open")) return;
+      backdrop.classList.remove("is-open");
+      if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function") {
+        lastFocusedBeforeModal.focus();
+      }
+      lastFocusedBeforeModal = null;
+    }
+
     function renderCompareTable() {
       while (modalBody.firstChild) modalBody.removeChild(modalBody.firstChild);
       var table = document.createElement("table");
       table.className = "compare-table";
       var tbody = document.createElement("tbody");
 
+      var anyFit = pickedOrder.some(function (id) {
+        return itemMap[id] && itemMap[id].fit && itemMap[id].fit.trim().length > 0;
+      });
+
       var rows = [
         { label: T.rowProject, render: function (it) { var s = document.createElement("strong"); s.textContent = it.label; return s; } },
-        { label: T.rowCategory, render: function (it) { var s = document.createElement("span"); s.className = "dot-badge accent"; s.textContent = it.cat || "—"; return s; } },
-        { label: T.rowFit, render: function (it) { return document.createTextNode(it.fit || "—"); } },
+        { label: T.rowCategory, render: function (it) { var s = document.createElement("span"); s.className = "dot-badge"; s.textContent = it.cat || "—"; return s; } }
+      ];
+      if (anyFit) {
+        rows.push({ label: T.rowFit, render: function (it) { return document.createTextNode(it.fit || "—"); } });
+      }
+      rows.push(
         { label: T.rowDesc, render: function (it) { return document.createTextNode(it.desc || "—"); } },
         {
           label: T.rowLink,
@@ -591,7 +653,7 @@
             return a;
           }
         }
-      ];
+      );
 
       rows.forEach(function (r) {
         var tr = document.createElement("tr");
@@ -649,8 +711,11 @@
         openBtn.disabled = pickedOrder.length < 2;
       }
 
-      tray.classList.toggle("is-visible", pickedOrder.length > 0);
-      if (pickedOrder.length === 0) backdrop.classList.remove("is-open");
+      var visible = pickedOrder.length > 0;
+      tray.classList.toggle("is-visible", visible);
+      tray.setAttribute("aria-hidden", String(!visible));
+      document.body.classList.toggle("has-compare-tray", visible);
+      if (!visible) closeCompareModal();
     }
 
     function togglePick(id) {
@@ -665,11 +730,7 @@
     }
 
     if (openBtn) {
-      openBtn.addEventListener("click", function () {
-        if (pickedOrder.length === 0) return;
-        renderCompareTable();
-        backdrop.classList.add("is-open");
-      });
+      openBtn.addEventListener("click", openCompareModal);
     }
     if (copyBtn) {
       copyBtn.addEventListener("click", function () {
@@ -682,18 +743,32 @@
         syncTray();
       });
     }
-    closeBtn.addEventListener("click", function () {
-      backdrop.classList.remove("is-open");
-    });
+    closeBtn.addEventListener("click", closeCompareModal);
     backdrop.addEventListener("click", function (e) {
-      if (e.target === backdrop) backdrop.classList.remove("is-open");
+      if (e.target === backdrop) closeCompareModal();
     });
     modalCopyBtn.addEventListener("click", function () {
       flashCopied(modalCopyBtn, T.copyPromptModal);
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && backdrop.classList.contains("is-open")) {
-        backdrop.classList.remove("is-open");
+      if (!backdrop.classList.contains("is-open")) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeCompareModal();
+      } else if (e.key === "Tab") {
+        var focusables = Array.prototype.slice.call(
+          modal.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        );
+        if (focusables.length === 0) return;
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     });
 
@@ -714,13 +789,27 @@
     ];
     var TONE_COLOR = {
       accent: "var(--accent)",
-      blue: "var(--chart-2)",
-      green: "var(--chart-3)",
-      amber: "var(--chart-4)",
+      blue: "var(--blue)",
+      green: "var(--green)",
+      amber: "var(--amber)",
       purple: "var(--chart-5)",
       slate: "var(--chart-6)",
       red: "var(--red)"
     };
+
+    function formatNum(v) {
+      return Number.isFinite(v) ? v.toLocaleString("en-US", { maximumFractionDigits: 20 }) : String(v);
+    }
+
+    function formatUnitVal(v, u) {
+      var num = formatNum(v);
+      if (!u) return num;
+      var outUnit = u;
+      if (v === 1 && /^(?:projects|tokens|items|stages|turns|pages|themes|components|layers|rows|cards|steps|checks|errors|warnings|tools|models|services|requests)$/i.test(u)) {
+        outUnit = u.slice(0, -1);
+      }
+      return num + " " + outUnit;
+    }
 
     function svgEl(tag, attrs) {
       var el = document.createElementNS(SVG_NS, tag);
@@ -746,13 +835,15 @@
 
     function niceMax(rawMax) {
       if (rawMax <= 4) return 4;
-      if (rawMax <= 6) return 6;
       if (rawMax <= 8) return 8;
-      if (rawMax <= 10) return 10;
-      var mag = Math.pow(10, Math.floor(Math.log(rawMax) / Math.LN10));
-      var norm = rawMax / mag;
-      var step = norm <= 2 ? 2 : (norm <= 5 ? 5 : 10);
-      return Math.ceil(rawMax / (step * mag / 2)) * (step * mag / 2);
+      if (rawMax <= 12) return 12;
+      if (rawMax <= 16) return 16;
+      if (rawMax <= 20) return 20;
+      if (rawMax <= 24) return 24;
+      var step = Math.ceil(rawMax / 4);
+      var mag = Math.pow(10, Math.floor(Math.log(step) / Math.LN10));
+      var niceStep = Math.ceil(step / (mag / 2)) * (mag / 2);
+      return niceStep * 4;
     }
 
     chartCards.forEach(function (card) {
@@ -765,16 +856,24 @@
       try {
         items = JSON.parse(card.getAttribute("data-chart-items") || "[]");
       } catch (e) {
+        card.setAttribute("data-chart-error", "invalid-json");
+        if (typeof console !== "undefined" && console.error) {
+          console.error("[html-doc-kit] Invalid data-chart-items JSON:", e);
+        }
         return;
       }
-      if (!Array.isArray(items) || items.length === 0) return;
+      if (!Array.isArray(items) || items.length === 0) {
+        card.setAttribute("data-chart-error", "empty-items");
+        return;
+      }
 
       var total = items.reduce(function (acc, it) { return acc + (Number(it.value) || 0); }, 0);
       var maxVal = items.reduce(function (m, it) { return Math.max(m, Number(it.value) || 0); }, 0);
 
       while (card.firstChild) card.removeChild(card.firstChild);
 
-      if (title || sub) {
+      var hdSub = sub || (type === "bar" && unit ? unit : "");
+      if (title || hdSub) {
         var hd = document.createElement("div");
         hd.className = "chart-hd";
         if (title) {
@@ -783,10 +882,10 @@
           h.textContent = title;
           hd.appendChild(h);
         }
-        if (sub) {
+        if (hdSub) {
           var sp = document.createElement("span");
           sp.className = "chart-sub";
-          sp.textContent = sub;
+          sp.textContent = hdSub;
           hd.appendChild(sp);
         }
         card.appendChild(hd);
@@ -867,7 +966,7 @@
           rect.addEventListener("mouseenter", function () {
             stage.classList.add("has-hover");
             rect.classList.add("is-hovered");
-            tip.textContent = it.label + " · " + val + (unit ? " " + unit : "") + " (" + pct + "%)";
+            tip.textContent = it.label + " · " + formatUnitVal(val, unit) + " (" + pct + "%)";
             tip.classList.add("is-visible");
           });
           rect.addEventListener("mouseleave", function () {
@@ -879,7 +978,7 @@
           svg.appendChild(rect);
 
           var vTxt = svgEl("text", { class: "chart-val-text", x: cx, y: by - 6, "text-anchor": "middle" });
-          vTxt.textContent = String(val);
+          vTxt.textContent = formatNum(val);
           svg.appendChild(vTxt);
 
           var xTxt = svgEl("text", { class: "chart-label-text", x: cx, y: H - 10, "text-anchor": "middle" });
@@ -1025,7 +1124,7 @@
           trk.appendChild(fill);
           var numEl = document.createElement("span");
           numEl.className = "chart-hbar-num";
-          numEl.textContent = val + (unit ? " " + unit : "");
+          numEl.textContent = formatUnitVal(val, unit);
           hRow.appendChild(nEl);
           hRow.appendChild(trk);
           hRow.appendChild(numEl);

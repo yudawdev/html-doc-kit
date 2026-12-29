@@ -140,6 +140,9 @@ best_for: 目录盘点、系统拓扑地图、参数/命令速查手册、多条
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.tpl-map-layout main section[id] {
+  scroll-margin-top: 80px;
+}
 @media (max-width: 960px) {
   .tpl-map-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 20px 18px 72px; }
   .tpl-map-aside { position: static; padding-bottom: 14px; border-bottom: 1px solid var(--line); }

@@ -2,17 +2,18 @@
 title: HTML-DOC-KIT 速查地图演示（map 模板）
 template: map
 accent: emerald
+lang: zh-CN
 -->
 <header class="hero">
   <span class="eyebrow">DEMO · MAP TEMPLATE</span>
   <h1>宽屏速查地图样板（支持顶部实时搜索）</h1>
-  <p class="subtitle">在顶部输入框键入关键词（例如 <code>tokens</code>、<code>tabs</code>、<code>build</code>），下方带有 <code>data-filter-item</code> 的条目会实时过滤。</p>
+  <p class="subtitle">在顶部输入框键入关键词（例如 <code>tokens</code>、<code>core</code>、<code>build</code>），下方带有 <code>data-filter-item</code> 的条目会实时过滤。</p>
 </header>
 
-<section id="layers">
+<section id="layers" data-toc-title="目录速查">
   <div class="sec-hd">
-    <h2><span class="sec-num">01</span>三层目录速查</h2>
-    <span class="sec-note">每一行都接入了顶部搜索过滤</span>
+    <h2><span class="sec-num">01</span>仓库目录速查</h2>
+    <span class="sec-note">每行均接入顶部搜索过滤</span>
   </div>
   <div class="table-wrap">
     <table>
@@ -21,46 +22,46 @@ accent: emerald
           <th>路径</th>
           <th>层级</th>
           <th>职责说明</th>
-          <th>状态</th>
+          <th>备注</th>
         </tr>
       </thead>
       <tbody>
         <tr data-filter-item>
           <td><code>tokens.css</code></td>
           <td>Layer 1 基因</td>
-          <td>亮/暗双色变量、三档主色、L0 Anti-Slop 护栏</td>
-          <td><span class="pill green">核心</span></td>
+          <td>亮/暗双色变量、派生圆角与中文舒展排版基线</td>
+          <td>核心底座</td>
         </tr>
         <tr data-filter-item>
           <td><code>core.js</code></td>
-          <td>Layer 1 基因</td>
-          <td><code>localStorage</code> 亮暗主题联动、代码复制、Tab、搜索、自动目录</td>
-          <td><span class="pill green">核心</span></td>
+          <td>Layer 1 运行时</td>
+          <td>亮暗切换、代码复制、搜索过滤、对比托盘与图表渲染</td>
+          <td>全量内联</td>
         </tr>
         <tr data-filter-item>
-          <td><code>templates/*.html</code></td>
-          <td>Layer 2 骨架</td>
-          <td>多套宏观页面布局（<code>doc</code> / <code>map</code> / 持续扩展）</td>
-          <td><span class="pill accent">可扩展</span></td>
+          <td><code>themes/*.css</code></td>
+          <td>主题皮肤</td>
+          <td>10 套独立材质与字体的工作室主题（<code>--theme</code> 热切换）</td>
+          <td>可扩展</td>
         </tr>
         <tr data-filter-item>
           <td><code>components/*.css</code></td>
-          <td>Layer 3 组件</td>
-          <td>可插拔组件池，<code>build_page.py</code> 按需探测注入</td>
-          <td><span class="pill accent">可扩展</span></td>
+          <td>组件池</td>
+          <td>16 个活跃语义组件，<code>build_page.py</code> 按需探测注入</td>
+          <td>可扩展</td>
         </tr>
         <tr data-filter-item>
           <td><code>scripts/build_page.py</code></td>
-          <td>装配引擎</td>
-          <td>质检拦截、单文件编译、<code>--gen-catalog</code> 自动刷新目录</td>
-          <td><span class="pill blue">工具</span></td>
+          <td>编译器</td>
+          <td>静态密度与去 AI 味门禁、单文件编译、<code>--gen-catalog</code> 同步</td>
+          <td><span class="pill accent">CLI 入口</span></td>
         </tr>
       </tbody>
     </table>
   </div>
 </section>
 
-<section id="workflow">
+<section id="workflow" data-toc-title="操作步骤">
   <div class="sec-hd">
     <h2><span class="sec-num">02</span>标准操作步骤</h2>
     <span class="sec-note">演示 step-list</span>
@@ -68,18 +69,19 @@ accent: emerald
   <div class="step-list">
     <div class="step-row" data-filter-item>
       <div class="step-badge">STEP 1</div>
-      <div class="step-main"><strong>读 CATALOG.md</strong><p>确认当前可选模板和组件。</p></div>
+      <div class="step-main"><strong>读 CATALOG.md</strong><p>确认当前 2 套模板、10 套主题与 16 个活跃组件。</p></div>
       <div class="step-out">skills/html-doc-kit/CATALOG.md</div>
     </div>
     <div class="step-row" data-filter-item>
       <div class="step-badge">STEP 2</div>
-      <div class="step-main"><strong>写纯语义片段</strong><p>仅输出业务内容与语义积木类，禁止写 style。</p></div>
+      <div class="step-main"><strong>写纯语义片段</strong><p>仅输出业务内容与已注册类名，禁止手写 style 或 script。</p></div>
       <div class="step-out">*.frag.html</div>
     </div>
     <div class="step-row" data-filter-item>
       <div class="step-badge">STEP 3</div>
-      <div class="step-main"><strong>一键编译单文件</strong><p>运行 build_page.py 输出自包含 HTML。</p></div>
+      <div class="step-main"><strong>严格编译与审片</strong><p>运行 build_page.py --strict --qa 输出自包含单文件 HTML。</p></div>
       <div class="step-out">dist/*.html</div>
     </div>
   </div>
 </section>
+<div class="filter-empty" data-filter-empty><p>没有匹配条目，请清空顶部搜索关键词。</p></div>

@@ -69,6 +69,10 @@
   font-size: 11.5px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 .chart-bar-rect,
 .chart-slice {
@@ -250,6 +254,15 @@
 }
 
 @media (max-width: 640px) {
+  .chart-stage {
+    overflow-x: auto;
+  }
+  .chart-svg {
+    min-width: 380px;
+  }
+  .chart-donut-box .chart-svg {
+    min-width: 0;
+  }
   .chart-donut-wrap {
     grid-template-columns: minmax(0, 1fr);
   }

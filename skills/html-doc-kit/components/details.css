@@ -11,6 +11,9 @@ details.details-box {
   box-shadow: var(--shadow);
   overflow: hidden;
 }
+:where(.card, .chart-card, .table-wrap, .waterfall-box, .ed-col, .code-box, .callout, .tabs-box, .flow-row, .kpi-row, .grid-2, .grid-3, .step-list, .catalog-grid, details.details-box) + details.details-box {
+  margin-top: 16px;
+}
 details.details-box > summary {
   padding: 12px 16px;
   font-weight: 600;

@@ -21,16 +21,16 @@
   --hero-grad: linear-gradient(180deg, #0a0b0e 0%, #303543 100%);
 
   /* Semantic tones */
-  --green: #059669;
+  --green: #047857;
   --green-bg: rgba(5, 150, 105, 0.075);
   --green-bd: rgba(5, 150, 105, 0.24);
-  --amber: #d97706;
+  --amber: #b45309;
   --amber-bg: rgba(217, 119, 6, 0.08);
   --amber-bd: rgba(217, 119, 6, 0.26);
   --red: #dc2626;
   --red-bg: rgba(220, 38, 38, 0.075);
   --red-bd: rgba(220, 38, 38, 0.24);
-  --blue: #2563eb;
+  --blue: #1d4ed8;
   --blue-bg: rgba(37, 99, 235, 0.075);
   --blue-bd: rgba(37, 99, 235, 0.24);
 

@@ -28,16 +28,16 @@
   --hero-grad: linear-gradient(180deg, #0a0b0e 0%, #303543 100%);
 
   /* Semantic tones */
-  --green: #059669;
+  --green: #047857;
   --green-bg: rgba(5, 150, 105, 0.075);
   --green-bd: rgba(5, 150, 105, 0.24);
-  --amber: #d97706;
+  --amber: #b45309;
   --amber-bg: rgba(217, 119, 6, 0.08);
   --amber-bd: rgba(217, 119, 6, 0.26);
   --red: #dc2626;
   --red-bg: rgba(220, 38, 38, 0.075);
   --red-bd: rgba(220, 38, 38, 0.24);
-  --blue: #2563eb;
+  --blue: #1d4ed8;
   --blue-bg: rgba(37, 99, 235, 0.075);
   --blue-bd: rgba(37, 99, 235, 0.24);
 
@@ -411,8 +411,8 @@ html[lang^="zh"] .callout p {
   box-shadow: 0 0 0 1px var(--accent), var(--shadow);
 }
 .catalog-item.is-recommended {
-  border-left: 2px solid var(--accent);
-  background: linear-gradient(90deg, var(--accent-soft) 0%, var(--surface) 28%);
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 .catalog-hd {
   display: flex;
@@ -456,7 +456,7 @@ html[lang^="zh"] .callout p {
   color: var(--ink3);
   background: var(--subtle);
   padding: 1px 6px;
-  border-radius: 5px;
+  border-radius: var(--radius-badge);
 }
 .catalog-link {
   font-family: var(--mono);
@@ -475,7 +475,7 @@ html[lang^="zh"] .callout p {
   border: 1px solid var(--line-strong);
   background: var(--bg);
   color: var(--ink2);
-  border-radius: 7px;
+  border-radius: var(--radius-badge);
   padding: 3px 9px;
   font-size: 11.5px;
   font-weight: 600;
@@ -618,6 +618,10 @@ html[lang^="zh"] .callout p {
   font-size: 11.5px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 .chart-bar-rect,
 .chart-slice {
@@ -799,6 +803,15 @@ html[lang^="zh"] .callout p {
 }
 
 @media (max-width: 640px) {
+  .chart-stage {
+    overflow-x: auto;
+  }
+  .chart-svg {
+    min-width: 380px;
+  }
+  .chart-donut-box .chart-svg {
+    min-width: 0;
+  }
   .chart-donut-wrap {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -827,23 +840,28 @@ html[lang^="zh"] .callout p {
   bottom: 18px;
   transform: translate(-50%, 16px);
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   z-index: 40;
   width: min(860px, calc(100vw - 28px));
   background: var(--surface);
   border: 1px solid var(--accent);
-  border-radius: 14px;
+  border-radius: var(--radius);
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
   padding: 10px 14px;
-  transition: opacity 0.18s ease-out, transform 0.18s ease-out;
+  transition: opacity 0.18s ease-out, transform 0.18s ease-out, visibility 0.18s ease-out;
 }
 [data-theme="dark"] .compare-tray {
   box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
 }
 .compare-tray.is-visible {
   opacity: 1;
+  visibility: visible;
   transform: translate(-50%, 0);
   pointer-events: auto;
+}
+body.has-compare-tray {
+  padding-bottom: 96px;
 }
 .compare-tray-in {
   display: flex;
@@ -917,7 +935,7 @@ html[lang^="zh"] .callout p {
   max-height: 82dvh;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: var(--radius);
   box-shadow: 0 20px 48px rgba(15, 23, 42, 0.25);
   display: flex;
   flex-direction: column;
@@ -988,14 +1006,15 @@ html[lang^="zh"] .callout p {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 2px;
 }
 .preset-bar {
   display: flex;
   align-items: center;
   gap: 4px;
   flex-wrap: wrap;
-  border-bottom: 1px solid var(--line);
-  width: 100%;
+  flex: 1 1 auto;
 }
 .preset-btn {
   border: none;
@@ -1030,9 +1049,9 @@ html[lang^="zh"] .callout p {
 .preset-note {
   margin: 0;
   padding: 9px 14px;
-  border-radius: 9px;
-  border-left: 2px solid var(--accent);
-  background: var(--accent-soft);
+  border-radius: var(--radius-control);
+  border-left: 2px solid var(--line-strong);
+  background: var(--subtle);
   color: var(--ink);
   font-size: 12.5px;
   line-height: 1.5;
@@ -1093,7 +1112,7 @@ html[lang^="zh"] .callout p {
   display: inline-flex;
   background: var(--subtle);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   padding: 2px;
   gap: 2px;
 }
@@ -1104,7 +1123,7 @@ html[lang^="zh"] .callout p {
   font-size: 12px;
   font-weight: 600;
   padding: 4px 9px;
-  border-radius: 6px;
+  border-radius: var(--radius-badge);
   cursor: pointer;
   transition: background-color 0.15s ease-out, color 0.15s ease-out;
 }
@@ -1121,7 +1140,7 @@ html[lang^="zh"] .callout p {
   font-weight: 500;
   padding: 4px 8px;
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: var(--radius-badge);
 }
 .filter-reset-btn:hover {
   color: var(--accent);
@@ -1316,14 +1335,22 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
   margin-top: 5px;
 }
 @media (max-width: 680px) {
+  .kpi-row:not(.editorial):not(.standalone) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+  }
   .kpi-row { gap: 14px; }
   .kpi {
     border-right: none;
     margin-right: 0;
-    padding: 0 0 12px;
+    padding: 0 0 10px;
     border-bottom: 1px solid var(--line);
   }
   .kpi:last-child { border-bottom: none; padding-bottom: 0; }
+  .kpi-row:not(.editorial):not(.standalone) .kpi:nth-last-child(2):nth-child(odd) {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
   .kpi-row.editorial .kpi { border-bottom: none; padding: 14px 0 0; }
 }
 
@@ -1344,7 +1371,7 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
   font-weight: 700;
   letter-spacing: -0.025em;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 10px;
 }
 .sec-num {
@@ -1491,6 +1518,9 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.tpl-map-layout main section[id] {
+  scroll-margin-top: 80px;
+}
 @media (max-width: 960px) {
   .tpl-map-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 20px 18px 72px; }
   .tpl-map-aside { position: static; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
@@ -1519,9 +1549,13 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
   --hero-dot: transparent;
   --hero-grad: linear-gradient(180deg, #1d1d1f 25%, #515154 100%);
 
+  --green: #047857;
+  --amber: #b45309;
+  --red: #c81e1e;
+  --blue: #0058b0;
   --chart-1: #0071e3;
-  --chart-2: #34c759;
-  --chart-3: #ff9500;
+  --chart-2: #047857;
+  --chart-3: #b45309;
   --chart-4: #5856d6;
 
   --card-shine: inset 0 1px 0 rgba(255, 255, 255, 0.95);
@@ -1547,6 +1581,15 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
   --accent-ink: #66b3ff;
   --hero-glow: rgba(41, 151, 255, 0.16);
   --hero-grad: linear-gradient(180deg, #ffffff 30%, #a1a1a6 100%);
+
+  --green: #34d399;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --blue: #60a5fa;
+  --chart-1: #2997ff;
+  --chart-2: #34d399;
+  --chart-3: #fbbf24;
+  --chart-4: #a78bfa;
 
   --card-shine: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --shadow: 0 4px 14px rgba(0, 0, 0, 0.35), 0 18px 44px rgba(0, 0, 0, 0.4);
@@ -1579,7 +1622,8 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
 }
 
 [data-theme-preset="ceramic-bento"] .card,
-[data-theme-preset="ceramic-bento"] .inspector,
+[data-theme-preset="ceramic-bento"] .chart-card,
+[data-theme-preset="ceramic-bento"] details.details-box,
 [data-theme-preset="ceramic-bento"] .table-wrap:not(.matrix),
 [data-theme-preset="ceramic-bento"] .catalog-item,
 [data-theme-preset="ceramic-bento"] .waterfall-box {
@@ -1614,14 +1658,15 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
       <header class="hero">
 <span class="eyebrow">ENGINEERING ATLAS · 2026</span>
 <h1>The 2026 <em>Open-Source</em> AI Stack</h1>
-<p class="subtitle">Trace a request from GPU inference to a coding agent. Pick a workflow, compare projects and copy a shortlist for your next prototype.</p>
-<div class="kpi-row"><div class="kpi"><div class="kpi-num accent">10</div><div class="kpi-lbl">Projects</div></div>
-<div class="kpi"><div class="kpi-num ">6</div><div class="kpi-lbl">Stack layers</div></div>
-<div class="kpi"><div class="kpi-num ">3</div><div class="kpi-lbl">Workflow presets</div></div>
-<div class="kpi"><div class="kpi-num ">2</div><div class="kpi-lbl">Coding agents</div></div></div>
+<p class="subtitle">Trace a request from GPU inference to a coding agent. Filter by layer or runtime, compare projects side by side, and copy a shortlist.</p>
+<div class="kpi-row">
+<div class="kpi"><div class="kpi-num accent">10</div><div class="kpi-lbl">Curated projects</div></div>
+<div class="kpi"><div class="kpi-num">6</div><div class="kpi-lbl">Stack layers</div></div>
+<div class="kpi"><div class="kpi-num">3</div><div class="kpi-lbl">Runtime targets</div></div>
+</div>
 </header>
 <section id="s1" data-toc-title="Workflows">
-<div class="sec-hd"><h2><span class="sec-num">01</span>Choose a workflow</h2><span class="sec-note">Runtime tags show typical deployments</span></div>
+<div class="sec-hd"><h2><span class="sec-num">01</span>Choose a workflow</h2><span class="sec-note">Click any preset or combine facets</span></div>
 <div class="filter-bar"><div class="filter-top-row"><div class="preset-bar" data-preset-bar>
 <button class="preset-btn active" type="button" data-preset="all">All Layers</button>
 <button class="preset-btn" type="button" data-preset="p0" data-preset-ids="ollama,aider" data-preset-note="Connect Aider to Ollama on your Mac. Start with a model that fits in unified memory.">Local Apple Silicon</button>
@@ -1644,60 +1689,61 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
 </section>
 <section id="s2" data-toc-title="Projects">
 <div class="sec-hd"><h2><span class="sec-num">02</span>Project directory</h2><span class="sec-note">Select + Compare to build a shortlist</span></div>
-<div class="catalog-grid" data-view="grid"><article class="catalog-item" data-filter-item data-facets="layer:inference runtime:gpu" data-pick-id="vllm" data-pick-label="vLLM" data-pick-cat="Inference" data-pick-desc="Batch concurrent requests and page the KV cache. Benchmark time to first token under load.">
-<div class="catalog-hd"><h3 class="catalog-name">vLLM</h3><span class="dot-badge accent">Inference</span></div>
+<div class="catalog-grid" data-view="grid"><article class="catalog-item" data-filter-item data-facets="layer:inference,runtime:gpu" data-pick-id="vllm" data-pick-label="vLLM" data-pick-cat="Inference" data-pick-fit="High-throughput multi-GPU serving" data-pick-desc="Batch concurrent requests and page the KV cache. Benchmark time to first token under load.">
+<div class="catalog-hd"><h3 class="catalog-name">vLLM</h3><span class="dot-badge">Inference</span></div>
 <p class="catalog-desc">Batch concurrent requests and page the KV cache. Benchmark time to first token under load.</p>
 <div class="catalog-ft"><a class="catalog-link" href="https://vllm.ai" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
 </article>
-<article class="catalog-item" data-filter-item data-facets="layer:inference runtime:laptop" data-pick-id="ollama" data-pick-label="Ollama" data-pick-cat="Inference" data-pick-desc="Run quantized models locally. Leave room in unified memory for a growing context.">
-<div class="catalog-hd"><h3 class="catalog-name">Ollama</h3><span class="dot-badge accent">Inference</span></div>
+<article class="catalog-item" data-filter-item data-facets="layer:inference,runtime:laptop" data-pick-id="ollama" data-pick-label="Ollama" data-pick-cat="Inference" data-pick-fit="Single-machine & Apple Silicon dev" data-pick-desc="Run quantized models locally. Leave room in unified memory for a growing context.">
+<div class="catalog-hd"><h3 class="catalog-name">Ollama</h3><span class="dot-badge">Inference</span></div>
 <p class="catalog-desc">Run quantized models locally. Leave room in unified memory for a growing context.</p>
 <div class="catalog-ft"><a class="catalog-link" href="https://ollama.com" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
 </article>
-<article class="catalog-item" data-filter-item data-facets="layer:inference runtime:gpu" data-pick-id="sglang" data-pick-label="SGLang" data-pick-cat="Inference" data-pick-desc="Reuse shared prompt prefixes across requests. Measure cache hits on real conversations.">
-<div class="catalog-hd"><h3 class="catalog-name">SGLang</h3><span class="dot-badge accent">Inference</span></div>
+<article class="catalog-item" data-filter-item data-facets="layer:inference,runtime:gpu" data-pick-id="sglang" data-pick-label="SGLang" data-pick-cat="Inference" data-pick-fit="Prefix-heavy multi-turn agent serving" data-pick-desc="Reuse shared prompt prefixes across requests. Measure cache hits on real conversations.">
+<div class="catalog-hd"><h3 class="catalog-name">SGLang</h3><span class="dot-badge">Inference</span></div>
 <p class="catalog-desc">Reuse shared prompt prefixes across requests. Measure cache hits on real conversations.</p>
 <div class="catalog-ft"><a class="catalog-link" href="https://sgl-project.github.io" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
 </article>
-<article class="catalog-item" data-filter-item data-facets="layer:gateway runtime:server" data-pick-id="litellm" data-pick-label="LiteLLM" data-pick-cat="Gateway" data-pick-desc="Route requests through one API. Set a spend ceiling before enabling fallbacks.">
-<div class="catalog-hd"><h3 class="catalog-name">LiteLLM</h3><span class="dot-badge blue">Gateway</span></div>
+<article class="catalog-item" data-filter-item data-facets="layer:gateway,runtime:server" data-pick-id="litellm" data-pick-label="LiteLLM" data-pick-cat="Gateway" data-pick-fit="Unified multi-provider API & budget caps" data-pick-desc="Route requests through one API. Set a spend ceiling before enabling fallbacks.">
+<div class="catalog-hd"><h3 class="catalog-name">LiteLLM</h3><span class="dot-badge">Gateway</span></div>
 <p class="catalog-desc">Route requests through one API. Set a spend ceiling before enabling fallbacks.</p>
 <div class="catalog-ft"><a class="catalog-link" href="https://www.litellm.ai" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
 </article>
-<article class="catalog-item" data-filter-item data-facets="layer:retrieval runtime:server" data-pick-id="qdrant" data-pick-label="Qdrant" data-pick-cat="Retrieval" data-pick-desc="Retrieve code by vector similarity. Filter by repository and revision before ranking.">
-<div class="catalog-hd"><h3 class="catalog-name">Qdrant</h3><span class="dot-badge blue">Retrieval</span></div>
+<article class="catalog-item" data-filter-item data-facets="layer:retrieval,runtime:server" data-pick-id="qdrant" data-pick-label="Qdrant" data-pick-cat="Retrieval" data-pick-fit="Filtered code & doc vector search" data-pick-desc="Retrieve code by vector similarity. Filter by repository and revision before ranking.">
+<div class="catalog-hd"><h3 class="catalog-name">Qdrant</h3><span class="dot-badge">Retrieval</span></div>
 <p class="catalog-desc">Retrieve code by vector similarity. Filter by repository and revision before ranking.</p>
 <div class="catalog-ft"><a class="catalog-link" href="https://qdrant.tech" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
 </article>
-<article class="catalog-item" data-filter-item data-facets="layer:evaluation runtime:server" data-pick-id="langfuse" data-pick-label="Langfuse" data-pick-cat="Evaluation" data-pick-desc="Trace model calls and tool spans. Redact prompts before exporting production traces.">
-<div class="catalog-hd"><h3 class="catalog-name">Langfuse</h3><span class="dot-badge amber">Evaluation</span></div>
+<article class="catalog-item" data-filter-item data-facets="layer:evaluation,runtime:server" data-pick-id="langfuse" data-pick-label="Langfuse" data-pick-cat="Evaluation" data-pick-fit="Production trace & latency observability" data-pick-desc="Trace model calls and tool spans. Redact prompts before exporting production traces.">
+<div class="catalog-hd"><h3 class="catalog-name">Langfuse</h3><span class="dot-badge">Evaluation</span></div>
 <p class="catalog-desc">Trace model calls and tool spans. Redact prompts before exporting production traces.</p>
 <div class="catalog-ft"><a class="catalog-link" href="https://langfuse.com" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
 </article>
-<article class="catalog-item" data-filter-item data-facets="layer:evaluation runtime:laptop|server" data-pick-id="promptfoo" data-pick-label="Promptfoo" data-pick-cat="Evaluation" data-pick-desc="Replay a fixed case set in CI. Gate changes on regressions, not just mean scores.">
-<div class="catalog-hd"><h3 class="catalog-name">Promptfoo</h3><span class="dot-badge amber">Evaluation</span></div>
+<article class="catalog-item" data-filter-item data-facets="layer:evaluation,runtime:laptop|server" data-pick-id="promptfoo" data-pick-label="Promptfoo" data-pick-cat="Evaluation" data-pick-fit="CI prompt & regression gating" data-pick-desc="Replay a fixed case set in CI. Gate changes on regressions, not just mean scores.">
+<div class="catalog-hd"><h3 class="catalog-name">Promptfoo</h3><span class="dot-badge">Evaluation</span></div>
 <p class="catalog-desc">Replay a fixed case set in CI. Gate changes on regressions, not just mean scores.</p>
 <div class="catalog-ft"><a class="catalog-link" href="https://www.promptfoo.dev" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
 </article>
-<article class="catalog-item" data-filter-item data-facets="layer:agents runtime:laptop" data-pick-id="aider" data-pick-label="Aider" data-pick-cat="Agents" data-pick-desc="Edit a Git checkout from the terminal. Review the diff before accepting a change.">
-<div class="catalog-hd"><h3 class="catalog-name">Aider</h3><span class="dot-badge green">Agents</span></div>
+<article class="catalog-item" data-filter-item data-facets="layer:agents,runtime:laptop" data-pick-id="aider" data-pick-label="Aider" data-pick-cat="Agents" data-pick-fit="Terminal Git pair-programming" data-pick-desc="Edit a Git checkout from the terminal. Review the diff before accepting a change.">
+<div class="catalog-hd"><h3 class="catalog-name">Aider</h3><span class="dot-badge">Agents</span></div>
 <p class="catalog-desc">Edit a Git checkout from the terminal. Review the diff before accepting a change.</p>
 <div class="catalog-ft"><a class="catalog-link" href="https://aider.chat" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
 </article>
-<article class="catalog-item" data-filter-item data-facets="layer:agents runtime:server" data-pick-id="openhands" data-pick-label="OpenHands" data-pick-cat="Agents" data-pick-desc="Run repository tasks in isolated workspaces. Limit each run by time and spend.">
-<div class="catalog-hd"><h3 class="catalog-name">OpenHands</h3><span class="dot-badge green">Agents</span></div>
+<article class="catalog-item" data-filter-item data-facets="layer:agents,runtime:server" data-pick-id="openhands" data-pick-label="OpenHands" data-pick-cat="Agents" data-pick-fit="Sandboxed autonomous repo execution" data-pick-desc="Run repository tasks in isolated workspaces. Limit each run by time and spend.">
+<div class="catalog-hd"><h3 class="catalog-name">OpenHands</h3><span class="dot-badge">Agents</span></div>
 <p class="catalog-desc">Run repository tasks in isolated workspaces. Limit each run by time and spend.</p>
 <div class="catalog-ft"><a class="catalog-link" href="https://openhands.dev" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
 </article>
-<article class="catalog-item" data-filter-item data-facets="layer:tools runtime:laptop|server" data-pick-id="mcp" data-pick-label="MCP SDK" data-pick-cat="Tools" data-pick-desc="Expose tools through typed protocol messages. Validate arguments at the server boundary.">
+<article class="catalog-item" data-filter-item data-facets="layer:tools,runtime:laptop|server" data-pick-id="mcp" data-pick-label="MCP SDK" data-pick-cat="Tools" data-pick-fit="Typed cross-agent tool integration" data-pick-desc="Expose tools through typed protocol messages. Validate arguments at the server boundary.">
 <div class="catalog-hd"><h3 class="catalog-name">MCP SDK</h3><span class="dot-badge">Tools</span></div>
 <p class="catalog-desc">Expose tools through typed protocol messages. Validate arguments at the server boundary.</p>
 <div class="catalog-ft"><a class="catalog-link" href="https://modelcontextprotocol.io/docs/sdk" target="_blank" rel="noopener noreferrer">Project ↗</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
 </article></div>
 </section>
-<div class="filter-empty" data-filter-empty><p>No matches. Reset the filters or clear your search.</p></div><section id="s3" data-toc-title="Coverage">
-<div class="sec-hd"><h2><span class="sec-num">03</span>Stack coverage</h2><span class="sec-note">Full directory</span></div>
-<div class="chart-card" data-chart="hbar" data-chart-title="Projects by primary layer" data-chart-unit="projects" data-chart-items='[{"label":"Inference","value":3},{"label":"Gateway","value":1},{"label":"Retrieval","value":1},{"label":"Evaluation","value":2},{"label":"Agents","value":2},{"label":"Tools","value":1}]'></div>
+<div class="filter-empty" data-filter-empty><p>No matches. Reset the filters or clear your search.</p></div>
+<section id="s3" data-toc-title="Coverage">
+<div class="sec-hd"><h2><span class="sec-num">03</span>Filter by stack layer</h2><span class="sec-note">Click any bar to filter directory</span></div>
+<div class="chart-card" data-chart="hbar" data-chart-title="Projects by primary layer" data-chart-unit="projects" data-chart-items='[{"label":"Inference","value":3,"filter":"layer:inference"},{"label":"Gateway","value":1,"filter":"layer:gateway"},{"label":"Retrieval","value":1,"filter":"layer:retrieval"},{"label":"Evaluation","value":2,"filter":"layer:evaluation"},{"label":"Agents","value":2,"filter":"layer:agents"},{"label":"Tools","value":1,"filter":"layer:tools"}]'></div>
 </section>
 <div class="compare-tray" data-compare-tray data-prompt-prefix="Compare these selected AI developer tools and recommend an integration plan:">
   <div class="compare-tray-in">
@@ -2152,14 +2198,46 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
 
     setActiveToc(tocSections[0].id);
 
+    Object.keys(tocLinkMap).forEach(function (secId) {
+      tocLinkMap[secId].forEach(function (a) {
+        a.addEventListener("click", function () { setActiveToc(secId); });
+      });
+    });
+
+    function syncScrollToc() {
+      var docEl = document.documentElement;
+      if (docEl.scrollHeight - window.innerHeight > 8 && window.scrollY + window.innerHeight >= docEl.scrollHeight - 24) {
+        for (var i = tocSections.length - 1; i >= 0; i -= 1) {
+          if (!tocSections[i].classList.contains("is-hidden")) {
+            setActiveToc(tocSections[i].id);
+            return;
+          }
+        }
+      }
+      var currentId = null;
+      for (var j = 0; j < tocSections.length; j += 1) {
+        if (tocSections[j].classList.contains("is-hidden")) continue;
+        if (tocSections[j].getBoundingClientRect().top <= 140) {
+          currentId = tocSections[j].id;
+        }
+      }
+      if (currentId) setActiveToc(currentId);
+    }
+
     if (typeof IntersectionObserver !== "undefined") {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) setActiveToc(entry.target.id);
         });
+        syncScrollToc();
       }, { rootMargin: "-18% 0px -68% 0px", threshold: 0 });
       tocSections.forEach(function (sec) { io.observe(sec); });
     }
+    window.addEventListener("scroll", syncScrollToc, { passive: true });
+    window.addEventListener("hashchange", function () {
+      var h = (window.location.hash || "").slice(1);
+      if (h && tocLinkMap[h]) setActiveToc(h);
+    });
   }
 
   var progressBar = document.querySelector("[data-read-progress]");
@@ -2269,7 +2347,10 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
         var it = itemMap[id];
         if (!it) return;
         var meta = [it.cat, it.fit].filter(Boolean).join(" · ");
-        lines.push((idx + 1) + ". " + it.label + (meta ? T.metaOpen + meta + T.metaClose : "") + (it.url ? " — " + it.url : ""));
+        var line = (idx + 1) + ". " + it.label + (meta ? T.metaOpen + meta + T.metaClose : "");
+        if (it.desc) line += ": " + it.desc;
+        if (it.url) line += " — " + it.url;
+        lines.push(line);
       });
       return lines.join("\n");
     }
@@ -2282,16 +2363,43 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
       });
     }
 
+    var lastFocusedBeforeModal = null;
+
+    function openCompareModal() {
+      if (pickedOrder.length === 0) return;
+      lastFocusedBeforeModal = document.activeElement;
+      renderCompareTable();
+      backdrop.classList.add("is-open");
+      closeBtn.focus();
+    }
+
+    function closeCompareModal() {
+      if (!backdrop.classList.contains("is-open")) return;
+      backdrop.classList.remove("is-open");
+      if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function") {
+        lastFocusedBeforeModal.focus();
+      }
+      lastFocusedBeforeModal = null;
+    }
+
     function renderCompareTable() {
       while (modalBody.firstChild) modalBody.removeChild(modalBody.firstChild);
       var table = document.createElement("table");
       table.className = "compare-table";
       var tbody = document.createElement("tbody");
 
+      var anyFit = pickedOrder.some(function (id) {
+        return itemMap[id] && itemMap[id].fit && itemMap[id].fit.trim().length > 0;
+      });
+
       var rows = [
         { label: T.rowProject, render: function (it) { var s = document.createElement("strong"); s.textContent = it.label; return s; } },
-        { label: T.rowCategory, render: function (it) { var s = document.createElement("span"); s.className = "dot-badge accent"; s.textContent = it.cat || "—"; return s; } },
-        { label: T.rowFit, render: function (it) { return document.createTextNode(it.fit || "—"); } },
+        { label: T.rowCategory, render: function (it) { var s = document.createElement("span"); s.className = "dot-badge"; s.textContent = it.cat || "—"; return s; } }
+      ];
+      if (anyFit) {
+        rows.push({ label: T.rowFit, render: function (it) { return document.createTextNode(it.fit || "—"); } });
+      }
+      rows.push(
         { label: T.rowDesc, render: function (it) { return document.createTextNode(it.desc || "—"); } },
         {
           label: T.rowLink,
@@ -2305,7 +2413,7 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
             return a;
           }
         }
-      ];
+      );
 
       rows.forEach(function (r) {
         var tr = document.createElement("tr");
@@ -2363,8 +2471,11 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
         openBtn.disabled = pickedOrder.length < 2;
       }
 
-      tray.classList.toggle("is-visible", pickedOrder.length > 0);
-      if (pickedOrder.length === 0) backdrop.classList.remove("is-open");
+      var visible = pickedOrder.length > 0;
+      tray.classList.toggle("is-visible", visible);
+      tray.setAttribute("aria-hidden", String(!visible));
+      document.body.classList.toggle("has-compare-tray", visible);
+      if (!visible) closeCompareModal();
     }
 
     function togglePick(id) {
@@ -2379,11 +2490,7 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
     }
 
     if (openBtn) {
-      openBtn.addEventListener("click", function () {
-        if (pickedOrder.length === 0) return;
-        renderCompareTable();
-        backdrop.classList.add("is-open");
-      });
+      openBtn.addEventListener("click", openCompareModal);
     }
     if (copyBtn) {
       copyBtn.addEventListener("click", function () {
@@ -2396,18 +2503,32 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
         syncTray();
       });
     }
-    closeBtn.addEventListener("click", function () {
-      backdrop.classList.remove("is-open");
-    });
+    closeBtn.addEventListener("click", closeCompareModal);
     backdrop.addEventListener("click", function (e) {
-      if (e.target === backdrop) backdrop.classList.remove("is-open");
+      if (e.target === backdrop) closeCompareModal();
     });
     modalCopyBtn.addEventListener("click", function () {
       flashCopied(modalCopyBtn, T.copyPromptModal);
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && backdrop.classList.contains("is-open")) {
-        backdrop.classList.remove("is-open");
+      if (!backdrop.classList.contains("is-open")) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeCompareModal();
+      } else if (e.key === "Tab") {
+        var focusables = Array.prototype.slice.call(
+          modal.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        );
+        if (focusables.length === 0) return;
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     });
 
@@ -2428,13 +2549,27 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
     ];
     var TONE_COLOR = {
       accent: "var(--accent)",
-      blue: "var(--chart-2)",
-      green: "var(--chart-3)",
-      amber: "var(--chart-4)",
+      blue: "var(--blue)",
+      green: "var(--green)",
+      amber: "var(--amber)",
       purple: "var(--chart-5)",
       slate: "var(--chart-6)",
       red: "var(--red)"
     };
+
+    function formatNum(v) {
+      return Number.isFinite(v) ? v.toLocaleString("en-US", { maximumFractionDigits: 20 }) : String(v);
+    }
+
+    function formatUnitVal(v, u) {
+      var num = formatNum(v);
+      if (!u) return num;
+      var outUnit = u;
+      if (v === 1 && /^(?:projects|tokens|items|stages|turns|pages|themes|components|layers|rows|cards|steps|checks|errors|warnings|tools|models|services|requests)$/i.test(u)) {
+        outUnit = u.slice(0, -1);
+      }
+      return num + " " + outUnit;
+    }
 
     function svgEl(tag, attrs) {
       var el = document.createElementNS(SVG_NS, tag);
@@ -2460,13 +2595,15 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
 
     function niceMax(rawMax) {
       if (rawMax <= 4) return 4;
-      if (rawMax <= 6) return 6;
       if (rawMax <= 8) return 8;
-      if (rawMax <= 10) return 10;
-      var mag = Math.pow(10, Math.floor(Math.log(rawMax) / Math.LN10));
-      var norm = rawMax / mag;
-      var step = norm <= 2 ? 2 : (norm <= 5 ? 5 : 10);
-      return Math.ceil(rawMax / (step * mag / 2)) * (step * mag / 2);
+      if (rawMax <= 12) return 12;
+      if (rawMax <= 16) return 16;
+      if (rawMax <= 20) return 20;
+      if (rawMax <= 24) return 24;
+      var step = Math.ceil(rawMax / 4);
+      var mag = Math.pow(10, Math.floor(Math.log(step) / Math.LN10));
+      var niceStep = Math.ceil(step / (mag / 2)) * (mag / 2);
+      return niceStep * 4;
     }
 
     chartCards.forEach(function (card) {
@@ -2479,16 +2616,24 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
       try {
         items = JSON.parse(card.getAttribute("data-chart-items") || "[]");
       } catch (e) {
+        card.setAttribute("data-chart-error", "invalid-json");
+        if (typeof console !== "undefined" && console.error) {
+          console.error("[html-doc-kit] Invalid data-chart-items JSON:", e);
+        }
         return;
       }
-      if (!Array.isArray(items) || items.length === 0) return;
+      if (!Array.isArray(items) || items.length === 0) {
+        card.setAttribute("data-chart-error", "empty-items");
+        return;
+      }
 
       var total = items.reduce(function (acc, it) { return acc + (Number(it.value) || 0); }, 0);
       var maxVal = items.reduce(function (m, it) { return Math.max(m, Number(it.value) || 0); }, 0);
 
       while (card.firstChild) card.removeChild(card.firstChild);
 
-      if (title || sub) {
+      var hdSub = sub || (type === "bar" && unit ? unit : "");
+      if (title || hdSub) {
         var hd = document.createElement("div");
         hd.className = "chart-hd";
         if (title) {
@@ -2497,10 +2642,10 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
           h.textContent = title;
           hd.appendChild(h);
         }
-        if (sub) {
+        if (hdSub) {
           var sp = document.createElement("span");
           sp.className = "chart-sub";
-          sp.textContent = sub;
+          sp.textContent = hdSub;
           hd.appendChild(sp);
         }
         card.appendChild(hd);
@@ -2581,7 +2726,7 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
           rect.addEventListener("mouseenter", function () {
             stage.classList.add("has-hover");
             rect.classList.add("is-hovered");
-            tip.textContent = it.label + " · " + val + (unit ? " " + unit : "") + " (" + pct + "%)";
+            tip.textContent = it.label + " · " + formatUnitVal(val, unit) + " (" + pct + "%)";
             tip.classList.add("is-visible");
           });
           rect.addEventListener("mouseleave", function () {
@@ -2593,7 +2738,7 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
           svg.appendChild(rect);
 
           var vTxt = svgEl("text", { class: "chart-val-text", x: cx, y: by - 6, "text-anchor": "middle" });
-          vTxt.textContent = String(val);
+          vTxt.textContent = formatNum(val);
           svg.appendChild(vTxt);
 
           var xTxt = svgEl("text", { class: "chart-label-text", x: cx, y: H - 10, "text-anchor": "middle" });
@@ -2739,7 +2884,7 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
           trk.appendChild(fill);
           var numEl = document.createElement("span");
           numEl.className = "chart-hbar-num";
-          numEl.textContent = val + (unit ? " " + unit : "");
+          numEl.textContent = formatUnitVal(val, unit);
           hRow.appendChild(nEl);
           hRow.appendChild(trk);
           hRow.appendChild(numEl);

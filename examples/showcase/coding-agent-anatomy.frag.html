@@ -9,17 +9,17 @@ eyebrow: SYSTEMS FIELD NOTES · 01
 <header class="hero">
 <span class="eyebrow">SYSTEMS FIELD NOTES · 01</span>
 <h1>The Anatomy of an <em>AI Coding Agent</em></h1>
-<p class="subtitle">A retry loop runs once too often. Follow the agent from a failing assertion to a verified patch, and see where the tokens go.</p>
-<div class="kpi-row"><div class="kpi"><div class="kpi-num accent">8.4 s</div><div class="kpi-lbl">Loop latency</div></div>
-<div class="kpi"><div class="kpi-num ">128k</div><div class="kpi-lbl">Context window</div></div>
-<div class="kpi"><div class="kpi-num ">5 / 5</div><div class="kpi-lbl">Tool success</div></div>
-<div class="kpi"><div class="kpi-num ">12,000</div><div class="kpi-lbl">Token burn</div></div></div>
+<p class="subtitle">A retry loop runs once too often. Follow an illustrative four-turn run from failing assertion to verified patch, and see where tokens go.</p>
+<div class="kpi-row">
+<div class="kpi"><div class="kpi-num accent">8.4 s</div><div class="kpi-lbl">End-to-end run</div></div>
+<div class="kpi"><div class="kpi-num">12,000</div><div class="kpi-lbl">Total token burn</div></div>
+<div class="kpi"><div class="kpi-num">$0.06</div><div class="kpi-lbl">Blended run cost</div></div>
+</div>
 </header>
-<section id="s1" data-toc-title="Loop">
-<div class="sec-hd"><h2><span class="sec-num">01</span>One bug, four decisions</h2><span class="sec-note">Illustrative run</span></div>
-<div class="flow-row"><div class="flow-node"><div class="flow-step">01</div><div class="flow-title">Plan</div><p class="flow-desc">Isolate the failure</p></div><span class="flow-arrow">→</span><div class="flow-node"><div class="flow-step">02</div><div class="flow-title">Tool Call</div><p class="flow-desc">Read the contract</p></div><span class="flow-arrow">→</span><div class="flow-node highlight"><div class="flow-step">03</div><div class="flow-title">Observe</div><p class="flow-desc">Challenge the patch</p></div><span class="flow-arrow">→</span><div class="flow-node"><div class="flow-step">04</div><div class="flow-title">Compact</div><p class="flow-desc">Keep a restart point</p></div></div>
-<div class="ed-col mt-14">
-<div class="ed-hd"><span class="ed-kicker">LOOP INVARIANTS · 2</span><span class="ed-sub">Always hold across turns</span></div>
+<section id="s1" data-toc-title="Invariants">
+<div class="sec-hd"><h2><span class="sec-num">01</span>Two invariants before touching code</h2><span class="sec-note">Hold across every agent turn</span></div>
+<div class="ed-col">
+<div class="ed-hd"><span class="ed-kicker">LOOP INVARIANTS · 2</span><span class="ed-sub">Prevent blind patching</span></div>
 <div class="ed-rows">
 <div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">01</span><div class="ed-row-title">Re-enter Plan after compaction</div></div><div class="ed-row-body">If any acceptance check is missing after context compaction, return to Plan before writing more edits.</div></div>
 <div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">02</span><div class="ed-row-title">Exit code 0 is not verification</div></div><div class="ed-row-body">A successful tool call only proves the command ran—verify the boundary assertion before closing the loop.</div></div>
@@ -27,7 +27,7 @@ eyebrow: SYSTEMS FIELD NOTES · 01
 </div>
 </section>
 <section id="s2" data-toc-title="Ledger">
-<div class="sec-hd"><h2><span class="sec-num">02</span>Token ledger across four turns</h2><span class="sec-note">4 turns · 12k tokens</span></div>
+<div class="sec-hd"><h2><span class="sec-num">02</span>Four-turn token ledger</h2><span class="sec-note">Plan → Tool Call → Observe → Compact</span></div>
 <div class="ed-col">
 <div class="ed-hd"><span class="ed-kicker">CUMULATIVE SPEND · 4 TURNS</span><span class="ed-sub">Replayed context grows every turn</span></div>
 <div class="ed-rows">
@@ -39,18 +39,15 @@ eyebrow: SYSTEMS FIELD NOTES · 01
 </div>
 <p class="muted mt-14">Budget model: $5 per million tokens, blended across input and output. Replayed context counts again on every request.</p>
 </section>
-<section id="s3" data-toc-title="Trade-offs">
+<section id="s3" data-toc-title="Guardrails">
 <div class="sec-hd"><h2><span class="sec-num">03</span>Where to put the guardrails</h2><span class="sec-note">3 execution boundaries</span></div>
-<div class="table-wrap matrix"><table><thead><tr><th>Decision</th><th>Default Policy</th><th>Hard Switch Boundary</th></tr></thead><tbody><tr><td class="m-role"><span class="m-dot green"></span>Serial vs. parallel</td><td>Parallelize independent reads.</td><td class="m-guard">Serialize edits and tests against the same checkout.</td></tr><tr><td class="m-role"><span class="m-dot amber"></span>Transcript vs. summary</td><td>Keep raw failures until reproduced.</td><td class="m-guard">Once stable, retain a command and a log pointer.</td></tr><tr><td class="m-role"><span class="m-dot red"></span>Retry vs. escalate</td><td>Retry a transient read once.</td><td class="m-guard">Stop on repeated identical failures or uncertain writes.</td></tr></tbody></table></div>
+<div class="table-wrap matrix"><table><thead><tr><th>Decision</th><th>Default Policy</th><th>Hard Switch Boundary</th></tr></thead><tbody><tr><td class="m-role">Serial vs. parallel</td><td>Parallelize independent reads.</td><td class="m-guard">Serialize edits and tests against the same checkout.</td></tr><tr><td class="m-role">Transcript vs. summary</td><td>Keep raw failures until reproduced.</td><td class="m-guard">Once stable, retain a command and a log pointer.</td></tr><tr><td class="m-role"><span class="m-dot red"></span>Retry vs. escalate</td><td>Retry a transient read once.</td><td class="m-guard">Stop on repeated identical failures or uncertain writes.</td></tr></tbody></table></div>
 </section>
 <section id="s4" data-toc-title="Trace">
-<div class="sec-hd"><h2><span class="sec-num">04</span>Observation costs the most</h2><span class="sec-note">40% of total tokens</span></div>
-<div class="kpi-row editorial">
-<div class="kpi"><div class="kpi-num accent">40%</div><div class="kpi-title">Observe turn share</div><div class="kpi-desc">4,800 tokens spent verifying the boundary test and full diff.</div></div>
-<div class="kpi"><div class="kpi-num">2.4k</div><div class="kpi-title">Plan baseline</div><div class="kpi-desc">Smallest turn, yet prevents patching the wrong test contract.</div></div>
-<div class="kpi"><div class="kpi-num">0.18 s</div><div class="kpi-title">Focused test loop</div><div class="kpi-desc">Fast local unit checks keep replayed context small and cheap.</div></div>
-</div>
-<div class="chart-card mt-14" data-chart="hbar" data-chart-title="Incremental spend per turn" data-chart-unit="tokens" data-chart-items='[{"label":"Plan","value":2400},{"label":"Tool Call","value":3200},{"label":"Observe","value":4800},{"label":"Compact","value":1600}]'></div><details class="details-box"><summary>Inspect the focused test · example JSON tool-call trace</summary><div class="details-body"><div class="code-box" data-lang="json"><pre class="code-wrap">[
+<div class="sec-hd"><h2><span class="sec-num">04</span>Observation costs the most</h2><span class="sec-note">Observe = 40% · Compact = smallest (13%)</span></div>
+<p>Verification dominates spend: the Observe turn burns 4,800 tokens checking the diff and boundary test, while Compact adds 1,600.</p>
+<div class="chart-card mt-14" data-chart="hbar" data-chart-title="Incremental spend per turn" data-chart-unit="tokens" data-chart-items='[{"label":"Plan","value":2400},{"label":"Tool Call","value":3200},{"label":"Observe","value":4800},{"label":"Compact","value":1600}]'></div>
+<details class="details-box"><summary>Inspect the focused test · example JSON tool-call trace (0.18 s)</summary><div class="details-body"><div class="code-box" data-lang="json"><pre class="code-wrap">[
   {
     "role": "assistant",
     "tool_calls": [

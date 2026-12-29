@@ -2,7 +2,7 @@
 @component filter-bar
 @summary Editorial frameless preset tabs + multi-facet filter strip & view switcher
 @triggers .filter-bar, data-facet-group, data-preset-bar
-@example <div class="filter-bar"><div class="preset-bar" data-preset-bar><button class="preset-btn active" type="button" data-preset="all">All</button><button class="preset-btn" type="button" data-preset="web" data-preset-ids="a,b" data-preset-note="Recommended stack.">Web Stack</button></div><div class="preset-note" data-preset-note></div><div class="facet-row" data-facet-group="type"><span class="facet-label">Type</span><button class="facet-chip active" type="button" data-facet-value="all">All</button><button class="facet-chip" type="button" data-facet-value="mcp">MCP</button></div></div>
+@example <div class="filter-bar"><div class="preset-bar" data-preset-bar><button class="preset-btn active" type="button" data-preset="all">All</button><button class="preset-btn" type="button" data-preset="web" data-preset-ids="a" data-preset-note="Recommended stack.">Web Stack</button></div><div class="preset-note" data-preset-note></div><div class="facet-row" data-facet-group="type"><span class="facet-label">Type</span><button class="facet-chip active" type="button" data-facet-value="all">All</button><button class="facet-chip" type="button" data-facet-value="mcp">MCP</button></div></div><div class="card" data-filter-item data-pick-id="a" data-facets="type:mcp"><p>MCP Server</p></div>
 */
 .filter-bar {
   display: flex;
@@ -18,14 +18,15 @@
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 2px;
 }
 .preset-bar {
   display: flex;
   align-items: center;
   gap: 4px;
   flex-wrap: wrap;
-  border-bottom: 1px solid var(--line);
-  width: 100%;
+  flex: 1 1 auto;
 }
 .preset-btn {
   border: none;
@@ -60,9 +61,9 @@
 .preset-note {
   margin: 0;
   padding: 9px 14px;
-  border-radius: 9px;
-  border-left: 2px solid var(--accent);
-  background: var(--accent-soft);
+  border-radius: var(--radius-control);
+  border-left: 2px solid var(--line-strong);
+  background: var(--subtle);
   color: var(--ink);
   font-size: 12.5px;
   line-height: 1.5;
@@ -123,7 +124,7 @@
   display: inline-flex;
   background: var(--subtle);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   padding: 2px;
   gap: 2px;
 }
@@ -134,7 +135,7 @@
   font-size: 12px;
   font-weight: 600;
   padding: 4px 9px;
-  border-radius: 6px;
+  border-radius: var(--radius-badge);
   cursor: pointer;
   transition: background-color 0.15s ease-out, color 0.15s ease-out;
 }
@@ -151,7 +152,7 @@
   font-weight: 500;
   padding: 4px 8px;
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: var(--radius-badge);
 }
 .filter-reset-btn:hover {
   color: var(--accent);

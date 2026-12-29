@@ -11,7 +11,7 @@
   --subtle: #e9e4d8;
   --ink: #1e1c18;
   --ink2: #524d43;
-  --ink3: #847d6f;
+  --ink3: #635d52;
   --line: rgba(30, 28, 24, 0.11);
   --line-strong: rgba(30, 28, 24, 0.28);
   --topbar-bg: rgba(243, 240, 232, 0.88);
@@ -24,10 +24,10 @@
   --hero-dot: transparent;
   --hero-grad: none;
 
-  --green: #3d634d;
-  --amber: #a17128;
+  --green: #2f5740;
+  --amber: #8a5d14;
   --red: #b83227;
-  --blue: #365978;
+  --blue: #2b4d6b;
 
   --chart-1: #3d634d;
   --chart-2: #b83227;

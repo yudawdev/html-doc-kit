@@ -16,14 +16,18 @@
   --line-strong: #0d0d0d;
   --topbar-bg: rgba(236, 236, 232, 0.94);
 
-  --accent: #ff4d00;
+  --accent: #d63d00;
   --accent-fg: #ffffff;
-  --accent-soft: rgba(255, 77, 0, 0.11);
-  --accent-ink: #cc3d00;
+  --accent-soft: rgba(214, 61, 0, 0.11);
+  --accent-ink: #b33200;
   --hero-glow: transparent;
   --hero-dot: transparent;
   --hero-grad: none;
 
+  --green: #047857;
+  --amber: #b45309;
+  --red: #b91c1c;
+  --blue: #1d4ed8;
   --chart-1: #ff4d00;
   --chart-2: #0d0d0d;
   --chart-3: #52524c;
@@ -47,11 +51,17 @@
   --topbar-bg: rgba(17, 17, 16, 0.94);
 
   --accent: #ff5a14;
-  --accent-fg: #ffffff;
+  --accent-fg: #111110;
   --accent-soft: rgba(255, 90, 20, 0.16);
   --accent-ink: #ff824d;
+  --green: #34d399;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --blue: #60a5fa;
   --chart-1: #ff5a14;
   --chart-2: #f4f4ef;
+  --chart-3: #b0b0a6;
+  --chart-4: #fbbf24;
 }
 
 [data-theme-preset="swiss-grid"] .tpl-doc-top,
@@ -118,13 +128,15 @@
 }
 [data-theme-preset="swiss-grid"] .sec-num {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--accent-fg);
   border: none;
   border-radius: 0px;
 }
 
 [data-theme-preset="swiss-grid"] .card,
-[data-theme-preset="swiss-grid"] .inspector,
+[data-theme-preset="swiss-grid"] .chart-card,
+[data-theme-preset="swiss-grid"] .callout,
+[data-theme-preset="swiss-grid"] .tabs-box:not(.tabs-line),
 [data-theme-preset="swiss-grid"] .table-wrap:not(.matrix),
 [data-theme-preset="swiss-grid"] .catalog-item,
 [data-theme-preset="swiss-grid"] .waterfall-box,
@@ -140,17 +152,15 @@
   border-bottom: 2px solid var(--line);
 }
 
-[data-theme-preset="swiss-grid"] .wf-row.active,
-[data-theme-preset="swiss-grid"] .inspector-btn.active {
+[data-theme-preset="swiss-grid"] .wf-row.active {
   background: var(--ink);
   color: var(--bg);
 }
 [data-theme-preset="swiss-grid"] .wf-row.active .wf-label strong,
-[data-theme-preset="swiss-grid"] .wf-row.active .wf-dur,
-[data-theme-preset="swiss-grid"] .inspector-btn.active .inspector-meta strong {
+[data-theme-preset="swiss-grid"] .wf-row.active .wf-dur {
   color: var(--bg);
 }
-[data-theme-preset="swiss-grid"] .wf-row.active .wf-label span,
-[data-theme-preset="swiss-grid"] .inspector-btn.active .inspector-meta span {
-  color: var(--accent);
+[data-theme-preset="swiss-grid"] .wf-row.active .wf-label span {
+  color: var(--bg);
+  opacity: 0.78;
 }

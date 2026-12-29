@@ -11,7 +11,7 @@
   ],
   "change": [
     "片段顶部元数据注释：title / template: map / accent (indigo|emerald|slate)",
-    "主体插槽 {{body}}：为每个可检索条目加 data-filter-item（可选 data-facets=\"k:v1|v2\" 与 data-pick-id）",
+    "主体插槽 {{body}}：为每个可检索条目加 data-filter-item（多组用逗号分隔 data-facets=\"k:v1|v2,k2:v3\" 与 data-pick-id / data-pick-fit）",
     "搭配 filter-bar（场景预设 + 分面筛选）与 catalog / table[data-row-links]（卡/表双视图或整行可点目录）组织高密条目"
   ],
   "check": [
@@ -24,7 +24,7 @@
       "label": "宽屏网格与 960px 响应式断点",
       "file": "templates/map.html",
       "pattern": ".tpl-map-layout {",
-      "note": "keep：维持 228px 侧栏 + 1fr 宽屏主体骨架"
+      "note": "keep：维持 216px 侧栏 + 1fr 宽屏主体骨架"
     },
     {
       "label": "顶部实时搜索框与计数器",

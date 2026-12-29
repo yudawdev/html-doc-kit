@@ -20,6 +20,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -143,7 +144,6 @@ def check_catalog_drift(suite: SuiteRunner) -> None:
     proc = run_build("--gen-catalog")
     after = CATALOG_MD.read_text(encoding="utf-8")
     if after != before:
-        # Restore original so test stays side-effect free
         CATALOG_MD.write_text(before, encoding="utf-8")
         suite.record(
             "catalog-drift: skills/html-doc-kit/CATALOG.md",
@@ -156,6 +156,57 @@ def check_catalog_drift(suite: SuiteRunner) -> None:
             proc.returncode == 0,
             f"rc={proc.returncode}\n{proc.stdout}\n{proc.stderr}",
         )
+
+    # Every snippet in CATALOG.md Section 4 must compile cleanly under --check --strict
+    sec4 = before.split("## 4. Minimal Component Snippets", 1)
+    if len(sec4) == 2:
+        sec4_body = sec4[1].split("## 5.", 1)[0]
+        snippets = re.findall(r"### `([^`]+)`\s*```html\n(.*?)\n```", sec4_body, re.S)
+        bad_snips: list[str] = []
+        with tempfile.TemporaryDirectory(prefix="html-doc-kit-cat-") as tmp:
+            tdir = Path(tmp)
+            for cname, html_snip in snippets:
+                f = tdir / f"{cname}.frag.html"
+                f.write_text(
+                    f"<!--\ntitle: Snippet {cname}\ntemplate: doc\nlang: en\n-->\n"
+                    f"<section id=\"s1\" data-toc-title=\"Demo\"><div class=\"sec-hd\"><h2><span class=\"sec-num\">01</span>Demo</h2></div>\n"
+                    f"{html_snip}\n</section>\n",
+                    encoding="utf-8",
+                )
+                p = run_build("--in", str(f), "--check", "--strict")
+                if p.returncode != 0:
+                    bad_snips.append(f"{cname}: {(p.stdout + p.stderr).strip()}")
+        suite.record(
+            f"catalog-snippets: all {len(snippets)} CATALOG.md examples pass --strict",
+            len(snippets) > 0 and len(bad_snips) == 0,
+            "\n".join(bad_snips[:5]),
+        )
+
+
+def check_skill_bundle_drift(suite: SuiteRunner) -> None:
+    skill_root = ROOT / "skills" / "html-doc-kit"
+    checks = [
+        ("tokens.css", ROOT / "tokens.css", skill_root / "tokens.css"),
+        ("core.js", ROOT / "core.js", skill_root / "core.js"),
+        ("scripts/build_page.py", ROOT / "scripts" / "build_page.py", skill_root / "scripts" / "build_page.py"),
+        ("scripts/qa_page.mjs", ROOT / "scripts" / "qa_page.mjs", skill_root / "scripts" / "qa_page.mjs"),
+    ]
+    for sub in ("templates", "components", "themes", "recipes"):
+        src_dir = ROOT / sub
+        dst_dir = skill_root / sub
+        src_files = {p.name for p in src_dir.iterdir() if p.is_file()} if src_dir.is_dir() else set()
+        dst_files = {p.name for p in dst_dir.iterdir() if p.is_file()} if dst_dir.is_dir() else set()
+        for name in sorted(src_files | dst_files):
+            checks.append((f"{sub}/{name}", src_dir / name, dst_dir / name))
+    mismatches: list[str] = []
+    for label, a, b in checks:
+        if not a.is_file() or not b.is_file() or a.read_bytes() != b.read_bytes():
+            mismatches.append(label)
+    suite.record(
+        "skill-bundle-drift: skills/html-doc-kit/ matches root byte-for-byte",
+        len(mismatches) == 0,
+        "Drift in: " + ", ".join(mismatches[:8]) + ". Run: python3 scripts/sync_skill.py",
+    )
 
 
 def check_runtime_qa(suite: SuiteRunner) -> None:
@@ -363,6 +414,23 @@ def check_runtime_qa(suite: SuiteRunner) -> None:
             e2e_out,
         )
 
+        # 7. Real functional + 56-state visual/contrast E2E across all 14 live docs-site pages
+        showcase_e2e = ROOT / "tests" / "run_showcase_e2e.mjs"
+        if not showcase_e2e.is_file():
+            suite.record(
+                "qa-showcase-e2e: all 14 docs-site pages functional + contrast + layout E2E",
+                False,
+                f"Missing required E2E gate script: {showcase_e2e}",
+            )
+        else:
+            proc_sc = run_cmd([node, str(showcase_e2e)])
+            sc_out = proc_sc.stdout + "\n" + proc_sc.stderr
+            suite.record(
+                "qa-showcase-e2e: all 14 docs-site pages functional + contrast + layout E2E",
+                proc_sc.returncode == 0,
+                f"rc={proc_sc.returncode}\n{sc_out}",
+            )
+
 
 def check_anti_slop_edge_cases(suite: SuiteRunner) -> None:
     with tempfile.TemporaryDirectory(prefix="html-doc-kit-edge-") as tmp:
@@ -533,6 +601,90 @@ def check_init_and_lang(suite: SuiteRunner) -> None:
             f"blocked_rc={proc_insp.returncode}\n{insp_out}\noptin_rc={proc_optin.returncode}\n{proc_optin.stdout}\n{proc_optin.stderr}",
         )
 
+        # Single-pass template replacement: {{js}} inside <pre> must NOT be expanded to core.js
+        ph_frag = tmp_dir / "placeholder-safe.frag.html"
+        ph_html = tmp_dir / "placeholder-safe.html"
+        ph_frag.write_text(
+            "<!--\ntitle: Template Syntax\ntemplate: doc\nlang: en\n-->\n"
+            "<header class=\"hero\"><h1>Template Syntax</h1></header>\n"
+            "<section id=\"s1\" data-toc-title=\"Syntax\"><div class=\"sec-hd\"><h2><span class=\"sec-num\">01</span>Placeholders</h2></div>\n"
+            "<div class=\"code-box\" data-lang=\"html\"><pre class=\"code-wrap\">{{body}} and {{js}}</pre></div></section>\n",
+            encoding="utf-8",
+        )
+        p_ph = run_build("--in", str(ph_frag), "--out", str(ph_html), "--strict")
+        ph_out = ph_html.read_text(encoding="utf-8") if ph_html.is_file() else ""
+        suite.record(
+            "template-safety: literal {{body}}/{{js}} inside <pre> preserved unexpanded",
+            p_ph.returncode == 0 and "<pre class=\"code-wrap\">{{body}} and {{js}}</pre>" in ph_out,
+            f"rc={p_ph.returncode}, len={len(ph_out)}",
+        )
+
+        # New static gates: unknown class, malformed space-separated facets, bad chart JSON, duplicate TOC, repeated KPI
+        bad_gates = tmp_dir / "bad-gates.frag.html"
+        bad_gates.write_text(
+            "<!--\ntitle: Bad Gates\ntemplate: doc\nlang: en\n-->\n"
+            "<header class=\"hero\"><h1>Bad Gates</h1><div class=\"kpi-row\"><div class=\"kpi\"><div class=\"kpi-num\">54 ms</div></div><div class=\"kpi\"><div class=\"kpi-num\">15 ms</div></div></div></header>\n"
+            "<nav class=\"nav-pills\" data-auto-toc></nav>\n"
+            "<section id=\"s1\" data-toc-title=\"One\"><div class=\"sec-hd\"><h2><span class=\"sec-num\">01</span>One</h2></div>\n"
+            "<div class=\"phantom-widget\" data-filter-item data-facets=\"layer:inference runtime:gpu\">Hi</div>\n"
+            "<div class=\"kpi-row editorial\"><div class=\"kpi\"><div class=\"kpi-num\">54 ms</div></div><div class=\"kpi\"><div class=\"kpi-num\">15 ms</div></div></div>\n"
+            "<div class=\"chart-card\" data-chart=\"bar\" data-chart-items='{bad json'></div></section>\n",
+            encoding="utf-8",
+        )
+        p_bg = run_build("--in", str(bad_gates), "--check", "--strict")
+        bg_out = p_bg.stdout + "\n" + p_bg.stderr
+        suite.record(
+            "static-gates: catches unknown class, space-facets, bad chart JSON, dup TOC, repeated KPI",
+            (
+                p_bg.returncode != 0
+                and "Unknown CSS class" in bg_out
+                and "Malformed data-facets" in bg_out
+                and "Chart config error" in bg_out
+                and "Duplicate [data-auto-toc]" in bg_out
+                and "Redundant KPI repetition" in bg_out
+            ),
+            bg_out,
+        )
+
+        # Edge cases from Astra re-verify: bool/NaN chart JSON, empty facet token, missing preset with 0 IDs, comma-only KPI, large KPI numbers
+        edge_bugs = tmp_dir / "astra-edges.frag.html"
+        edge_bugs.write_text(
+            "<!--\ntitle: Edge Bugs\ntemplate: doc\nlang: en\n-->\n"
+            "<header class=\"hero\"><h1>Edge Bugs</h1><div class=\"kpi-row\"><div class=\"kpi\"><div class=\"kpi-num\">,</div></div><div class=\"kpi\"><div class=\"kpi-num\">1000001</div></div></div></header>\n"
+            "<section id=\"s1\" data-toc-title=\"One\"><div class=\"sec-hd\"><h2><span class=\"sec-num\">01</span>One</h2></div>\n"
+            "<button class=\"preset-btn\" data-preset=\"p0\" data-preset-ids=\"missing\">Bad Preset</button>\n"
+            "<div class=\"card\" data-filter-item data-facets=\"layer:gpu||cpu\">Bad facet</div>\n"
+            "<div class=\"kpi-row editorial\"><div class=\"kpi\"><div class=\"kpi-num\">1000002</div></div><div class=\"kpi\"><div class=\"kpi-num\">999</div></div></div>\n"
+            "<div class=\"chart-card\" data-chart=\"bar\" data-chart-items='[{\"label\":\"A\",\"value\":true}]'></div>\n"
+            "<div class=\"chart-card\" data-chart=\"bar\" data-chart-items='[{\"label\":\"B\",\"value\":NaN}]'></div></section>\n",
+            encoding="utf-8",
+        )
+        p_eb = run_build("--in", str(edge_bugs), "--check", "--strict")
+        eb_out = p_eb.stdout + "\n" + p_eb.stderr
+        suite.record(
+            "static-edges: catches bool/NaN chart, empty facet token, 0-ID preset, safe comma/large KPI",
+            (
+                p_eb.returncode != 0
+                and "Chart config error" in eb_out
+                and "Malformed data-facets" in eb_out
+                and "Preset references unknown" in eb_out
+                and "Redundant KPI repetition" not in eb_out
+                and "Traceback" not in eb_out
+            ),
+            eb_out,
+        )
+
+        # CLI guards: --check --qa rejected; empty --rebuild-all returns non-zero
+        p_cq = run_build("--in", str(ph_frag), "--check", "--qa")
+        empty_dir = tmp_dir / "empty-src"
+        empty_dir.mkdir()
+        p_empty = run_build("--rebuild-all", "--src-dir", str(empty_dir), "--out-dir", str(tmp_dir / "empty-out"))
+        suite.record(
+            "cli-guards: --check --qa rejected and empty --rebuild-all returns non-zero",
+            p_cq.returncode != 0 and p_empty.returncode != 0,
+            f"check_qa_rc={p_cq.returncode}, empty_rc={p_empty.returncode}",
+        )
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run html-doc-kit fixture regression tests.")
@@ -550,6 +702,7 @@ def main() -> int:
     check_anti_slop_edge_cases(suite)
     check_init_and_lang(suite)
     check_catalog_drift(suite)
+    check_skill_bundle_drift(suite)
     if args.with_qa:
         check_runtime_qa(suite)
 

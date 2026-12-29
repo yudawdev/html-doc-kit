@@ -1,6 +1,6 @@
 <!--
 name: doc
-summary: 双栏现代技术文档骨架（max-width 1240px，左侧吸顶章节导览 + Scroll-Spy 高亮 + 顶栏进度条与亮暗切换）
+summary: 双栏现代技术文档骨架（max-width 1180px，左侧吸顶章节导览 + Scroll-Spy 高亮 + 顶栏进度条与亮暗切换）
 best_for: 技术方案、RFC、复盘报告、架构解读、演进手册
 -->
 <!DOCTYPE html>
@@ -121,6 +121,9 @@ best_for: 技术方案、RFC、复盘报告、架构解读、演进手册
 }
 .tpl-doc-main {
   max-width: 860px;
+}
+.tpl-doc-main section[id] {
+  scroll-margin-top: 72px;
 }
 /* Suppress legacy top pill TOC inside doc main since sticky sidebar replaces it */
 .tpl-doc-main > .nav-pills[data-auto-toc] {

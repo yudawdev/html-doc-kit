@@ -9,45 +9,46 @@ eyebrow: BROWSER INTERNALS · 02
 <header class="hero">
 <span class="eyebrow">BROWSER INTERNALS · 02</span>
 <h1>What Happens When You Type <em>google.com</em>?</h1>
-<p class="subtitle">Trace 71 ms from DNS to frame submission. Click any stage in the waterfall to inspect its protocol and latency budget.</p>
-<div class="kpi-row"><div class="kpi"><div class="kpi-num accent">71 ms</div><div class="kpi-lbl">Frame submitted</div></div>
-<div class="kpi"><div class="kpi-num ">54 ms</div><div class="kpi-lbl">Network budget</div></div>
-<div class="kpi"><div class="kpi-num ">15 ms</div><div class="kpi-lbl">Parse to paint</div></div>
-<div class="kpi"><div class="kpi-num ">2,000 µs</div><div class="kpi-lbl">Composite</div></div></div>
+<p class="subtitle">An illustrative 56 ms cold-cache HTTP/3 trace from DNS lookup to GPU frame commit. Click any waterfall bar to inspect its protocol metadata.</p>
+<div class="kpi-row">
+<div class="kpi"><div class="kpi-num accent">56 ms</div><div class="kpi-lbl">Cold first frame</div></div>
+<div class="kpi"><div class="kpi-num">75%</div><div class="kpi-lbl">Spent on network</div></div>
+<div class="kpi"><div class="kpi-num">16.67 ms</div><div class="kpi-lbl">60 Hz frame budget</div></div>
+</div>
 </header>
 <section id="s1" data-toc-title="Waterfall">
-<div class="sec-hd"><h2><span class="sec-num">01</span>Interactive timing waterfall</h2><span class="sec-note">Click any bar to inspect · 71 ms</span></div>
+<div class="sec-hd"><h2><span class="sec-num">01</span>Interactive timing waterfall</h2><span class="sec-note">Illustrative HTTP/3 trace · 56 ms total</span></div>
 <div class="waterfall-box" data-waterfall data-wf-unit="ms">
 <div class="wf-list">
-<div class="wf-row active" data-wf-start="0" data-wf-dur="14" data-wf-tone="blue" data-wf-proto="UDP / 53" data-wf-sub="OS &amp; Recursive DNS" data-wf-desc="The browser misses its local address cache and queries the recursive resolver for an edge IP for google.com."><div class="wf-label"><strong>DNS Lookup</strong><span>UDP/53 · Cache miss</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">14 ms</div></div>
-<div class="wf-row" data-wf-start="14" data-wf-dur="22" data-wf-tone="accent" data-wf-proto="TCP + TLS 1.3" data-wf-sub="Fallback Handshake" data-wf-desc="TCP establishes an h2 fallback while a cached Alt-Svc hint instructs the browser to race QUIC before sending the request."><div class="wf-label"><strong>TCP + TLS 1.3</strong><span>1-RTT Auth</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">22 ms</div></div>
-<div class="wf-row" data-wf-start="36" data-wf-dur="18" data-wf-tone="green" data-wf-proto="QUIC / HTTP/3" data-wf-sub="UDP Transport" data-wf-desc="A separate UDP connection negotiates h3 and streams the critical HTML document. HTTP/3 never runs inside TCP."><div class="wf-label"><strong>HTTP/3 Fetch</strong><span>QUIC · Document</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">18 ms</div></div>
-<div class="wf-row" data-wf-start="54" data-wf-dur="9" data-wf-tone="amber" data-wf-proto="HTML + CSSOM" data-wf-sub="Main Thread Parser" data-wf-desc="The HTML parser builds the DOM incrementally while render-blocking stylesheets resolve the CSSOM before style calc."><div class="wf-label"><strong>Parse &amp; CSSOM</strong><span>DOM + Styles</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">9 ms</div></div>
-<div class="wf-row" data-wf-start="63" data-wf-dur="6" data-wf-tone="blue" data-wf-proto="Layout + Paint" data-wf-sub="Blink + Raster" data-wf-desc="Layout computes box geometry, Paint records display lists, and raster workers turn paint ops into GPU tiles."><div class="wf-label"><strong>Layout &amp; Paint</strong><span>Geometry + Tiles</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">6 ms</div></div>
-<div class="wf-row" data-wf-start="69" data-wf-dur="2" data-wf-tone="green" data-wf-proto="GPU Compositor" data-wf-sub="Frame Commit" data-wf-desc="The compositor assembles visible rasterized tiles and submits the frame. Display scanout sits outside this 71 ms budget."><div class="wf-label"><strong>GPU Composite</strong><span>2,000 µs commit</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">2 ms</div></div>
+<div class="wf-row active" data-wf-start="0" data-wf-dur="14" data-wf-tone="blue" data-wf-proto="UDP / 53" data-wf-sub="OS &amp; Recursive DNS" data-wf-desc="The browser misses its local cache and queries the recursive resolver for an edge IP and HTTPS/SVCB record."><div class="wf-label"><strong>DNS Lookup</strong><span>UDP/53 · Cache miss</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">14 ms</div></div>
+<div class="wf-row" data-wf-start="14" data-wf-dur="18" data-wf-tone="accent" data-wf-proto="QUIC / TLS 1.3" data-wf-sub="UDP / 443 · Alt-Svc" data-wf-desc="A cached Alt-Svc hint launches QUIC 1-RTT immediately while TCP fallback races in parallel instead of adding both serially."><div class="wf-label"><strong>QUIC 1-RTT Handshake</strong><span>Alt-Svc · Races TCP</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">18 ms</div></div>
+<div class="wf-row" data-wf-start="32" data-wf-dur="10" data-wf-tone="green" data-wf-proto="HTTP/3" data-wf-sub="QUIC Stream" data-wf-desc="The winning QUIC connection streams the critical HTML document over UDP without TCP head-of-line blocking."><div class="wf-label"><strong>HTTP/3 HTML Fetch</strong><span>QUIC · Document</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">10 ms</div></div>
+<div class="wf-row" data-wf-start="42" data-wf-dur="8" data-wf-tone="amber" data-wf-proto="HTML + CSSOM" data-wf-sub="Main Thread Parser" data-wf-desc="The HTML parser builds the DOM incrementally while render-blocking stylesheets resolve the CSSOM before style calc."><div class="wf-label"><strong>Parse &amp; CSSOM</strong><span>DOM + Styles</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">8 ms</div></div>
+<div class="wf-row" data-wf-start="50" data-wf-dur="4" data-wf-tone="blue" data-wf-proto="Layout + Paint" data-wf-sub="Blink + Raster" data-wf-desc="Layout computes box geometry, Paint records display lists, and raster workers turn paint ops into GPU tiles."><div class="wf-label"><strong>Layout &amp; Paint</strong><span>Geometry + Tiles</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">4 ms</div></div>
+<div class="wf-row" data-wf-start="54" data-wf-dur="2" data-wf-tone="green" data-wf-proto="GPU Compositor" data-wf-sub="Frame Commit" data-wf-desc="The compositor assembles visible rasterized tiles and submits the frame; display scanout sits outside this budget."><div class="wf-label"><strong>GPU Composite</strong><span>2 ms commit</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">2 ms</div></div>
 </div>
 <div class="wf-detail" data-wf-detail></div>
 </div>
 </section>
 <section id="s2" data-toc-title="Critical path">
-<div class="sec-hd"><h2><span class="sec-num">02</span>Critical path breakdown</h2><span class="sec-note">3 serial stages · read top to bottom</span></div>
+<div class="sec-hd"><h2><span class="sec-num">02</span>Critical path breakdown</h2><span class="sec-note">3 phases · readable without clicking</span></div>
 <div class="ed-col">
-<div class="ed-hd"><span class="ed-kicker">STAGE BOTTLENECKS · 3</span><span class="ed-sub">Where latency hides from socket to GPU</span></div>
+<div class="ed-hd"><span class="ed-kicker">WHERE LATENCY HIDES · 3 PHASES</span><span class="ed-sub">Socket to GPU commit</span></div>
 <div class="ed-rows">
-<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">01</span><div class="ed-row-title">Network Handshake</div><span class="ed-tag">0–54 ms · ALPN h3</span></div><div class="ed-row-body">A cached Alt-Svc hint starts QUIC right away; race TCP as a fallback instead of paying both handshakes serially.</div></div>
-<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">02</span><div class="ed-row-title">Critical Rendering Path</div><span class="ed-tag">54–69 ms · 9 ms tree / 6 ms raster</span></div><div class="ed-row-body">Early HTML still leaves the viewport blank if a render-blocking stylesheet arrives late—fix CSSOM before tuning JS.</div></div>
-<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">03</span><div class="ed-row-title">GPU Compositing</div><span class="ed-tag">69–71 ms · 2 ms / 16.67 ms</span></div><div class="ed-row-body">A transform on an already rasterized layer skips layout and paint; a width change usually does not—check the frame trace.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">01</span><div class="ed-row-title">Network Setup &amp; Fetch</div><span class="ed-tag">0–42 ms · ALPN h3</span></div><div class="ed-row-body">DNS, QUIC 1-RTT, and HTML transfer consume 75% of the cold budget. Racing TCP in parallel avoids paying two serial handshakes.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">02</span><div class="ed-row-title">Critical Rendering Path</div><span class="ed-tag">42–54 ms · 8 ms CSSOM / 4 ms raster</span></div><div class="ed-row-body">Early HTML still leaves the viewport blank if a render-blocking stylesheet arrives late—fix CSS delivery before tuning JavaScript.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">03</span><div class="ed-row-title">GPU Compositing</div><span class="ed-tag">54–56 ms · 2 ms commit</span></div><div class="ed-row-body">A transform on an already rasterized layer skips layout and paint; a width change usually does not—check the frame trace.</div></div>
 </div>
 </div>
 </section>
-<section id="s3" data-toc-title="Budget">
-<div class="sec-hd"><h2><span class="sec-num">03</span>Where the clock went</h2><span class="sec-note">Network · 76%</span></div>
+<section id="s3" data-toc-title="Warm vs Cold">
+<div class="sec-hd"><h2><span class="sec-num">03</span>What actually cuts first-frame time</h2><span class="sec-note">Cold vs. warm connection reuse</span></div>
 <div class="kpi-row editorial">
-<div class="kpi"><div class="kpi-num accent">54 ms</div><div class="kpi-title">Network handshake</div><div class="kpi-desc">DNS, TLS 1.3 fallback, and QUIC delivery take 76% of the budget.</div></div>
-<div class="kpi"><div class="kpi-num">15 ms</div><div class="kpi-title">Parse to paint</div><div class="kpi-desc">Blocking CSSOM stalls first paint even when HTML arrives early.</div></div>
-<div class="kpi"><div class="kpi-num">2 ms</div><div class="kpi-title">GPU composite</div><div class="kpi-desc">Tile assembly fits comfortably inside a 16.67 ms 60 Hz frame.</div></div>
+<div class="kpi"><div class="kpi-num accent">24 ms</div><div class="kpi-title">Warm repeat visit (-57%)</div><div class="kpi-desc">Reusing cached DNS and an open QUIC connection leaves only HTML fetch (10 ms) plus render (14 ms).</div></div>
+<div class="kpi"><div class="kpi-num">32 ms</div><div class="kpi-title">Saved by connection reuse</div><div class="kpi-desc">Skipping recursive DNS (14 ms) and QUIC 1-RTT setup (18 ms) cuts 57% before touching any JavaScript.</div></div>
+<div class="kpi"><div class="kpi-num">14.7 ms</div><div class="kpi-title">Remaining 60 Hz headroom</div><div class="kpi-desc">At 2 ms GPU commit, compositing stays comfortably inside a 16.67 ms display frame interval.</div></div>
 </div>
-<div class="chart-card mt-14" data-chart="bar" data-chart-title="Serial stage budget" data-chart-unit="ms" data-chart-items='[{"label":"DNS","value":14},{"label":"TLS","value":22},{"label":"H3","value":18},{"label":"Parse","value":9},{"label":"Paint","value":6},{"label":"GPU","value":2}]'></div><details class="details-box"><summary>HTTP/3 and TLS 1.3 · simplified 1-RTT exchange</summary><div class="details-body"><div class="code-box" data-lang="text"><pre class="code-wrap">Client → Server  QUIC Initial: CRYPTO[ClientHello, SNI=google.com, ALPN=h3]
+<details class="details-box"><summary>HTTP/3 and TLS 1.3 · simplified 1-RTT exchange</summary><div class="details-body"><div class="code-box" data-lang="text"><pre class="code-wrap">Client → Server  QUIC Initial: CRYPTO[ClientHello, SNI=google.com, ALPN=h3]
 Server → Client  Initial: CRYPTO[ServerHello]
 Server → Client  Handshake: EncryptedExtensions(ALPN=h3),
                  Certificate, CertificateVerify, Finished

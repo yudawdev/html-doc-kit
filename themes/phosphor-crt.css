@@ -24,6 +24,10 @@
   --hero-dot: transparent;
   --hero-grad: none;
 
+  --green: #0f7a3e;
+  --amber: #9a4708;
+  --red: #b91c1c;
+  --blue: #1d5b8c;
   --chart-1: #0f7a3e;
   --chart-2: #1d5b8c;
   --chart-3: #b45309;
@@ -127,7 +131,9 @@
 [data-theme-preset="phosphor-crt"] .sec-num::after { content: "]"; }
 
 [data-theme-preset="phosphor-crt"] .card,
-[data-theme-preset="phosphor-crt"] .inspector,
+[data-theme-preset="phosphor-crt"] .chart-card,
+[data-theme-preset="phosphor-crt"] .callout,
+[data-theme-preset="phosphor-crt"] .tabs-box:not(.tabs-line),
 [data-theme-preset="phosphor-crt"] .table-wrap:not(.matrix),
 [data-theme-preset="phosphor-crt"] .catalog-item,
 [data-theme-preset="phosphor-crt"] .waterfall-box,

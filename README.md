@@ -17,13 +17,13 @@ A deterministic HTML document compiler, **10 curated studio themes**, and a 2-la
 
 ## Why HTML Doc Kit
 
-AI coding agents are great at structuring technical content, but terrible at maintaining visual discipline when handed a blank `<style>` tag. HTML Doc Kit takes away unconstrained CSS freedom and replaces it with a compiler, **10 zero-overlap studio themes**, **17 semantic components** (anchored on frameless editorial reading), and an automated visual QA gate.
+AI coding agents are great at structuring technical content, but terrible at maintaining visual discipline when handed a blank `<style>` tag. HTML Doc Kit takes away unconstrained CSS freedom and replaces it with a compiler, **10 zero-overlap studio themes**, **16 active semantic components** (anchored on frameless editorial reading), and an automated visual QA gate.
 
 | Approach | Visual Consistency | Mobile & Dark Mode | Output |
 | :--- | :--- | :--- | :--- |
 | **Raw AI HTML** | Design lottery — purple gradients, bloated cards, wall-of-text prose | Frequently overflows on mobile; broken or missing dark mode | Unpredictable one-off HTML |
 | **Static Templates** | Fixed layout, hard to adapt to RFCs, postmortems, or interactive maps | Manual CSS edits quickly break responsiveness | Rigid boilerplate |
-| **HTML Doc Kit** | **Deterministic compiler** — 2 templates, **10 studio themes**, **17 components**, strict lint | **2-layer QA gate** — static lint + 4-panel headless visual & click audit | **Self-contained ~84–97 KB single-file HTML** |
+| **HTML Doc Kit** | **Deterministic compiler** — 2 templates, **10 studio themes**, **16 active components**, strict lint | **2-layer QA gate** — static lint + 4-panel headless visual & functional E2E audit | **Self-contained ~86–101 KB single-file HTML** |
 
 ---
 
@@ -76,7 +76,7 @@ python3 scripts/build_page.py \
   --strict --qa
 ```
 
-Every compiled `.html` file inlines only the CSS/JS required by the components declared in its fragment—no external CDN requests, no build toolchains, works offline in any browser.
+Every compiled `.html` file inlines only the component CSS detected in its fragment plus the shared zero-dependency `core.js` runtime—no external CDN requests, no build toolchains, works offline in any browser.
 
 ---
 
@@ -92,7 +92,7 @@ Every theme defines a distinct **material, typography, and layout rhythm** (neve
 | 04 | `liquid-glass` | `dark` | Diffused aurora mesh, 28px frosted refractive slabs, specular edges | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/liquid-glass.html) |
 | 05 | `blueprint-cad` | `dark` | Prussian blueprint navy, dual-scale CAD millimeter grid, crosshairs | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/blueprint-cad.html) |
 | 06 | `phosphor-crt` | `dark` | Amber phosphor engineering console, scanlines, green-bar light mode | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/phosphor-crt.html) |
-| 07 | `ceramic-bento` | `light` | Alabaster pearl & titanium matte, 24px soft-depth rounded tiles | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/ceramic-bento.html) |
+| 07 | `ceramic-bento` | `light` | Alabaster pearl & titanium matte, 22px soft-depth rounded tiles | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/ceramic-bento.html) |
 | 08 | `ft-salmon` | `light` | Financial Times salmon paper, claret & oxford teal ledger semantics | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/ft-salmon.html) |
 | 09 | `risograph-zine` | `light` | Uncoated print stock, cobalt & coral dual ink, hard offset shadows | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/risograph-zine.html) |
 | 10 | `kyoto-washi` | `light` | Washi paper & sumi ink, vermilion seal, kintsugi gold dark mode | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/kyoto-washi.html) |
@@ -129,10 +129,10 @@ All flagship pages and all 10 themed variants in `docs-site/` are compiled direc
 
 | Document | Compiled File | Size | Theme & Component Highlights |
 | :--- | :--- | :---: | :--- |
-| **Showcase Hub & 10-Theme Index** | [index.html](https://yudawdev.github.io/html-doc-kit/) | 84.0 KB | `obsidian-signal` · Frameless `ed-rows`, clickable 10-theme matrix & `tabs-line` quickstart |
-| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](https://yudawdev.github.io/html-doc-kit/open-source-ai-stack.html) | 95.9 KB | `map` + `ceramic-bento` · Presets, facets, side-by-side compare tray |
-| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](https://yudawdev.github.io/html-doc-kit/coding-agent-anatomy.html) | 91.3 KB | `doc` + `editorial-paper` · Flat `ed-rows` ledger, guardrails `matrix`, `kpi-row.editorial` |
-| **What Happens When You Type google.com?** | [how-the-web-works.html](https://yudawdev.github.io/html-doc-kit/how-the-web-works.html) | 87.3 KB | `doc` + `obsidian-signal` · Interactive **`waterfall`**, flat `ed-rows`, `kpi-row.editorial`, budget chart |
+| **Showcase Hub & 10-Theme Index** | [index.html](https://yudawdev.github.io/html-doc-kit/) | 87.4 KB | `obsidian-signal` · Frameless `ed-rows`, clickable 10-theme matrix & `tabs-line` quickstart |
+| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](https://yudawdev.github.io/html-doc-kit/open-source-ai-stack.html) | 101.0 KB | `map` + `ceramic-bento` · Presets, multi-facet filters, side-by-side compare tray |
+| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](https://yudawdev.github.io/html-doc-kit/coding-agent-anatomy.html) | 92.7 KB | `doc` + `editorial-paper` · Flat `ed-rows` ledger, guardrails `matrix`, incremental token chart |
+| **What Happens When You Type google.com?** | [how-the-web-works.html](https://yudawdev.github.io/html-doc-kit/how-the-web-works.html) | 86.7 KB | `doc` + `obsidian-signal` · Interactive **`waterfall`**, flat `ed-rows`, warm-vs-cold takeaways |
 
 <details>
 <summary>View 4-panel visual QA sheets for all three flagships</summary>
@@ -152,7 +152,7 @@ This repository ships ready-to-use plugin manifests and an agent skill workflow 
 - **Plugin manifests**: `.claude-plugin/plugin.json` (Claude Code) and `.cursor-plugin/plugin.json` (Cursor) are included at the repository root.
 - **Agent skill**: `skills/html-doc-kit/` contains:
   - [`SKILL.md`](./skills/html-doc-kit/SKILL.md) — step-by-step instructions for picking a template & studio theme, drafting semantic fragments, running `--strict`, and inspecting `--qa` Contact Sheets.
-  - [`CATALOG.md`](./skills/html-doc-kit/CATALOG.md) — auto-generated catalog of 2 templates, 10 studio themes, 17 components, and 5 migration recipes (`python3 scripts/build_page.py --gen-catalog`).
+  - [`CATALOG.md`](./skills/html-doc-kit/CATALOG.md) — auto-generated catalog of 2 templates, 10 studio themes, 16 active components (+ 1 deprecated legacy), and 4 migration recipes (`python3 scripts/build_page.py --gen-catalog`).
 
 When installed as a plugin or skill, your AI coding agent automatically drafts semantic fragments instead of raw CSS, compiles with your chosen `--theme`, runs `--strict` lint, and verifies the 4-panel visual QA output before handing you the final HTML.
 

@@ -17,13 +17,13 @@ npx skills add yudawdev/html-doc-kit
 
 ## 为什么做 HTML Doc Kit
 
-AI Coding Agent 擅长梳理技术内容，但一旦把空白的 `<style>` 标签交给它，排版质量就会沦为「视觉抽盲盒」。HTML Doc Kit 主动收回无约束的 CSS 自由度，用确定性编译器、**10 套零撞车工作室级主题**、**17 个语义组件**（默认无框编辑阅读范式）与自动化视觉质检，稳稳托住每一次交付的下限。
+AI Coding Agent 擅长梳理技术内容，但一旦把空白的 `<style>` 标签交给它，排版质量就会沦为「视觉抽盲盒」。HTML Doc Kit 主动收回无约束的 CSS 自由度，用确定性编译器、**10 套零撞车工作室级主题**、**16 个活跃语义组件**（默认无框编辑阅读范式）与自动化视觉质检，稳稳托住每一次交付的下限。
 
 | 方案 | 视觉一致性 | 移动端与暗黑模式 | 交付产物 |
 | :--- | :--- | :--- | :--- |
 | **AI 裸写 HTML** | 视觉抽盲盒——滥用渐变紫、卡片臃肿、大段文字墙 | 移动端频繁横向溢出；暗黑模式缺失或对比度崩坏 | 不可复用的一次性页面 |
 | **静态模板** | 结构僵化，难以适配 RFC、事故复盘或交互式图谱 | 手改 CSS 极易破坏响应式布局 | 繁琐的样板代码 |
-| **HTML Doc Kit** | **确定性编译器**——2 套模板、**10 套视觉主题**、**17 个组件**、严格 Lint | **双层 QA 门禁**——静态 Lint + 4 格无头视觉与交互点击回归 | **单文件自包含 ~84–97 KB HTML** |
+| **HTML Doc Kit** | **确定性编译器**——2 套模板、**10 套视觉主题**、**16 个活跃组件**、严格 Lint | **双层 QA 门禁**——静态 Lint + 4 格无头视觉与 14 页全量功能 E2E | **单文件自包含 ~86–101 KB HTML** |
 
 ---
 
@@ -76,7 +76,7 @@ python3 scripts/build_page.py \
   --strict --qa
 ```
 
-编译产物按需内联片段实际用到的组件 CSS/JS 与所选主题皮肤——无外部 CDN 依赖、无前端构建链，双击即可离线打开。
+编译产物按需内联片段实际用到的组件 CSS、所选主题皮肤与共享零依赖 `core.js` 运行时——无外部 CDN 依赖、无前端构建链，双击即可离线打开。
 
 ---
 
@@ -92,7 +92,7 @@ python3 scripts/build_page.py \
 | 04 | `liquid-glass` | `dark` | 漫反射极光底、28px 毛玻璃折射面板与双层高光描边（iOS 26 / visionOS） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/liquid-glass.html) |
 | 05 | `blueprint-cad` | `dark` | 普鲁士蓝底、双刻度毫米工程坐标网与十字准星（Aerospace CAD） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/blueprint-cad.html) |
 | 06 | `phosphor-crt` | `dark` | 复古琥珀磷光终端、细腻扫描线与浅色绿条电脑纸（Hacker News 极客风） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/phosphor-crt.html) |
-| 07 | `ceramic-bento` | `light` | 珍珠白陶瓷与哑光钛黑、24px 柔光圆角卡片与钴蓝点缀（Apple 规格页风） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/ceramic-bento.html) |
+| 07 | `ceramic-bento` | `light` | 珍珠白陶瓷与哑光钛黑、22px 柔光圆角卡片与钴蓝点缀（Apple 规格页风） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/ceramic-bento.html) |
 | 08 | `ft-salmon` | `light` | 标志性鲑鱼粉纸底、酒红/牛津青财经语义与账本表格（Financial Times） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/ft-salmon.html) |
 | 09 | `risograph-zine` | `light` | 非涂布纸质感、钴蓝 × 荧光珊瑚红双色油墨与硬偏移阴影（孔版印刷风） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/risograph-zine.html) |
 | 10 | `kyoto-washi` | `light` | 京都和纸 × 墨韵明朝衬线与朱红印章，深色自动切换黑漆金缮风 | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/kyoto-washi.html) |
@@ -129,10 +129,10 @@ python3 tests/run_fixtures.py --with-qa
 
 | 文档案例 | 编译产物 | 体积 | 主题与组件亮点 |
 | :--- | :--- | :---: | :--- |
-| **展厅首页 & 10 主题总览** | [index.html](https://yudawdev.github.io/html-doc-kit/) | 84.0 KB | `obsidian-signal` · 无框 `ed-rows`、整行可点 10 主题矩阵与 `tabs-line` 速装 |
-| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](https://yudawdev.github.io/html-doc-kit/open-source-ai-stack.html) | 95.9 KB | `map` + `ceramic-bento` · 工作流预设、双维筛选、并排对比托盘 |
-| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](https://yudawdev.github.io/html-doc-kit/coding-agent-anatomy.html) | 91.3 KB | `doc` + `editorial-paper` · 平铺 `ed-rows` 账本、护栏 `matrix`、编辑数字锚点 |
-| **What Happens When You Type google.com?** | [how-the-web-works.html](https://yudawdev.github.io/html-doc-kit/how-the-web-works.html) | 87.3 KB | `doc` + `obsidian-signal` · 交互式 **`waterfall` 瀑布流**、平铺 `ed-rows`、编辑数字锚点与预算图 |
+| **展厅首页 & 10 主题总览** | [index.html](https://yudawdev.github.io/html-doc-kit/) | 87.4 KB | `obsidian-signal` · 无框 `ed-rows`、整行可点 10 主题矩阵与 `tabs-line` 速装 |
+| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](https://yudawdev.github.io/html-doc-kit/open-source-ai-stack.html) | 101.0 KB | `map` + `ceramic-bento` · 工作流预设、双维筛选、并排对比托盘 |
+| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](https://yudawdev.github.io/html-doc-kit/coding-agent-anatomy.html) | 92.7 KB | `doc` + `editorial-paper` · 平铺 `ed-rows` 账本、护栏 `matrix`、增量 Token 图 |
+| **What Happens When You Type google.com?** | [how-the-web-works.html](https://yudawdev.github.io/html-doc-kit/how-the-web-works.html) | 86.7 KB | `doc` + `obsidian-signal` · 交互式 **`waterfall` 瀑布流**、平铺 `ed-rows`、冷热访问对比 |
 
 <details>
 <summary>展开查看 3 篇旗舰案例的 4 格视觉审片图</summary>
@@ -152,7 +152,7 @@ python3 tests/run_fixtures.py --with-qa
 - **插件清单**：根目录直接提供 `.claude-plugin/plugin.json`（Claude Code）与 `.cursor-plugin/plugin.json`（Cursor）。
 - **Agent Skill**：`skills/html-doc-kit/` 包含：
   - [`SKILL.md`](./skills/html-doc-kit/SKILL.md) — 指导 Agent 选择模板与主题、编写语义片段、执行 `--strict` 编译并复核 `--qa` 审片图的标准流程。
-  - [`CATALOG.md`](./skills/html-doc-kit/CATALOG.md) — 自动生成的目录与契约，涵盖 2 套模板、10 套视觉主题、17 个组件与 5 份迁移契约（通过 `python3 scripts/build_page.py --gen-catalog` 同步）。
+  - [`CATALOG.md`](./skills/html-doc-kit/CATALOG.md) — 自动生成的目录与契约，涵盖 2 套模板、10 套视觉主题、16 个活跃组件（+ 1 个遗留兼容）与 4 份迁移契约（通过 `python3 scripts/build_page.py --gen-catalog` 同步）。
 
 接入后，AI Coding Agent 会自动改写受控语义片段而非手写 CSS，按需套用 `--theme` 视觉皮肤，并在交付前跑通严格 Lint 与 4 格视觉 QA。
 

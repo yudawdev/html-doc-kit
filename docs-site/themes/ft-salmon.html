@@ -28,16 +28,16 @@
   --hero-grad: linear-gradient(180deg, #0a0b0e 0%, #303543 100%);
 
   /* Semantic tones */
-  --green: #059669;
+  --green: #047857;
   --green-bg: rgba(5, 150, 105, 0.075);
   --green-bd: rgba(5, 150, 105, 0.24);
-  --amber: #d97706;
+  --amber: #b45309;
   --amber-bg: rgba(217, 119, 6, 0.08);
   --amber-bd: rgba(217, 119, 6, 0.26);
   --red: #dc2626;
   --red-bg: rgba(220, 38, 38, 0.075);
   --red-bd: rgba(220, 38, 38, 0.24);
-  --blue: #2563eb;
+  --blue: #1d4ed8;
   --blue-bg: rgba(37, 99, 235, 0.075);
   --blue-bd: rgba(37, 99, 235, 0.24);
 
@@ -385,279 +385,11 @@ html[lang^="zh"] .callout p {
   }
 }
 
-/* component: chart */
-.chart-row {
-  margin-bottom: 18px;
-}
-.chart-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 16px 18px;
-  box-shadow: var(--shadow);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.chart-hd {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.chart-title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--ink);
-}
-.chart-sub {
-  font-family: var(--mono);
-  font-size: 11.5px;
-  color: var(--ink3);
-}
-.chart-stage {
-  position: relative;
-  width: 100%;
-  min-width: 0;
-}
-.chart-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.chart-grid-line {
-  stroke: var(--line);
-  stroke-dasharray: 3 3;
-  stroke-width: 1;
-}
-.chart-axis-text {
-  fill: var(--ink3);
-  font-family: var(--mono);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-}
-.chart-label-text {
-  fill: var(--ink2);
-  font-family: var(--sans);
-  font-size: 11.5px;
-}
-.chart-val-text {
-  fill: var(--ink);
-  font-family: var(--mono);
-  font-size: 11.5px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.chart-bar-rect,
-.chart-slice {
-  transition: opacity 0.15s ease-out, transform 0.15s ease-out;
-}
-.chart-interactive {
-  cursor: pointer;
-}
-.chart-stage.has-hover .chart-bar-rect:not(.is-hovered),
-.chart-stage.has-hover .chart-slice:not(.is-hovered) {
-  opacity: 0.42;
-}
-.chart-bar-rect.is-active,
-.chart-slice.is-active {
-  stroke: var(--ink);
-  stroke-width: 1.5;
-}
-
-/* Donut layout */
-.chart-donut-wrap {
-  display: grid;
-  grid-template-columns: 168px minmax(0, 1fr);
-  align-items: center;
-  gap: 18px;
-}
-.chart-donut-box {
-  position: relative;
-  width: 168px;
-  height: 168px;
-  margin: 0 auto;
-}
-.chart-donut-center {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  text-align: center;
-  padding: 24px;
-}
-.chart-donut-num {
-  font-family: var(--mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 1.15;
-}
-.chart-donut-lbl {
-  font-size: 11.5px;
-  color: var(--ink3);
-  margin-top: 3px;
-  max-width: 96px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.chart-legend {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-}
-.chart-legend-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 5px 8px;
-  border-radius: 7px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--ink);
-  font-size: 12.5px;
-  text-align: left;
-  width: 100%;
-  transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
-}
-.chart-legend-row.chart-interactive:hover,
-.chart-legend-row.is-hovered {
-  background: var(--subtle);
-}
-.chart-legend-row.is-active {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-}
-.chart-legend-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-.chart-legend-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 3px;
-  flex-shrink: 0;
-}
-.chart-legend-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--ink2);
-}
-.chart-legend-val {
-  font-family: var(--mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 12px;
-  color: var(--ink);
-  font-weight: 600;
-  white-space: nowrap;
-}
-.chart-legend-pct {
-  color: var(--ink3);
-  font-weight: 400;
-  margin-left: 5px;
-}
-
-/* Horizontal bar layout */
-.chart-hbar-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.chart-hbar-row {
-  display: grid;
-  grid-template-columns: minmax(110px, 210px) minmax(0, 1fr) minmax(48px, auto);
-  align-items: center;
-  gap: 10px;
-  font-size: 12.5px;
-}
-.chart-hbar-name {
-  color: var(--ink2);
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-.chart-hbar-track {
-  height: 10px;
-  border-radius: 999px;
-  background: var(--subtle);
-  overflow: hidden;
-  min-width: 0;
-}
-.chart-hbar-fill {
-  height: 100%;
-  border-radius: 999px;
-}
-.chart-hbar-num {
-  font-family: var(--mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ink);
-  text-align: right;
-  white-space: nowrap;
-}
-
-/* Tooltip */
-.chart-tip {
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  padding: 4px 9px;
-  border-radius: 7px;
-  background: var(--subtle);
-  border: 1px solid var(--line-strong);
-  color: var(--ink);
-  font-family: var(--mono);
-  font-variant-numeric: tabular-nums;
-  font-size: 11.5px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.12s ease-out;
-}
-.chart-tip.is-visible {
-  opacity: 1;
-}
-
-@media (max-width: 640px) {
-  .chart-donut-wrap {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .chart-hbar-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    row-gap: 5px;
-  }
-  .chart-hbar-name {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .chart-hbar-num {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .chart-hbar-track {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-}
-
 /* component: code */
 .code-box {
   background: var(--code-bg);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   overflow: hidden;
 }
 .code-bar {
@@ -681,7 +413,7 @@ html[lang^="zh"] .callout p {
   color: var(--code-fg);
   font-size: 11.5px;
   padding: 3px 9px;
-  border-radius: 6px;
+  border-radius: var(--radius-badge);
   cursor: pointer;
   transition: border-color 0.15s ease-out, color 0.15s ease-out;
 }
@@ -689,7 +421,7 @@ html[lang^="zh"] .callout p {
 .code-wrap {
   background: var(--code-bg);
   color: var(--code-fg);
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   padding: 14px 16px;
   font-family: var(--mono);
   font-size: 12px;
@@ -710,6 +442,9 @@ details.details-box {
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   overflow: hidden;
+}
+:where(.card, .chart-card, .table-wrap, .waterfall-box, .ed-col, .code-box, .callout, .tabs-box, .flow-row, .kpi-row, .grid-2, .grid-3, .step-list, .catalog-grid, details.details-box) + details.details-box {
+  margin-top: 16px;
 }
 details.details-box > summary {
   padding: 12px 16px;
@@ -792,7 +527,8 @@ details.details-box[open] > summary::after { transform: rotate(90deg); }
 .ed-row-hd {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   margin-bottom: 4px;
 }
 .ed-idx {
@@ -804,10 +540,21 @@ details.details-box[open] > summary::after { transform: rotate(90deg); }
   min-width: 18px;
 }
 .ed-row-title {
+  flex: 1 1 180px;
+  min-width: 0;
   font-size: 15px;
   font-weight: 650;
   color: var(--ink);
   line-height: 1.4;
+}
+.ed-tag {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .ed-row-body {
   font-size: 14px;
@@ -825,7 +572,7 @@ details.details-box[open] > summary::after { transform: rotate(90deg); }
   align-items: start;
 }
 .ed-quote {
-  border-left: 2px solid var(--accent);
+  border-left: 2px solid var(--line-strong);
   padding: 4px 0 4px 16px;
   font-size: 15.5px;
   line-height: 1.65;
@@ -845,6 +592,17 @@ details.details-box[open] > summary::after { transform: rotate(90deg); }
 
 @media (max-width: 820px) {
   .ed-split { grid-template-columns: 1fr; gap: 18px; }
+}
+@media (max-width: 640px) {
+  .ed-row-hd .ed-tag {
+    width: 100%;
+    margin-left: 0;
+    padding-left: 28px;
+    white-space: normal;
+  }
+  .ed-row-hd:has(.ed-idx) > :where(.pill, .dot-badge) {
+    margin-left: 28px;
+  }
 }
 
 /* component: hero */
@@ -1015,14 +773,22 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
   margin-top: 5px;
 }
 @media (max-width: 680px) {
+  .kpi-row:not(.editorial):not(.standalone) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+  }
   .kpi-row { gap: 14px; }
   .kpi {
     border-right: none;
     margin-right: 0;
-    padding: 0 0 12px;
+    padding: 0 0 10px;
     border-bottom: 1px solid var(--line);
   }
   .kpi:last-child { border-bottom: none; padding-bottom: 0; }
+  .kpi-row:not(.editorial):not(.standalone) .kpi:nth-last-child(2):nth-child(odd) {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
   .kpi-row.editorial .kpi { border-bottom: none; padding: 14px 0 0; }
 }
 
@@ -1043,7 +809,7 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
   font-weight: 700;
   letter-spacing: -0.025em;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 10px;
 }
 .sec-num {
@@ -1085,7 +851,7 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
   gap: 12px;
   align-items: center;
   padding: 10px 12px;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   border: 1px solid transparent;
   cursor: pointer;
   transition: background-color 0.15s ease-out, border-color 0.15s ease-out;
@@ -1130,9 +896,10 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
   background: var(--accent);
   transition: width 0.2s ease-out;
 }
-.wf-row[data-wf-tone="blue"] .wf-bar { background: var(--chart-2); }
-.wf-row[data-wf-tone="green"] .wf-bar { background: var(--chart-3); }
-.wf-row[data-wf-tone="amber"] .wf-bar { background: var(--chart-4); }
+.wf-row[data-wf-tone="blue"] .wf-bar { background: var(--blue); }
+.wf-row[data-wf-tone="green"] .wf-bar { background: var(--green); }
+.wf-row[data-wf-tone="amber"] .wf-bar { background: var(--amber); }
+.wf-row[data-wf-tone="red"] .wf-bar { background: var(--red); }
 .wf-row[data-wf-tone="accent"] .wf-bar { background: var(--accent); }
 .wf-dur {
   text-align: right;
@@ -1184,7 +951,7 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
 .wf-det-kv {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: var(--radius-badge);
   padding: 8px 10px;
 }
 .wf-det-kv span {
@@ -1316,6 +1083,9 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
 .tpl-doc-main {
   max-width: 860px;
 }
+.tpl-doc-main section[id] {
+  scroll-margin-top: 72px;
+}
 /* Suppress legacy top pill TOC inside doc main since sticky sidebar replaces it */
 .tpl-doc-main > .nav-pills[data-auto-toc] {
   display: none;
@@ -1335,7 +1105,7 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
   --subtle: #f6e3d3;
   --ink: #1a1816;
   --ink2: #4d453f;
-  --ink3: #7c7066;
+  --ink3: #635850;
   --line: #dec8b6;
   --line-strong: #1a1816;
   --topbar-bg: rgba(255, 241, 229, 0.9);
@@ -1453,8 +1223,10 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
 }
 
 [data-theme-preset="ft-salmon"] .card,
+[data-theme-preset="ft-salmon"] .chart-card,
+[data-theme-preset="ft-salmon"] .callout,
+[data-theme-preset="ft-salmon"] details.details-box,
 [data-theme-preset="ft-salmon"] .table-wrap:not(.matrix),
-[data-theme-preset="ft-salmon"] .inspector,
 [data-theme-preset="ft-salmon"] .catalog-item,
 [data-theme-preset="ft-salmon"] .waterfall-box {
   border-radius: 2px;
@@ -1482,45 +1254,46 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
       <header class="hero">
 <span class="eyebrow">BROWSER INTERNALS · 02</span>
 <h1>What Happens When You Type <em>google.com</em>?</h1>
-<p class="subtitle">Trace 71 ms from DNS to frame submission. Click any stage in the waterfall to inspect its protocol and latency budget.</p>
-<div class="kpi-row"><div class="kpi"><div class="kpi-num accent">71 ms</div><div class="kpi-lbl">Frame submitted</div></div>
-<div class="kpi"><div class="kpi-num ">54 ms</div><div class="kpi-lbl">Network budget</div></div>
-<div class="kpi"><div class="kpi-num ">15 ms</div><div class="kpi-lbl">Parse to paint</div></div>
-<div class="kpi"><div class="kpi-num ">2,000 µs</div><div class="kpi-lbl">Composite</div></div></div>
+<p class="subtitle">An illustrative 56 ms cold-cache HTTP/3 trace from DNS lookup to GPU frame commit. Click any waterfall bar to inspect its protocol metadata.</p>
+<div class="kpi-row">
+<div class="kpi"><div class="kpi-num accent">56 ms</div><div class="kpi-lbl">Cold first frame</div></div>
+<div class="kpi"><div class="kpi-num">75%</div><div class="kpi-lbl">Spent on network</div></div>
+<div class="kpi"><div class="kpi-num">16.67 ms</div><div class="kpi-lbl">60 Hz frame budget</div></div>
+</div>
 </header>
 <section id="s1" data-toc-title="Waterfall">
-<div class="sec-hd"><h2><span class="sec-num">01</span>Interactive timing waterfall</h2><span class="sec-note">Click any bar to inspect · 71 ms</span></div>
+<div class="sec-hd"><h2><span class="sec-num">01</span>Interactive timing waterfall</h2><span class="sec-note">Illustrative HTTP/3 trace · 56 ms total</span></div>
 <div class="waterfall-box" data-waterfall data-wf-unit="ms">
 <div class="wf-list">
-<div class="wf-row active" data-wf-start="0" data-wf-dur="14" data-wf-tone="blue" data-wf-proto="UDP / 53" data-wf-sub="OS &amp; Recursive DNS" data-wf-desc="The browser misses its local address cache and queries the recursive resolver for an edge IP for google.com."><div class="wf-label"><strong>DNS Lookup</strong><span>UDP/53 · Cache miss</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">14 ms</div></div>
-<div class="wf-row" data-wf-start="14" data-wf-dur="22" data-wf-tone="accent" data-wf-proto="TCP + TLS 1.3" data-wf-sub="Fallback Handshake" data-wf-desc="TCP establishes an h2 fallback while a cached Alt-Svc hint instructs the browser to race QUIC before sending the request."><div class="wf-label"><strong>TCP + TLS 1.3</strong><span>1-RTT Auth</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">22 ms</div></div>
-<div class="wf-row" data-wf-start="36" data-wf-dur="18" data-wf-tone="green" data-wf-proto="QUIC / HTTP/3" data-wf-sub="UDP Transport" data-wf-desc="A separate UDP connection negotiates h3 and streams the critical HTML document. HTTP/3 never runs inside TCP."><div class="wf-label"><strong>HTTP/3 Fetch</strong><span>QUIC · Document</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">18 ms</div></div>
-<div class="wf-row" data-wf-start="54" data-wf-dur="9" data-wf-tone="amber" data-wf-proto="HTML + CSSOM" data-wf-sub="Main Thread Parser" data-wf-desc="The HTML parser builds the DOM incrementally while render-blocking stylesheets resolve the CSSOM before style calc."><div class="wf-label"><strong>Parse &amp; CSSOM</strong><span>DOM + Styles</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">9 ms</div></div>
-<div class="wf-row" data-wf-start="63" data-wf-dur="6" data-wf-tone="blue" data-wf-proto="Layout + Paint" data-wf-sub="Blink + Raster" data-wf-desc="Layout computes box geometry, Paint records display lists, and raster workers turn paint ops into GPU tiles."><div class="wf-label"><strong>Layout &amp; Paint</strong><span>Geometry + Tiles</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">6 ms</div></div>
-<div class="wf-row" data-wf-start="69" data-wf-dur="2" data-wf-tone="green" data-wf-proto="GPU Compositor" data-wf-sub="Frame Commit" data-wf-desc="The compositor assembles visible rasterized tiles and submits the frame. Display scanout sits outside this 71 ms budget."><div class="wf-label"><strong>GPU Composite</strong><span>2,000 µs commit</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">2 ms</div></div>
+<div class="wf-row active" data-wf-start="0" data-wf-dur="14" data-wf-tone="blue" data-wf-proto="UDP / 53" data-wf-sub="OS &amp; Recursive DNS" data-wf-desc="The browser misses its local cache and queries the recursive resolver for an edge IP and HTTPS/SVCB record."><div class="wf-label"><strong>DNS Lookup</strong><span>UDP/53 · Cache miss</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">14 ms</div></div>
+<div class="wf-row" data-wf-start="14" data-wf-dur="18" data-wf-tone="accent" data-wf-proto="QUIC / TLS 1.3" data-wf-sub="UDP / 443 · Alt-Svc" data-wf-desc="A cached Alt-Svc hint launches QUIC 1-RTT immediately while TCP fallback races in parallel instead of adding both serially."><div class="wf-label"><strong>QUIC 1-RTT Handshake</strong><span>Alt-Svc · Races TCP</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">18 ms</div></div>
+<div class="wf-row" data-wf-start="32" data-wf-dur="10" data-wf-tone="green" data-wf-proto="HTTP/3" data-wf-sub="QUIC Stream" data-wf-desc="The winning QUIC connection streams the critical HTML document over UDP without TCP head-of-line blocking."><div class="wf-label"><strong>HTTP/3 HTML Fetch</strong><span>QUIC · Document</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">10 ms</div></div>
+<div class="wf-row" data-wf-start="42" data-wf-dur="8" data-wf-tone="amber" data-wf-proto="HTML + CSSOM" data-wf-sub="Main Thread Parser" data-wf-desc="The HTML parser builds the DOM incrementally while render-blocking stylesheets resolve the CSSOM before style calc."><div class="wf-label"><strong>Parse &amp; CSSOM</strong><span>DOM + Styles</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">8 ms</div></div>
+<div class="wf-row" data-wf-start="50" data-wf-dur="4" data-wf-tone="blue" data-wf-proto="Layout + Paint" data-wf-sub="Blink + Raster" data-wf-desc="Layout computes box geometry, Paint records display lists, and raster workers turn paint ops into GPU tiles."><div class="wf-label"><strong>Layout &amp; Paint</strong><span>Geometry + Tiles</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">4 ms</div></div>
+<div class="wf-row" data-wf-start="54" data-wf-dur="2" data-wf-tone="green" data-wf-proto="GPU Compositor" data-wf-sub="Frame Commit" data-wf-desc="The compositor assembles visible rasterized tiles and submits the frame; display scanout sits outside this budget."><div class="wf-label"><strong>GPU Composite</strong><span>2 ms commit</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">2 ms</div></div>
 </div>
 <div class="wf-detail" data-wf-detail></div>
 </div>
 </section>
 <section id="s2" data-toc-title="Critical path">
-<div class="sec-hd"><h2><span class="sec-num">02</span>Critical path breakdown</h2><span class="sec-note">3 serial stages · read top to bottom</span></div>
+<div class="sec-hd"><h2><span class="sec-num">02</span>Critical path breakdown</h2><span class="sec-note">3 phases · readable without clicking</span></div>
 <div class="ed-col">
-<div class="ed-hd"><span class="ed-kicker">STAGE BOTTLENECKS · 3</span><span class="ed-sub">Where latency hides from socket to GPU</span></div>
+<div class="ed-hd"><span class="ed-kicker">WHERE LATENCY HIDES · 3 PHASES</span><span class="ed-sub">Socket to GPU commit</span></div>
 <div class="ed-rows">
-<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">01</span><div class="ed-row-title">Network Handshake</div><span class="ed-tag">0–54 ms · ALPN h3</span></div><div class="ed-row-body">A cached Alt-Svc hint starts QUIC right away; race TCP as a fallback instead of paying both handshakes serially.</div></div>
-<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">02</span><div class="ed-row-title">Critical Rendering Path</div><span class="ed-tag">54–69 ms · 9 ms tree / 6 ms raster</span></div><div class="ed-row-body">Early HTML still leaves the viewport blank if a render-blocking stylesheet arrives late—fix CSSOM before tuning JS.</div></div>
-<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">03</span><div class="ed-row-title">GPU Compositing</div><span class="ed-tag">69–71 ms · 2 ms / 16.67 ms</span></div><div class="ed-row-body">A transform on an already rasterized layer skips layout and paint; a width change usually does not—check the frame trace.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">01</span><div class="ed-row-title">Network Setup &amp; Fetch</div><span class="ed-tag">0–42 ms · ALPN h3</span></div><div class="ed-row-body">DNS, QUIC 1-RTT, and HTML transfer consume 75% of the cold budget. Racing TCP in parallel avoids paying two serial handshakes.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">02</span><div class="ed-row-title">Critical Rendering Path</div><span class="ed-tag">42–54 ms · 8 ms CSSOM / 4 ms raster</span></div><div class="ed-row-body">Early HTML still leaves the viewport blank if a render-blocking stylesheet arrives late—fix CSS delivery before tuning JavaScript.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">03</span><div class="ed-row-title">GPU Compositing</div><span class="ed-tag">54–56 ms · 2 ms commit</span></div><div class="ed-row-body">A transform on an already rasterized layer skips layout and paint; a width change usually does not—check the frame trace.</div></div>
 </div>
 </div>
 </section>
-<section id="s3" data-toc-title="Budget">
-<div class="sec-hd"><h2><span class="sec-num">03</span>Where the clock went</h2><span class="sec-note">Network · 76%</span></div>
+<section id="s3" data-toc-title="Warm vs Cold">
+<div class="sec-hd"><h2><span class="sec-num">03</span>What actually cuts first-frame time</h2><span class="sec-note">Cold vs. warm connection reuse</span></div>
 <div class="kpi-row editorial">
-<div class="kpi"><div class="kpi-num accent">54 ms</div><div class="kpi-title">Network handshake</div><div class="kpi-desc">DNS, TLS 1.3 fallback, and QUIC delivery take 76% of the budget.</div></div>
-<div class="kpi"><div class="kpi-num">15 ms</div><div class="kpi-title">Parse to paint</div><div class="kpi-desc">Blocking CSSOM stalls first paint even when HTML arrives early.</div></div>
-<div class="kpi"><div class="kpi-num">2 ms</div><div class="kpi-title">GPU composite</div><div class="kpi-desc">Tile assembly fits comfortably inside a 16.67 ms 60 Hz frame.</div></div>
+<div class="kpi"><div class="kpi-num accent">24 ms</div><div class="kpi-title">Warm repeat visit (-57%)</div><div class="kpi-desc">Reusing cached DNS and an open QUIC connection leaves only HTML fetch (10 ms) plus render (14 ms).</div></div>
+<div class="kpi"><div class="kpi-num">32 ms</div><div class="kpi-title">Saved by connection reuse</div><div class="kpi-desc">Skipping recursive DNS (14 ms) and QUIC 1-RTT setup (18 ms) cuts 57% before touching any JavaScript.</div></div>
+<div class="kpi"><div class="kpi-num">14.7 ms</div><div class="kpi-title">Remaining 60 Hz headroom</div><div class="kpi-desc">At 2 ms GPU commit, compositing stays comfortably inside a 16.67 ms display frame interval.</div></div>
 </div>
-<div class="chart-card mt-14" data-chart="bar" data-chart-title="Serial stage budget" data-chart-unit="ms" data-chart-items='[{"label":"DNS","value":14},{"label":"TLS","value":22},{"label":"H3","value":18},{"label":"Parse","value":9},{"label":"Paint","value":6},{"label":"GPU","value":2}]'></div><details class="details-box"><summary>HTTP/3 and TLS 1.3 · simplified 1-RTT exchange</summary><div class="details-body"><div class="code-box" data-lang="text"><pre class="code-wrap">Client → Server  QUIC Initial: CRYPTO[ClientHello, SNI=google.com, ALPN=h3]
+<details class="details-box"><summary>HTTP/3 and TLS 1.3 · simplified 1-RTT exchange</summary><div class="details-body"><div class="code-box" data-lang="text"><pre class="code-wrap">Client → Server  QUIC Initial: CRYPTO[ClientHello, SNI=google.com, ALPN=h3]
 Server → Client  Initial: CRYPTO[ServerHello]
 Server → Client  Handshake: EncryptedExtensions(ALPN=h3),
                  Certificate, CertificateVerify, Finished
@@ -1973,14 +1746,46 @@ Server → Client  HEADERS (:status 200), DATA</pre></div></div></details>
 
     setActiveToc(tocSections[0].id);
 
+    Object.keys(tocLinkMap).forEach(function (secId) {
+      tocLinkMap[secId].forEach(function (a) {
+        a.addEventListener("click", function () { setActiveToc(secId); });
+      });
+    });
+
+    function syncScrollToc() {
+      var docEl = document.documentElement;
+      if (docEl.scrollHeight - window.innerHeight > 8 && window.scrollY + window.innerHeight >= docEl.scrollHeight - 24) {
+        for (var i = tocSections.length - 1; i >= 0; i -= 1) {
+          if (!tocSections[i].classList.contains("is-hidden")) {
+            setActiveToc(tocSections[i].id);
+            return;
+          }
+        }
+      }
+      var currentId = null;
+      for (var j = 0; j < tocSections.length; j += 1) {
+        if (tocSections[j].classList.contains("is-hidden")) continue;
+        if (tocSections[j].getBoundingClientRect().top <= 140) {
+          currentId = tocSections[j].id;
+        }
+      }
+      if (currentId) setActiveToc(currentId);
+    }
+
     if (typeof IntersectionObserver !== "undefined") {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) setActiveToc(entry.target.id);
         });
+        syncScrollToc();
       }, { rootMargin: "-18% 0px -68% 0px", threshold: 0 });
       tocSections.forEach(function (sec) { io.observe(sec); });
     }
+    window.addEventListener("scroll", syncScrollToc, { passive: true });
+    window.addEventListener("hashchange", function () {
+      var h = (window.location.hash || "").slice(1);
+      if (h && tocLinkMap[h]) setActiveToc(h);
+    });
   }
 
   var progressBar = document.querySelector("[data-read-progress]");
@@ -2090,7 +1895,10 @@ Server → Client  HEADERS (:status 200), DATA</pre></div></div></details>
         var it = itemMap[id];
         if (!it) return;
         var meta = [it.cat, it.fit].filter(Boolean).join(" · ");
-        lines.push((idx + 1) + ". " + it.label + (meta ? T.metaOpen + meta + T.metaClose : "") + (it.url ? " — " + it.url : ""));
+        var line = (idx + 1) + ". " + it.label + (meta ? T.metaOpen + meta + T.metaClose : "");
+        if (it.desc) line += ": " + it.desc;
+        if (it.url) line += " — " + it.url;
+        lines.push(line);
       });
       return lines.join("\n");
     }
@@ -2103,16 +1911,43 @@ Server → Client  HEADERS (:status 200), DATA</pre></div></div></details>
       });
     }
 
+    var lastFocusedBeforeModal = null;
+
+    function openCompareModal() {
+      if (pickedOrder.length === 0) return;
+      lastFocusedBeforeModal = document.activeElement;
+      renderCompareTable();
+      backdrop.classList.add("is-open");
+      closeBtn.focus();
+    }
+
+    function closeCompareModal() {
+      if (!backdrop.classList.contains("is-open")) return;
+      backdrop.classList.remove("is-open");
+      if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function") {
+        lastFocusedBeforeModal.focus();
+      }
+      lastFocusedBeforeModal = null;
+    }
+
     function renderCompareTable() {
       while (modalBody.firstChild) modalBody.removeChild(modalBody.firstChild);
       var table = document.createElement("table");
       table.className = "compare-table";
       var tbody = document.createElement("tbody");
 
+      var anyFit = pickedOrder.some(function (id) {
+        return itemMap[id] && itemMap[id].fit && itemMap[id].fit.trim().length > 0;
+      });
+
       var rows = [
         { label: T.rowProject, render: function (it) { var s = document.createElement("strong"); s.textContent = it.label; return s; } },
-        { label: T.rowCategory, render: function (it) { var s = document.createElement("span"); s.className = "dot-badge accent"; s.textContent = it.cat || "—"; return s; } },
-        { label: T.rowFit, render: function (it) { return document.createTextNode(it.fit || "—"); } },
+        { label: T.rowCategory, render: function (it) { var s = document.createElement("span"); s.className = "dot-badge"; s.textContent = it.cat || "—"; return s; } }
+      ];
+      if (anyFit) {
+        rows.push({ label: T.rowFit, render: function (it) { return document.createTextNode(it.fit || "—"); } });
+      }
+      rows.push(
         { label: T.rowDesc, render: function (it) { return document.createTextNode(it.desc || "—"); } },
         {
           label: T.rowLink,
@@ -2126,7 +1961,7 @@ Server → Client  HEADERS (:status 200), DATA</pre></div></div></details>
             return a;
           }
         }
-      ];
+      );
 
       rows.forEach(function (r) {
         var tr = document.createElement("tr");
@@ -2184,8 +2019,11 @@ Server → Client  HEADERS (:status 200), DATA</pre></div></div></details>
         openBtn.disabled = pickedOrder.length < 2;
       }
 
-      tray.classList.toggle("is-visible", pickedOrder.length > 0);
-      if (pickedOrder.length === 0) backdrop.classList.remove("is-open");
+      var visible = pickedOrder.length > 0;
+      tray.classList.toggle("is-visible", visible);
+      tray.setAttribute("aria-hidden", String(!visible));
+      document.body.classList.toggle("has-compare-tray", visible);
+      if (!visible) closeCompareModal();
     }
 
     function togglePick(id) {
@@ -2200,11 +2038,7 @@ Server → Client  HEADERS (:status 200), DATA</pre></div></div></details>
     }
 
     if (openBtn) {
-      openBtn.addEventListener("click", function () {
-        if (pickedOrder.length === 0) return;
-        renderCompareTable();
-        backdrop.classList.add("is-open");
-      });
+      openBtn.addEventListener("click", openCompareModal);
     }
     if (copyBtn) {
       copyBtn.addEventListener("click", function () {
@@ -2217,18 +2051,32 @@ Server → Client  HEADERS (:status 200), DATA</pre></div></div></details>
         syncTray();
       });
     }
-    closeBtn.addEventListener("click", function () {
-      backdrop.classList.remove("is-open");
-    });
+    closeBtn.addEventListener("click", closeCompareModal);
     backdrop.addEventListener("click", function (e) {
-      if (e.target === backdrop) backdrop.classList.remove("is-open");
+      if (e.target === backdrop) closeCompareModal();
     });
     modalCopyBtn.addEventListener("click", function () {
       flashCopied(modalCopyBtn, T.copyPromptModal);
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && backdrop.classList.contains("is-open")) {
-        backdrop.classList.remove("is-open");
+      if (!backdrop.classList.contains("is-open")) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeCompareModal();
+      } else if (e.key === "Tab") {
+        var focusables = Array.prototype.slice.call(
+          modal.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        );
+        if (focusables.length === 0) return;
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     });
 
@@ -2249,13 +2097,27 @@ Server → Client  HEADERS (:status 200), DATA</pre></div></div></details>
     ];
     var TONE_COLOR = {
       accent: "var(--accent)",
-      blue: "var(--chart-2)",
-      green: "var(--chart-3)",
-      amber: "var(--chart-4)",
+      blue: "var(--blue)",
+      green: "var(--green)",
+      amber: "var(--amber)",
       purple: "var(--chart-5)",
       slate: "var(--chart-6)",
       red: "var(--red)"
     };
+
+    function formatNum(v) {
+      return Number.isFinite(v) ? v.toLocaleString("en-US", { maximumFractionDigits: 20 }) : String(v);
+    }
+
+    function formatUnitVal(v, u) {
+      var num = formatNum(v);
+      if (!u) return num;
+      var outUnit = u;
+      if (v === 1 && /^(?:projects|tokens|items|stages|turns|pages|themes|components|layers|rows|cards|steps|checks|errors|warnings|tools|models|services|requests)$/i.test(u)) {
+        outUnit = u.slice(0, -1);
+      }
+      return num + " " + outUnit;
+    }
 
     function svgEl(tag, attrs) {
       var el = document.createElementNS(SVG_NS, tag);
@@ -2281,13 +2143,15 @@ Server → Client  HEADERS (:status 200), DATA</pre></div></div></details>
 
     function niceMax(rawMax) {
       if (rawMax <= 4) return 4;
-      if (rawMax <= 6) return 6;
       if (rawMax <= 8) return 8;
-      if (rawMax <= 10) return 10;
-      var mag = Math.pow(10, Math.floor(Math.log(rawMax) / Math.LN10));
-      var norm = rawMax / mag;
-      var step = norm <= 2 ? 2 : (norm <= 5 ? 5 : 10);
-      return Math.ceil(rawMax / (step * mag / 2)) * (step * mag / 2);
+      if (rawMax <= 12) return 12;
+      if (rawMax <= 16) return 16;
+      if (rawMax <= 20) return 20;
+      if (rawMax <= 24) return 24;
+      var step = Math.ceil(rawMax / 4);
+      var mag = Math.pow(10, Math.floor(Math.log(step) / Math.LN10));
+      var niceStep = Math.ceil(step / (mag / 2)) * (mag / 2);
+      return niceStep * 4;
     }
 
     chartCards.forEach(function (card) {
@@ -2300,16 +2164,24 @@ Server → Client  HEADERS (:status 200), DATA</pre></div></div></details>
       try {
         items = JSON.parse(card.getAttribute("data-chart-items") || "[]");
       } catch (e) {
+        card.setAttribute("data-chart-error", "invalid-json");
+        if (typeof console !== "undefined" && console.error) {
+          console.error("[html-doc-kit] Invalid data-chart-items JSON:", e);
+        }
         return;
       }
-      if (!Array.isArray(items) || items.length === 0) return;
+      if (!Array.isArray(items) || items.length === 0) {
+        card.setAttribute("data-chart-error", "empty-items");
+        return;
+      }
 
       var total = items.reduce(function (acc, it) { return acc + (Number(it.value) || 0); }, 0);
       var maxVal = items.reduce(function (m, it) { return Math.max(m, Number(it.value) || 0); }, 0);
 
       while (card.firstChild) card.removeChild(card.firstChild);
 
-      if (title || sub) {
+      var hdSub = sub || (type === "bar" && unit ? unit : "");
+      if (title || hdSub) {
         var hd = document.createElement("div");
         hd.className = "chart-hd";
         if (title) {
@@ -2318,10 +2190,10 @@ Server → Client  HEADERS (:status 200), DATA</pre></div></div></details>
           h.textContent = title;
           hd.appendChild(h);
         }
-        if (sub) {
+        if (hdSub) {
           var sp = document.createElement("span");
           sp.className = "chart-sub";
-          sp.textContent = sub;
+          sp.textContent = hdSub;
           hd.appendChild(sp);
         }
         card.appendChild(hd);
@@ -2402,7 +2274,7 @@ Server → Client  HEADERS (:status 200), DATA</pre></div></div></details>
           rect.addEventListener("mouseenter", function () {
             stage.classList.add("has-hover");
             rect.classList.add("is-hovered");
-            tip.textContent = it.label + " · " + val + (unit ? " " + unit : "") + " (" + pct + "%)";
+            tip.textContent = it.label + " · " + formatUnitVal(val, unit) + " (" + pct + "%)";
             tip.classList.add("is-visible");
           });
           rect.addEventListener("mouseleave", function () {
@@ -2414,7 +2286,7 @@ Server → Client  HEADERS (:status 200), DATA</pre></div></div></details>
           svg.appendChild(rect);
 
           var vTxt = svgEl("text", { class: "chart-val-text", x: cx, y: by - 6, "text-anchor": "middle" });
-          vTxt.textContent = String(val);
+          vTxt.textContent = formatNum(val);
           svg.appendChild(vTxt);
 
           var xTxt = svgEl("text", { class: "chart-label-text", x: cx, y: H - 10, "text-anchor": "middle" });
@@ -2560,7 +2432,7 @@ Server → Client  HEADERS (:status 200), DATA</pre></div></div></details>
           trk.appendChild(fill);
           var numEl = document.createElement("span");
           numEl.className = "chart-hbar-num";
-          numEl.textContent = val + (unit ? " " + unit : "");
+          numEl.textContent = formatUnitVal(val, unit);
           hRow.appendChild(nEl);
           hRow.appendChild(trk);
           hRow.appendChild(numEl);

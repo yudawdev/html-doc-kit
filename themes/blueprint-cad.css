@@ -26,7 +26,10 @@
   --grid-minor: rgba(29, 78, 216, 0.06);
   --grid-major: rgba(29, 78, 216, 0.14);
 
+  --green: #047857;
   --amber: #b45309;
+  --red: #b91c1c;
+  --blue: #1d4ed8;
   --chart-1: #1d4ed8;
   --chart-2: #0284c7;
   --chart-3: #b45309;
@@ -56,7 +59,10 @@
   --grid-minor: rgba(125, 211, 252, 0.08);
   --grid-major: rgba(125, 211, 252, 0.18);
 
+  --green: #34d399;
   --amber: #fcd34d;
+  --red: #f87171;
+  --blue: #60a5fa;
   --chart-1: #38bdf8;
   --chart-2: #fcd34d;
   --chart-3: #6ee7b7;
@@ -116,7 +122,9 @@
 }
 
 [data-theme-preset="blueprint-cad"] .card,
-[data-theme-preset="blueprint-cad"] .inspector,
+[data-theme-preset="blueprint-cad"] .chart-card,
+[data-theme-preset="blueprint-cad"] .callout,
+[data-theme-preset="blueprint-cad"] .tabs-box:not(.tabs-line),
 [data-theme-preset="blueprint-cad"] .table-wrap:not(.matrix),
 [data-theme-preset="blueprint-cad"] .catalog-item,
 [data-theme-preset="blueprint-cad"] .waterfall-box,
@@ -128,6 +136,8 @@
   box-shadow: none;
 }
 
-[data-theme-preset="blueprint-cad"] .kpi {
-  border-right-style: dashed;
+@media (min-width: 681px) {
+  [data-theme-preset="blueprint-cad"] .kpi-row:not(.editorial):not(.standalone) .kpi:not(:last-child) {
+    border-right-style: dashed;
+  }
 }

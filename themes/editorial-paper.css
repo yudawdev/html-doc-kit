@@ -11,7 +11,7 @@
   --subtle: #efe9dc;
   --ink: #161412;
   --ink2: #4a453e;
-  --ink3: #7d7569;
+  --ink3: #665f55;
   --line: #dcd4c6;
   --line-strong: #161412;
   --topbar-bg: rgba(247, 243, 235, 0.88);
@@ -58,6 +58,10 @@
   --green: #49b896;
   --amber: #e3a249;
   --blue: #74a4e8;
+  --chart-1: #ea6542;
+  --chart-2: #74a4e8;
+  --chart-3: #49b896;
+  --chart-4: #e3a249;
 }
 
 /* Archival paper grain */
@@ -142,7 +146,10 @@
 }
 
 [data-theme-preset="editorial-paper"] .card,
-[data-theme-preset="editorial-paper"] .inspector,
+[data-theme-preset="editorial-paper"] .chart-card,
+[data-theme-preset="editorial-paper"] .callout,
+[data-theme-preset="editorial-paper"] .tabs-box:not(.tabs-line),
+[data-theme-preset="editorial-paper"] details.details-box,
 [data-theme-preset="editorial-paper"] .table-wrap:not(.matrix),
 [data-theme-preset="editorial-paper"] .catalog-item,
 [data-theme-preset="editorial-paper"] .waterfall-box {

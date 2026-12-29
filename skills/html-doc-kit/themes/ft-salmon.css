@@ -11,7 +11,7 @@
   --subtle: #f6e3d3;
   --ink: #1a1816;
   --ink2: #4d453f;
-  --ink3: #7c7066;
+  --ink3: #635850;
   --line: #dec8b6;
   --line-strong: #1a1816;
   --topbar-bg: rgba(255, 241, 229, 0.9);
@@ -129,8 +129,10 @@
 }
 
 [data-theme-preset="ft-salmon"] .card,
+[data-theme-preset="ft-salmon"] .chart-card,
+[data-theme-preset="ft-salmon"] .callout,
+[data-theme-preset="ft-salmon"] details.details-box,
 [data-theme-preset="ft-salmon"] .table-wrap:not(.matrix),
-[data-theme-preset="ft-salmon"] .inspector,
 [data-theme-preset="ft-salmon"] .catalog-item,
 [data-theme-preset="ft-salmon"] .waterfall-box {
   border-radius: 2px;

@@ -196,6 +196,23 @@ try {
       const firstWf = box.querySelector('.wf-row');
       if (firstWf) firstWf.click();
     });
+    // Empty chart / invalid JSON check + box border collision check (<8px)
+    document.querySelectorAll('.chart-card[data-chart]').forEach((c, idx) => {
+      if (c.getAttribute('data-chart-error') || !c.querySelector('svg, .chart-hbar-list')) {
+        errs.push(`Chart #${idx} failed to render (error=${c.getAttribute('data-chart-error') || 'empty'})`);
+      }
+    });
+    const boxSel = '.card, .chart-card, .table-wrap:not(.matrix), .waterfall-box, details.details-box, .callout, .code-box, .tabs-box:not(.tabs-line)';
+    document.querySelectorAll(boxSel).forEach((el) => {
+      const prev = el.previousElementSibling;
+      if (!prev || !prev.matches(boxSel)) return;
+      const r1 = prev.getBoundingClientRect();
+      const r2 = el.getBoundingClientRect();
+      const horizOverlap = Math.min(r1.right, r2.right) > Math.max(r1.left, r2.left) + 4;
+      if (r1.height > 0 && r2.height > 0 && horizOverlap && r2.top - r1.bottom < 8) {
+        errs.push(`Box border collision (<8px gap): ${prev.className.split(' ')[0]} -> ${el.className.split(' ')[0]} (${Math.round(r2.top - r1.bottom)}px)`);
+      }
+    });
     return Array.from(new Set(errs));
   });
   for (const ie of interactiveErrors) errors.push(ie);
@@ -288,6 +305,14 @@ try {
         }
       }
       btns[0].click();
+    });
+    document.querySelectorAll('.flow-node').forEach((el, idx) => {
+      const h = el.getBoundingClientRect().height;
+      const children = Array.from(el.children);
+      const contentH = children.reduce((acc, c) => acc + c.getBoundingClientRect().height, 0);
+      if (h > 130 && contentH / h < 0.45) {
+        errs.push(`Mobile .flow-node #${idx} dead-whitespace bloat (${Math.round(h)}px, content ${Math.round(contentH)}px)`);
+      }
     });
     return errs;
   });

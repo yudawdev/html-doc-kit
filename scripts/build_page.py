@@ -86,6 +86,63 @@ def load_known_css_tokens() -> set[str]:
     return tokens
 
 
+CSS_CLASS_DEF_RE = re.compile(r"(?<![0-9])\.([a-zA-Z][a-zA-Z0-9_-]*)")
+CSS_URL_STRIP_RE = re.compile(r"url\([^)]*\)", re.I)
+CSS_COMMENT_STRIP_RE = re.compile(r"/\*.*?\*/", re.S)
+CSS_DECL_STRIP_RE = re.compile(r"\{[^{}]*\}")
+
+
+def _extract_selector_classes(css_text: str) -> set[str]:
+    cleaned = CSS_URL_STRIP_RE.sub("", CSS_COMMENT_STRIP_RE.sub("", css_text))
+    # Strip string literals & leaf declaration blocks (those containing ':' and no nested '{')
+    cleaned = re.sub(r'"[^"]*"|\'[^\']*\'', "", cleaned)
+    # Replace only leaf rule bodies `{ ... }` (no nested braces) so @media selectors are preserved
+    selectors_only = re.sub(r"\{[^{}]*\}", " ", cleaned)
+    return set(CSS_CLASS_DEF_RE.findall(selectors_only))
+
+
+def load_known_css_classes() -> set[str]:
+    classes: set[str] = {
+        "active", "is-active", "is-hidden", "is-open", "is-visible",
+        "is-picked", "is-recommended", "highlight",
+        "accent", "green", "amber", "red", "blue", "modal",
+    }
+    sources = [TOKENS_CSS, *COMPONENTS_DIR.glob("*.css"), *THEMES_DIR.glob("*.css")]
+    for p in sources:
+        if not p.is_file():
+            continue
+        classes.update(_extract_selector_classes(p.read_text(encoding="utf-8")))
+    for p in TEMPLATES_DIR.glob("*.html"):
+        raw = p.read_text(encoding="utf-8")
+        m = re.search(r"<style>(.*?)</style>", raw, re.S | re.I)
+        if m:
+            classes.update(_extract_selector_classes(m.group(1)))
+    return classes
+
+
+def _normalize_kpi_num(text: str) -> str:
+    s = re.sub(r"\s+", " ", text).strip().lower()
+    if not s:
+        return ""
+    def _fmt_exact(num: float) -> str:
+        out = f"{num:.6f}".rstrip("0").rstrip(".")
+        return out or "0"
+    m_us = re.fullmatch(r"(\d[\d,]*(?:\.\d+)?)\s*(?:µs|us)", s)
+    if m_us:
+        val = float(m_us.group(1).replace(",", "")) / 1000.0
+        return f"{_fmt_exact(val)} ms"
+    m_k = re.fullmatch(r"(\d+(?:\.\d+)?)k", s)
+    if m_k:
+        val = float(m_k.group(1)) * 1000.0
+        return _fmt_exact(val)
+    m_num = re.fullmatch(r"(\d[\d,]*(?:\.\d+)?)\s*(ms|s|%|px)?", s)
+    if m_num:
+        val = float(m_num.group(1).replace(",", ""))
+        unit = m_num.group(2) or ""
+        return f"{_fmt_exact(val)}{(' ' + unit) if unit else ''}"
+    return s
+
+
 class FragmentAuditParser(HTMLParser):
     """Single-pass stdlib DOM auditor for density, self-containment, and token hygiene."""
 
@@ -94,9 +151,11 @@ class FragmentAuditParser(HTMLParser):
         "input", "link", "meta", "param", "source", "track", "wbr",
     }
 
-    def __init__(self, known_tokens: set[str]) -> None:
+    def __init__(self, known_tokens: set[str], known_classes: set[str] | None = None, template_name: str = "doc") -> None:
         super().__init__(convert_charrefs=True)
         self.known_tokens = known_tokens
+        self.known_classes = known_classes or set()
+        self.template_name = template_name
         self.warnings: list[str] = []
         self.stack: list[tuple[str, set[str], dict[str, str | None]]] = []
         self.in_svg = 0
@@ -129,6 +188,16 @@ class FragmentAuditParser(HTMLParser):
         self.tbody_stack: list[dict[str, object]] = []
         self.badge_spam_tables: list[tuple[int, int]] = []
         self.inspector_count = 0
+        self.unknown_classes: set[str] = set()
+        self.auto_toc_count = 0
+        self.declared_facets: dict[str, set[str]] = {}
+        self.cur_facet_group: str | None = None
+        self.item_facets: list[str] = []
+        self.declared_ids: set[str] = set()
+        self.preset_refs: list[tuple[str, list[str]]] = []
+        self.chart_errors: list[str] = []
+        self.kpi_row_values: list[set[str]] = []
+        self.cur_kpi_num_chunks: list[str] | None = None
 
     @staticmethod
     def _is_truthy_attr(attr_map: dict[str, str | None], name: str) -> bool:
@@ -225,10 +294,60 @@ class FragmentAuditParser(HTMLParser):
             self.tbody_stack
             and self.in_thead_tfoot == 0
             and self.tbody_stack[-1]["cur_row_in_progress"]
-            and ("pill" in classes or "dot-badge" in classes)
+            and ("pill" in classes or "dot-badge" in classes or "m-dot" in classes)
             and bool(classes & SEMANTIC_BADGE_COLORS)
         ):
             self.tbody_stack[-1]["cur_row_has_colored"] = True
+
+        if self.in_svg == 0 and self.known_classes:
+            for c in classes:
+                if c not in self.known_classes:
+                    self.unknown_classes.add(c)
+
+        if "data-auto-toc" in attr_map:
+            self.auto_toc_count += 1
+
+        if "data-facet-group" in attr_map:
+            g = (attr_map.get("data-facet-group") or "").strip().lower()
+            if g:
+                self.declared_facets.setdefault(g, set())
+                self.cur_facet_group = g
+        if "data-facet-value" in attr_map and self.cur_facet_group:
+            v = (attr_map.get("data-facet-value") or "").strip().lower()
+            if v and v != "all":
+                self.declared_facets.setdefault(self.cur_facet_group, set()).add(v)
+        if "data-facets" in attr_map:
+            self.item_facets.append((attr_map.get("data-facets") or "").strip())
+        for id_attr in ("data-pick-id", "data-item-id"):
+            val_id = (attr_map.get(id_attr) or "").strip()
+            if val_id:
+                self.declared_ids.add(val_id)
+        if "data-preset-ids" in attr_map:
+            raw_ids = (attr_map.get("data-preset-ids") or "").strip()
+            refs = [x.strip() for x in raw_ids.split(",") if x.strip()]
+            if refs:
+                self.preset_refs.append((attr_map.get("data-preset") or "preset", refs))
+        if "data-chart" in attr_map:
+            raw_items = attr_map.get("data-chart-items") or ""
+            def _reject_const(c: str) -> object:
+                raise ValueError(f"Non-standard JSON constant {c}")
+            try:
+                parsed = json.loads(raw_items, parse_constant=_reject_const)
+                if not isinstance(parsed, list) or len(parsed) == 0:
+                    self.chart_errors.append("data-chart-items must be a non-empty JSON array")
+                else:
+                    for it in parsed:
+                        if (
+                            not isinstance(it, dict)
+                            or not isinstance(it.get("label"), str)
+                            or not it["label"].strip()
+                            or isinstance(it.get("value"), bool)
+                            or not isinstance(it.get("value"), (int, float))
+                        ):
+                            self.chart_errors.append("each data-chart-items entry requires non-empty string 'label' and numeric 'value'")
+                            break
+            except Exception:
+                self.chart_errors.append("invalid JSON in data-chart-items")
 
         if t == "svg":
             self.in_svg += 1
@@ -292,8 +411,11 @@ class FragmentAuditParser(HTMLParser):
         if "kpi-row" in classes:
             self.kpi_row_total += 1
             self.kpi_row_stack.append(0)
+            self.kpi_row_values.append(set())
         elif "kpi" in classes and self.kpi_row_stack:
             self.kpi_row_stack[-1] += 1
+        elif "kpi-num" in classes and self.kpi_row_values:
+            self.cur_kpi_num_chunks = []
 
         if ("inspector" in classes or "data-inspector" in attr_map) and not self._is_truthy_attr(attr_map, "data-allow-inspector"):
             self.inspector_count += 1
@@ -329,6 +451,8 @@ class FragmentAuditParser(HTMLParser):
     def handle_data(self, data: str) -> None:
         if self.in_svg > 0:
             return
+        if self.cur_kpi_num_chunks is not None:
+            self.cur_kpi_num_chunks.append(data)
         if self.in_sec_h2 and self.section_stack and self.section_stack[-1][2] is not None:
             self.section_stack[-1][2].append(data)
         if self.open_details_stack and self.in_pre == 0:
@@ -381,8 +505,17 @@ class FragmentAuditParser(HTMLParser):
                     tb["colored_rows"] = int(tb["colored_rows"]) + 1
             n_rows = int(tb["rows"])
             colored_rows = int(tb["colored_rows"])
-            if not tb["skip"] and n_rows >= 4 and colored_rows == n_rows:
+            if not tb["skip"] and n_rows >= 3 and (colored_rows / n_rows) >= 0.75:
                 self.badge_spam_tables.append((n_rows, colored_rows))
+
+        if "data-facet-group" in matched_attrs:
+            self.cur_facet_group = None
+
+        if "kpi-num" in matched_classes and self.cur_kpi_num_chunks is not None:
+            norm = _normalize_kpi_num("".join(self.cur_kpi_num_chunks))
+            if norm and self.kpi_row_values:
+                self.kpi_row_values[-1].add(norm)
+            self.cur_kpi_num_chunks = None
 
         if "kpi-row" in matched_classes and self.kpi_row_stack:
             kpi_count = self.kpi_row_stack.pop()
@@ -474,6 +607,73 @@ class FragmentAuditParser(HTMLParser):
             out.append(
                 f"Hidden click-through stepper (deprecated .inspector): {self.inspector_count} .inspector box(es) hide readable prose behind Previous/Next clicks; lay out stages flat with .ed-rows or .table-wrap.matrix (pass data-allow-inspector only for legacy compatibility)."
             )
+        if self.unknown_classes:
+            sample = ", ".join(f".{c}" for c in sorted(self.unknown_classes)[:6])
+            out.append(
+                f"Unknown CSS class(es) not registered in tokens/components/themes ({len(self.unknown_classes)}: {sample}); use verified classes from CATALOG.md."
+            )
+        if self.auto_toc_count > 0 and self.template_name in ("doc", "map"):
+            out.append(
+                f"Duplicate [data-auto-toc]: template '{self.template_name}' already renders a sticky sidebar TOC; remove manual <nav data-auto-toc> from fragment."
+            )
+        if self.chart_errors:
+            out.append(f"Chart config error: {'; '.join(dict.fromkeys(self.chart_errors))}.")
+        # Validate data-facets syntax & declared facet groups
+        malformed_facets: list[str] = []
+        unknown_facet_vals: list[str] = []
+        for raw in self.item_facets:
+            if not raw:
+                continue
+            for part in raw.split(","):
+                p = part.strip()
+                if not p or ":" not in p:
+                    malformed_facets.append(raw[:48])
+                    continue
+                k, v = p.split(":", 1)
+                k = k.strip().lower()
+                v = v.strip().lower()
+                if not k or not v or re.search(r"\s+\S+:", v):
+                    malformed_facets.append(raw[:48])
+                    continue
+                toks = v.split("|")
+                if any(not tok.strip() for tok in toks):
+                    malformed_facets.append(raw[:48])
+                    continue
+                if self.declared_facets:
+                    if k not in self.declared_facets:
+                        unknown_facet_vals.append(f"{k}:{v}")
+                    else:
+                        for tok in toks:
+                            tok = tok.strip()
+                            if tok not in self.declared_facets[k]:
+                                unknown_facet_vals.append(f"{k}:{tok}")
+        if malformed_facets:
+            out.append(
+                f"Malformed data-facets (use comma-separated 'k:v1|v2,k2:v3', not spaces): {', '.join(list(dict.fromkeys(malformed_facets))[:3])}."
+            )
+        if unknown_facet_vals:
+            out.append(
+                f"Undeclared data-facets value(s) not matching any [data-facet-group]/[data-facet-value]: {', '.join(list(dict.fromkeys(unknown_facet_vals))[:4])}."
+            )
+        missing_preset_ids: list[str] = []
+        if self.preset_refs:
+            for pname, refs in self.preset_refs:
+                for rid in refs:
+                    if rid not in self.declared_ids:
+                        missing_preset_ids.append(f"{pname}->{rid}")
+        if missing_preset_ids:
+            out.append(
+                f"Preset references unknown data-pick-id/data-item-id: {', '.join(missing_preset_ids[:4])}."
+            )
+        if len(self.kpi_row_values) >= 2:
+            for i in range(len(self.kpi_row_values)):
+                for j in range(i + 1, len(self.kpi_row_values)):
+                    overlap = sorted(self.kpi_row_values[i] & self.kpi_row_values[j])
+                    if len(overlap) >= 2:
+                        out.append(
+                            f"Redundant KPI repetition across sections ({', '.join(overlap[:4])}); say each metric once instead of repeating Hero KPIs in body sections."
+                        )
+                        break
         if self.bloated_kpi_rows or self.kpi_row_total > MAX_KPI_ROWS_PER_PAGE:
             parts: list[str] = []
             if self.bloated_kpi_rows:
@@ -511,6 +711,7 @@ def parse_component_meta(path: Path) -> dict[str, object]:
     raw = path.read_text(encoding="utf-8")
     m = CSS_HEADER_RE.match(raw)
     summary = ""
+    status = "active"
     triggers: list[str] = []
     example = ""
     body = raw
@@ -520,12 +721,15 @@ def parse_component_meta(path: Path) -> dict[str, object]:
             s = line.strip()
             if s.startswith("@summary "):
                 summary = s[len("@summary "):].strip()
+            elif s.startswith("@status "):
+                status = s[len("@status "):].strip().lower()
             elif s.startswith("@triggers "):
                 triggers = [t.strip() for t in s[len("@triggers "):].split(",") if t.strip()]
             elif s.startswith("@example "):
                 example = s[len("@example "):].strip()
     return {
         "name": path.stem,
+        "status": status,
         "summary": summary or "(no summary)",
         "triggers": triggers,
         "example": example,
@@ -787,7 +991,7 @@ def lint_fragment(
     if inline_styles > 8:
         warnings.append(f"Found {inline_styles} inline style= attributes; prefer component classes from CATALOG.md.")
 
-    auditor = FragmentAuditParser(load_known_css_tokens())
+    auditor = FragmentAuditParser(load_known_css_tokens(), load_known_css_classes(), template_name)
     auditor.feed(body)
     warnings.extend(auditor.build_warnings())
 
@@ -921,35 +1125,58 @@ def build_one(
     js_code = CORE_JS.read_text(encoding="utf-8").strip()
 
     tpl_html = templates[template_name]["html"]
-    rendered = (
-        tpl_html
-        .replace("{{title}}", html.escape(title))
-        .replace("{{lang}}", html.escape(lang))
-        .replace("{{accent}}", html.escape(accent))
-        .replace("{{theme_key}}", html.escape(theme_key))
-        .replace("{{theme_preset}}", html.escape(theme_preset))
-        .replace("{{default_mode}}", html.escape(default_mode))
-        .replace("{{eyebrow_meta}}", html.escape(eyebrow_meta))
-        .replace("{{toc_heading}}", html.escape(strings["toc_heading"]))
-        .replace("{{theme_label}}", html.escape(strings["theme_label"]))
-        .replace("{{theme_toggle_aria}}", html.escape(strings["theme_toggle_aria"]))
-        .replace("{{search_placeholder}}", html.escape(strings["search_placeholder"]))
-        .replace("{{search_aria}}", html.escape(strings["search_aria"]))
-        .replace("{{css}}", combined_css)
-        .replace("{{theme_css}}", theme_css)
-        .replace("{{body}}", body)
-        .replace("{{js}}", js_code)
-    )
+    replacements = {
+        "{{title}}": html.escape(title),
+        "{{lang}}": html.escape(lang),
+        "{{accent}}": html.escape(accent),
+        "{{theme_key}}": html.escape(theme_key),
+        "{{theme_preset}}": html.escape(theme_preset),
+        "{{default_mode}}": html.escape(default_mode),
+        "{{eyebrow_meta}}": html.escape(eyebrow_meta),
+        "{{toc_heading}}": html.escape(strings["toc_heading"]),
+        "{{theme_label}}": html.escape(strings["theme_label"]),
+        "{{theme_toggle_aria}}": html.escape(strings["theme_toggle_aria"]),
+        "{{search_placeholder}}": html.escape(strings["search_placeholder"]),
+        "{{search_aria}}": html.escape(strings["search_aria"]),
+        "{{css}}": combined_css,
+        "{{theme_css}}": theme_css,
+        "{{body}}": body,
+        "{{js}}": js_code,
+    }
+    rendered = re.sub(r"\{\{[a-z_]+\}\}", lambda m: replacements.get(m.group(0), m.group(0)), tpl_html)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    if run_qa:
+        import tempfile
+        fd, tmp_name = tempfile.mkstemp(prefix=f".{out_path.name}.", suffix=".qa-tmp.html", dir=str(out_path.parent))
+        tmp_path = Path(tmp_name)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                fh.write(rendered)
+            qa_rc = run_visual_qa(tmp_path, qa_out=qa_out)
+            if qa_rc != 0:
+                return qa_rc
+            os.replace(tmp_path, out_path)
+            tmp_path = None  # type: ignore[assignment]
+        finally:
+            if tmp_path is not None and tmp_path.exists():
+                try:
+                    tmp_path.unlink()
+                except OSError:
+                    pass
+        size_kb = round(out_path.stat().st_size / 1024, 1)
+        print(
+            f"[BUILT] {out_path} ({size_kb} KB) | template={template_name} theme={theme_preset} accent={accent} "
+            f"lang={lang} theme_key={theme_key} components=[{', '.join(chosen) or 'none'}]"
+        )
+        return 0
+
     out_path.write_text(rendered, encoding="utf-8")
     size_kb = round(out_path.stat().st_size / 1024, 1)
     print(
         f"[BUILT] {out_path} ({size_kb} KB) | template={template_name} theme={theme_preset} accent={accent} "
         f"lang={lang} theme_key={theme_key} components=[{', '.join(chosen) or 'none'}]"
     )
-    if run_qa:
-        return run_visual_qa(out_path, qa_out=qa_out)
     return 0
 
 
@@ -998,23 +1225,34 @@ def generate_catalog() -> int:
     for name, info in templates.items():
         lines.append(f"| `{name}` | {info['summary']} | {info['best_for']} |")
 
+    active_components = {k: v for k, v in components.items() if v.get("status") != "deprecated"}
+    legacy_components = {k: v for k, v in components.items() if v.get("status") == "deprecated"}
+
     lines.extend([
         "",
-        f"## 3. Pluggable Components ({len(components)} available, auto-injected on demand)",
+        f"## 3. Pluggable Components ({len(active_components)} active, auto-injected on demand)",
         "",
         "| Component | Purpose | Trigger Selectors / Attributes |",
         "|---|---|---|",
     ])
-    for name, info in components.items():
+    for name, info in active_components.items():
         trigs = ", ".join(f"`{t}`" for t in info["triggers"])  # type: ignore[union-attr]
-        lines.append(f"| `{name}` | {info['summary']} | {trigs} |")
+        summary_s = str(info["summary"]).replace("|", "\\|")
+        lines.append(f"| `{name}` | {summary_s} | {trigs} |")
+
+    if legacy_components:
+        legacy_names = ", ".join(f"`{k}`" for k in legacy_components)
+        lines.extend([
+            "",
+            f"> **Legacy compatibility only ({len(legacy_components)} deprecated)**: {legacy_names} — blocked by `--strict` for new pages; migrate to flat `.ed-rows` or `.table-wrap.matrix`.",
+        ])
 
     lines.extend([
         "",
         "## 4. Minimal Component Snippets",
         "",
     ])
-    for name, info in components.items():
+    for name, info in active_components.items():
         example = str(info["example"]).strip()
         if not example:
             continue
@@ -1029,8 +1267,8 @@ def generate_catalog() -> int:
         "",
         "- Grid & layout: `.grid-2` / `.grid-3` / `.stack` / `.mt-14` / `.muted` / `.num` (tabular numerals)",
         "- Status badges: `.pill` (accentuated) and `.dot-badge` (neutral surface + semantic dot, ideal for catalogs) + `.accent` / `.green` / `.amber` / `.red` / `.blue`",
-        "- Auto TOC pills: `<nav class=\"nav-pills\" data-auto-toc></nav>` (`core.js` indexes all `section[id] h2` automatically)",
-        "- Filtering & comparison: add `data-filter-item` for search, `data-facets=\"k:v1|v2\"` for multi-facet filter bars, and `data-pick-id` + `[data-pick-toggle]` for the comparison tray",
+        "- Auto TOC: built into `doc` and `map` templates automatically (`core.js` indexes all `section[id] h2`; do not add a duplicate `<nav data-auto-toc>` in fragments)",
+        "- Filtering & comparison: add `data-filter-item` for search, comma-separated `data-facets=\"k:v1|v2,k2:v3\"` for multi-facet filter bars, and `data-pick-id` + `data-pick-fit` + `[data-pick-toggle]` for the comparison tray",
         "",
     ])
 
@@ -1045,15 +1283,15 @@ def generate_catalog() -> int:
         ])
         for rid, rec in recipes.items():
             kind = str(rec.get("kind", ""))
-            keep_s = "; ".join(str(x) for x in (rec.get("keep") or [])[:2])
-            change_s = "; ".join(str(x) for x in (rec.get("change") or [])[:2])
-            check_s = "; ".join(str(x) for x in (rec.get("check") or [])[:2])
+            keep_s = "; ".join(str(x) for x in (rec.get("keep") or [])[:2]).replace("|", "\\|")
+            change_s = "; ".join(str(x) for x in (rec.get("change") or [])[:2]).replace("|", "\\|")
+            check_s = "; ".join(str(x) for x in (rec.get("check") or [])[:2]).replace("|", "\\|")
             lines.append(f"| `{rid}` | `{kind}` | {keep_s} | {change_s} | {check_s} |")
         lines.append("")
 
     CATALOG_MD.parent.mkdir(parents=True, exist_ok=True)
     CATALOG_MD.write_text("\n".join(lines), encoding="utf-8")
-    print(f"[CATALOG] Updated {CATALOG_MD} ({len(templates)} templates, {len(components)} components, {len(recipes)} recipes)")
+    print(f"[CATALOG] Updated {CATALOG_MD} ({len(templates)} templates, {len(active_components)} active + {len(legacy_components)} legacy components, {len(recipes)} recipes)")
     return 0
 
 
@@ -1092,13 +1330,7 @@ def init_fragment(
 
     eyebrow = f"STARTER · {template_name.upper()}"
     filter_attr = " data-filter-item" if template_name == "map" else ""
-    nav_block = (
-        '\n<nav class="nav-pills" data-auto-toc aria-label="章节导览"></nav>\n'
-        if (template_name == "doc" and is_zh)
-        else '\n<nav class="nav-pills" data-auto-toc aria-label="On this page"></nav>\n'
-        if template_name == "doc"
-        else "\n"
-    )
+    nav_block = "\n"
 
     if is_zh:
         if template_name == "map":
@@ -1277,8 +1509,8 @@ def rebuild_all(
 ) -> int:
     frags = sorted(src_dir.glob("*.frag.html"))
     if not frags:
-        print(f"[WARN] No *.frag.html found in {src_dir}")
-        return 0
+        print(f"[FAIL] No *.frag.html found in {src_dir}", file=sys.stderr)
+        return 1
     rc = 0
     for frag in frags:
         stem = frag.name[:-len(".frag.html")]
@@ -1318,6 +1550,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out-dir", help="Output directory for --rebuild-all")
 
     args = p.parse_args(argv)
+
+    if args.check and args.qa:
+        p.error("--check cannot be combined with --qa (build to an output path to run --qa)")
 
     if args.init_file:
         return init_fragment(

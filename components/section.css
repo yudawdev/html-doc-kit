@@ -20,7 +20,7 @@
   font-weight: 700;
   letter-spacing: -0.025em;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 10px;
 }
 .sec-num {

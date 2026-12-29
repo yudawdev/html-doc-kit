@@ -28,16 +28,16 @@
   --hero-grad: linear-gradient(180deg, #0a0b0e 0%, #303543 100%);
 
   /* Semantic tones */
-  --green: #059669;
+  --green: #047857;
   --green-bg: rgba(5, 150, 105, 0.075);
   --green-bd: rgba(5, 150, 105, 0.24);
-  --amber: #d97706;
+  --amber: #b45309;
   --amber-bg: rgba(217, 119, 6, 0.08);
   --amber-bd: rgba(217, 119, 6, 0.26);
   --red: #dc2626;
   --red-bg: rgba(220, 38, 38, 0.075);
   --red-bd: rgba(220, 38, 38, 0.24);
-  --blue: #2563eb;
+  --blue: #1d4ed8;
   --blue-bg: rgba(37, 99, 235, 0.075);
   --blue-bd: rgba(37, 99, 235, 0.24);
 
@@ -389,7 +389,7 @@ html[lang^="zh"] .callout p {
 .code-box {
   background: var(--code-bg);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   overflow: hidden;
 }
 .code-bar {
@@ -413,7 +413,7 @@ html[lang^="zh"] .callout p {
   color: var(--code-fg);
   font-size: 11.5px;
   padding: 3px 9px;
-  border-radius: 6px;
+  border-radius: var(--radius-badge);
   cursor: pointer;
   transition: border-color 0.15s ease-out, color 0.15s ease-out;
 }
@@ -421,7 +421,7 @@ html[lang^="zh"] .callout p {
 .code-wrap {
   background: var(--code-bg);
   color: var(--code-fg);
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   padding: 14px 16px;
   font-family: var(--mono);
   font-size: 12px;
@@ -488,7 +488,8 @@ html[lang^="zh"] .callout p {
 .ed-row-hd {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   margin-bottom: 4px;
 }
 .ed-idx {
@@ -500,10 +501,21 @@ html[lang^="zh"] .callout p {
   min-width: 18px;
 }
 .ed-row-title {
+  flex: 1 1 180px;
+  min-width: 0;
   font-size: 15px;
   font-weight: 650;
   color: var(--ink);
   line-height: 1.4;
+}
+.ed-tag {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .ed-row-body {
   font-size: 14px;
@@ -521,7 +533,7 @@ html[lang^="zh"] .callout p {
   align-items: start;
 }
 .ed-quote {
-  border-left: 2px solid var(--accent);
+  border-left: 2px solid var(--line-strong);
   padding: 4px 0 4px 16px;
   font-size: 15.5px;
   line-height: 1.65;
@@ -541,6 +553,17 @@ html[lang^="zh"] .callout p {
 
 @media (max-width: 820px) {
   .ed-split { grid-template-columns: 1fr; gap: 18px; }
+}
+@media (max-width: 640px) {
+  .ed-row-hd .ed-tag {
+    width: 100%;
+    margin-left: 0;
+    padding-left: 28px;
+    white-space: normal;
+  }
+  .ed-row-hd:has(.ed-idx) > :where(.pill, .dot-badge) {
+    margin-left: 28px;
+  }
 }
 
 /* component: hero */
@@ -711,14 +734,22 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
   margin-top: 5px;
 }
 @media (max-width: 680px) {
+  .kpi-row:not(.editorial):not(.standalone) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+  }
   .kpi-row { gap: 14px; }
   .kpi {
     border-right: none;
     margin-right: 0;
-    padding: 0 0 12px;
+    padding: 0 0 10px;
     border-bottom: 1px solid var(--line);
   }
   .kpi:last-child { border-bottom: none; padding-bottom: 0; }
+  .kpi-row:not(.editorial):not(.standalone) .kpi:nth-last-child(2):nth-child(odd) {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
   .kpi-row.editorial .kpi { border-bottom: none; padding: 14px 0 0; }
 }
 
@@ -739,7 +770,7 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
   font-weight: 700;
   letter-spacing: -0.025em;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 10px;
 }
 .sec-num {
@@ -1101,6 +1132,9 @@ html.js-ready .tab-panel + .tab-panel {
 .tpl-doc-main {
   max-width: 860px;
 }
+.tpl-doc-main section[id] {
+  scroll-margin-top: 72px;
+}
 /* Suppress legacy top pill TOC inside doc main since sticky sidebar replaces it */
 .tpl-doc-main > .nav-pills[data-auto-toc] {
   display: none;
@@ -1129,6 +1163,10 @@ html.js-ready .tab-panel + .tab-panel {
   --accent-fg: #ffffff;
   --accent-soft: rgba(5, 150, 105, 0.1);
   --accent-ink: #047857;
+  --green: #047857;
+  --amber: #b45309;
+  --red: #dc2626;
+  --blue: #1d4ed8;
   --hero-glow: rgba(5, 150, 105, 0.14);
   --hero-dot: rgba(5, 150, 105, 0.08);
   --hero-grad: linear-gradient(180deg, #0c1210 20%, #3d524c 100%);
@@ -1154,6 +1192,10 @@ html.js-ready .tab-panel + .tab-panel {
   --hero-dot: rgba(110, 231, 200, 0.07);
   --hero-grad: linear-gradient(180deg, #ffffff 30%, #9fb3ae 100%);
 
+  --green: #34d399;
+  --amber: #fcd34d;
+  --red: #f87171;
+  --blue: #7dd3fc;
   --chart-1: #6ee7c8;
   --chart-2: #7dd3fc;
   --chart-3: #fcd34d;
@@ -1179,6 +1221,7 @@ html.js-ready .tab-panel + .tab-panel {
   font-weight: 400;
   font-size: 1.15em;
   letter-spacing: -0.01em;
+  padding-inline: 0.04em 0.08em;
   -webkit-text-fill-color: var(--accent);
   color: var(--accent);
 }
@@ -1213,8 +1256,7 @@ html.js-ready .tab-panel + .tab-panel {
 <p class="subtitle">Write one semantic fragment. Compile it into a standalone page across 10 curated studio themes with zero CDN dependencies.</p>
 <div class="kpi-row">
 <div class="kpi"><div class="kpi-num accent">10</div><div class="kpi-lbl">Studio themes</div></div>
-<div class="kpi"><div class="kpi-num">17</div><div class="kpi-lbl">Semantic components</div></div>
-<div class="kpi"><div class="kpi-num">2</div><div class="kpi-lbl">Layout templates</div></div>
+<div class="kpi"><div class="kpi-num">16</div><div class="kpi-lbl">Active components</div></div>
 <div class="kpi"><div class="kpi-num green">0px</div><div class="kpi-lbl">Mobile overflow QA</div></div>
 </div>
 </header>
@@ -1225,16 +1267,16 @@ html.js-ready .tab-panel + .tab-panel {
 <div class="ed-hd"><span class="ed-kicker">LIVE STANDALONE BUILDS</span><span class="ed-sub">All verified with --strict --qa</span></div>
 <div class="ed-rows">
 <div class="ed-row">
-<div class="ed-row-hd"><span class="ed-idx">01</span><div class="ed-row-title"><a href="./open-source-ai-stack.html">The 2026 Open-Source AI Stack ↗</a></div><span class="pill accent">map · ceramic-bento</span></div>
+<div class="ed-row-hd"><span class="ed-idx">01</span><div class="ed-row-title"><a href="./open-source-ai-stack.html">The 2026 Open-Source AI Stack ↗</a></div><span class="pill">map · ceramic-bento</span></div>
 <div class="ed-row-body">Interactive catalog with workflow presets, multi-facet filters, and a side-by-side comparison tray.</div>
 </div>
 <div class="ed-row">
 <div class="ed-row-hd"><span class="ed-idx">02</span><div class="ed-row-title"><a href="./coding-agent-anatomy.html">The Anatomy of an AI Coding Agent ↗</a></div><span class="pill">doc · editorial-paper</span></div>
-<div class="ed-row-body">Editorial long-form walkthrough with frameless invariants, relationship matrix, token ledger, and JSON traces.</div>
+<div class="ed-row-body">Editorial long-form walkthrough with frameless invariants, token ledger, guardrails matrix, and JSON trace.</div>
 </div>
 <div class="ed-row">
-<div class="ed-row-hd"><span class="ed-idx">03</span><div class="ed-row-title"><a href="./how-the-web-works.html">What Happens When You Type google.com? ↗</a></div><span class="pill green">doc · obsidian-signal</span></div>
-<div class="ed-row-body">Interactive 71 ms timing waterfall from DNS to GPU compositor paired with stat-anchored latency breakdowns.</div>
+<div class="ed-row-hd"><span class="ed-idx">03</span><div class="ed-row-title"><a href="./how-the-web-works.html">What Happens When You Type google.com? ↗</a></div><span class="pill">doc · obsidian-signal</span></div>
+<div class="ed-row-body">Interactive 56 ms HTTP/3 timing waterfall from DNS to GPU compositor paired with warm-vs-cold latency takeaways.</div>
 </div>
 </div>
 </div>
@@ -1242,23 +1284,23 @@ html.js-ready .tab-panel + .tab-panel {
 
 <section id="s2" data-toc-title="10 Studio Themes">
 <div class="sec-hd"><h2><span class="sec-num">02</span>Same fragment, 10 studio themes</h2><span class="sec-note">Zero CSS edits · --theme &lt;slug&gt;</span></div>
-<p>Each row compiles <code>how-the-web-works.frag.html</code> with a single <code>--theme</code> flag. Click any row to test Light/Dark mode and the waterfall.</p>
+<p>Each row compiles <code>how-the-web-works.frag.html</code> with a single <code>--theme</code> flag. Click any theme or row to open its live demo.</p>
 <div class="table-wrap matrix" data-row-links>
 <table>
 <thead>
-<tr><th>#</th><th>Theme Slug</th><th>Default</th><th>Visual Identity</th><th>Live Demo</th></tr>
+<tr><th>Theme</th><th>Mode</th><th>Visual Identity</th></tr>
 </thead>
 <tbody>
-<tr><td class="num">01</td><td class="m-role"><code>editorial-paper</code></td><td><span class="pill">light</span></td><td>Archival cotton paper, serif display headlines, vermilion italic accent</td><td><a href="./themes/editorial-paper.html">Open ↗</a></td></tr>
-<tr><td class="num">02</td><td class="m-role"><code>swiss-grid</code></td><td><span class="pill">light</span></td><td>Exposed 2px structural gridlines, zero radius, safety orange numerals</td><td><a href="./themes/swiss-grid.html">Open ↗</a></td></tr>
-<tr><td class="num">03</td><td class="m-role"><code>obsidian-signal</code></td><td><span class="pill">dark</span></td><td>Pitch obsidian graphite, mint spotlight, italic serif emphasis</td><td><a href="./themes/obsidian-signal.html">Open ↗</a></td></tr>
-<tr><td class="num">04</td><td class="m-role"><code>liquid-glass</code></td><td><span class="pill">dark</span></td><td>Diffused aurora mesh, 28px frosted refractive slabs, specular edges</td><td><a href="./themes/liquid-glass.html">Open ↗</a></td></tr>
-<tr><td class="num">05</td><td class="m-role"><code>blueprint-cad</code></td><td><span class="pill">dark</span></td><td>Prussian blueprint navy, dual-scale CAD millimeter grid, crosshairs</td><td><a href="./themes/blueprint-cad.html">Open ↗</a></td></tr>
-<tr><td class="num">06</td><td class="m-role"><code>phosphor-crt</code></td><td><span class="pill">dark</span></td><td>Amber phosphor engineering console, scanlines, green-bar light mode</td><td><a href="./themes/phosphor-crt.html">Open ↗</a></td></tr>
-<tr><td class="num">07</td><td class="m-role"><code>ceramic-bento</code></td><td><span class="pill">light</span></td><td>Alabaster pearl &amp; titanium matte, 24px soft-depth rounded tiles</td><td><a href="./themes/ceramic-bento.html">Open ↗</a></td></tr>
-<tr><td class="num">08</td><td class="m-role"><code>ft-salmon</code></td><td><span class="pill">light</span></td><td>Financial Times salmon paper, claret &amp; oxford teal ledger tables</td><td><a href="./themes/ft-salmon.html">Open ↗</a></td></tr>
-<tr><td class="num">09</td><td class="m-role"><code>risograph-zine</code></td><td><span class="pill">light</span></td><td>Uncoated print stock, cobalt &amp; coral dual ink, hard offset shadows</td><td><a href="./themes/risograph-zine.html">Open ↗</a></td></tr>
-<tr><td class="num">10</td><td class="m-role"><code>kyoto-washi</code></td><td><span class="pill">light</span></td><td>Washi paper &amp; sumi ink, vermilion seal, kintsugi gold dark mode</td><td><a href="./themes/kyoto-washi.html">Open ↗</a></td></tr>
+<tr><td class="m-role"><a href="./themes/editorial-paper.html">editorial-paper ↗</a></td><td>light</td><td>Archival cotton paper, serif display headlines, vermilion italic accent</td></tr>
+<tr><td class="m-role"><a href="./themes/swiss-grid.html">swiss-grid ↗</a></td><td>light</td><td>Exposed 2px structural gridlines, zero radius, safety orange numerals</td></tr>
+<tr><td class="m-role"><a href="./themes/obsidian-signal.html">obsidian-signal ↗</a></td><td>dark</td><td>Pitch obsidian graphite, mint spotlight, italic serif emphasis</td></tr>
+<tr><td class="m-role"><a href="./themes/liquid-glass.html">liquid-glass ↗</a></td><td>dark</td><td>Diffused aurora mesh, 28px frosted refractive slabs, specular edges</td></tr>
+<tr><td class="m-role"><a href="./themes/blueprint-cad.html">blueprint-cad ↗</a></td><td>dark</td><td>Prussian blueprint navy, dual-scale CAD millimeter grid, crosshairs</td></tr>
+<tr><td class="m-role"><a href="./themes/phosphor-crt.html">phosphor-crt ↗</a></td><td>dark</td><td>Amber phosphor engineering console, scanlines, green-bar light mode</td></tr>
+<tr><td class="m-role"><a href="./themes/ceramic-bento.html">ceramic-bento ↗</a></td><td>light</td><td>Alabaster pearl &amp; titanium matte, 22px soft-depth rounded tiles</td></tr>
+<tr><td class="m-role"><a href="./themes/ft-salmon.html">ft-salmon ↗</a></td><td>light</td><td>Financial Times salmon paper, claret &amp; oxford teal ledger tables</td></tr>
+<tr><td class="m-role"><a href="./themes/risograph-zine.html">risograph-zine ↗</a></td><td>light</td><td>Uncoated print stock, cobalt &amp; coral dual ink, hard offset shadows</td></tr>
+<tr><td class="m-role"><a href="./themes/kyoto-washi.html">kyoto-washi ↗</a></td><td>light</td><td>Washi paper &amp; sumi ink, vermilion seal, kintsugi gold dark mode</td></tr>
 </tbody>
 </table>
 </div>
@@ -1738,14 +1780,46 @@ python3 scripts/build_page.py \
 
     setActiveToc(tocSections[0].id);
 
+    Object.keys(tocLinkMap).forEach(function (secId) {
+      tocLinkMap[secId].forEach(function (a) {
+        a.addEventListener("click", function () { setActiveToc(secId); });
+      });
+    });
+
+    function syncScrollToc() {
+      var docEl = document.documentElement;
+      if (docEl.scrollHeight - window.innerHeight > 8 && window.scrollY + window.innerHeight >= docEl.scrollHeight - 24) {
+        for (var i = tocSections.length - 1; i >= 0; i -= 1) {
+          if (!tocSections[i].classList.contains("is-hidden")) {
+            setActiveToc(tocSections[i].id);
+            return;
+          }
+        }
+      }
+      var currentId = null;
+      for (var j = 0; j < tocSections.length; j += 1) {
+        if (tocSections[j].classList.contains("is-hidden")) continue;
+        if (tocSections[j].getBoundingClientRect().top <= 140) {
+          currentId = tocSections[j].id;
+        }
+      }
+      if (currentId) setActiveToc(currentId);
+    }
+
     if (typeof IntersectionObserver !== "undefined") {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           if (entry.isIntersecting) setActiveToc(entry.target.id);
         });
+        syncScrollToc();
       }, { rootMargin: "-18% 0px -68% 0px", threshold: 0 });
       tocSections.forEach(function (sec) { io.observe(sec); });
     }
+    window.addEventListener("scroll", syncScrollToc, { passive: true });
+    window.addEventListener("hashchange", function () {
+      var h = (window.location.hash || "").slice(1);
+      if (h && tocLinkMap[h]) setActiveToc(h);
+    });
   }
 
   var progressBar = document.querySelector("[data-read-progress]");
@@ -1855,7 +1929,10 @@ python3 scripts/build_page.py \
         var it = itemMap[id];
         if (!it) return;
         var meta = [it.cat, it.fit].filter(Boolean).join(" · ");
-        lines.push((idx + 1) + ". " + it.label + (meta ? T.metaOpen + meta + T.metaClose : "") + (it.url ? " — " + it.url : ""));
+        var line = (idx + 1) + ". " + it.label + (meta ? T.metaOpen + meta + T.metaClose : "");
+        if (it.desc) line += ": " + it.desc;
+        if (it.url) line += " — " + it.url;
+        lines.push(line);
       });
       return lines.join("\n");
     }
@@ -1868,16 +1945,43 @@ python3 scripts/build_page.py \
       });
     }
 
+    var lastFocusedBeforeModal = null;
+
+    function openCompareModal() {
+      if (pickedOrder.length === 0) return;
+      lastFocusedBeforeModal = document.activeElement;
+      renderCompareTable();
+      backdrop.classList.add("is-open");
+      closeBtn.focus();
+    }
+
+    function closeCompareModal() {
+      if (!backdrop.classList.contains("is-open")) return;
+      backdrop.classList.remove("is-open");
+      if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function") {
+        lastFocusedBeforeModal.focus();
+      }
+      lastFocusedBeforeModal = null;
+    }
+
     function renderCompareTable() {
       while (modalBody.firstChild) modalBody.removeChild(modalBody.firstChild);
       var table = document.createElement("table");
       table.className = "compare-table";
       var tbody = document.createElement("tbody");
 
+      var anyFit = pickedOrder.some(function (id) {
+        return itemMap[id] && itemMap[id].fit && itemMap[id].fit.trim().length > 0;
+      });
+
       var rows = [
         { label: T.rowProject, render: function (it) { var s = document.createElement("strong"); s.textContent = it.label; return s; } },
-        { label: T.rowCategory, render: function (it) { var s = document.createElement("span"); s.className = "dot-badge accent"; s.textContent = it.cat || "—"; return s; } },
-        { label: T.rowFit, render: function (it) { return document.createTextNode(it.fit || "—"); } },
+        { label: T.rowCategory, render: function (it) { var s = document.createElement("span"); s.className = "dot-badge"; s.textContent = it.cat || "—"; return s; } }
+      ];
+      if (anyFit) {
+        rows.push({ label: T.rowFit, render: function (it) { return document.createTextNode(it.fit || "—"); } });
+      }
+      rows.push(
         { label: T.rowDesc, render: function (it) { return document.createTextNode(it.desc || "—"); } },
         {
           label: T.rowLink,
@@ -1891,7 +1995,7 @@ python3 scripts/build_page.py \
             return a;
           }
         }
-      ];
+      );
 
       rows.forEach(function (r) {
         var tr = document.createElement("tr");
@@ -1949,8 +2053,11 @@ python3 scripts/build_page.py \
         openBtn.disabled = pickedOrder.length < 2;
       }
 
-      tray.classList.toggle("is-visible", pickedOrder.length > 0);
-      if (pickedOrder.length === 0) backdrop.classList.remove("is-open");
+      var visible = pickedOrder.length > 0;
+      tray.classList.toggle("is-visible", visible);
+      tray.setAttribute("aria-hidden", String(!visible));
+      document.body.classList.toggle("has-compare-tray", visible);
+      if (!visible) closeCompareModal();
     }
 
     function togglePick(id) {
@@ -1965,11 +2072,7 @@ python3 scripts/build_page.py \
     }
 
     if (openBtn) {
-      openBtn.addEventListener("click", function () {
-        if (pickedOrder.length === 0) return;
-        renderCompareTable();
-        backdrop.classList.add("is-open");
-      });
+      openBtn.addEventListener("click", openCompareModal);
     }
     if (copyBtn) {
       copyBtn.addEventListener("click", function () {
@@ -1982,18 +2085,32 @@ python3 scripts/build_page.py \
         syncTray();
       });
     }
-    closeBtn.addEventListener("click", function () {
-      backdrop.classList.remove("is-open");
-    });
+    closeBtn.addEventListener("click", closeCompareModal);
     backdrop.addEventListener("click", function (e) {
-      if (e.target === backdrop) backdrop.classList.remove("is-open");
+      if (e.target === backdrop) closeCompareModal();
     });
     modalCopyBtn.addEventListener("click", function () {
       flashCopied(modalCopyBtn, T.copyPromptModal);
     });
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && backdrop.classList.contains("is-open")) {
-        backdrop.classList.remove("is-open");
+      if (!backdrop.classList.contains("is-open")) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeCompareModal();
+      } else if (e.key === "Tab") {
+        var focusables = Array.prototype.slice.call(
+          modal.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        );
+        if (focusables.length === 0) return;
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     });
 
@@ -2014,13 +2131,27 @@ python3 scripts/build_page.py \
     ];
     var TONE_COLOR = {
       accent: "var(--accent)",
-      blue: "var(--chart-2)",
-      green: "var(--chart-3)",
-      amber: "var(--chart-4)",
+      blue: "var(--blue)",
+      green: "var(--green)",
+      amber: "var(--amber)",
       purple: "var(--chart-5)",
       slate: "var(--chart-6)",
       red: "var(--red)"
     };
+
+    function formatNum(v) {
+      return Number.isFinite(v) ? v.toLocaleString("en-US", { maximumFractionDigits: 20 }) : String(v);
+    }
+
+    function formatUnitVal(v, u) {
+      var num = formatNum(v);
+      if (!u) return num;
+      var outUnit = u;
+      if (v === 1 && /^(?:projects|tokens|items|stages|turns|pages|themes|components|layers|rows|cards|steps|checks|errors|warnings|tools|models|services|requests)$/i.test(u)) {
+        outUnit = u.slice(0, -1);
+      }
+      return num + " " + outUnit;
+    }
 
     function svgEl(tag, attrs) {
       var el = document.createElementNS(SVG_NS, tag);
@@ -2046,13 +2177,15 @@ python3 scripts/build_page.py \
 
     function niceMax(rawMax) {
       if (rawMax <= 4) return 4;
-      if (rawMax <= 6) return 6;
       if (rawMax <= 8) return 8;
-      if (rawMax <= 10) return 10;
-      var mag = Math.pow(10, Math.floor(Math.log(rawMax) / Math.LN10));
-      var norm = rawMax / mag;
-      var step = norm <= 2 ? 2 : (norm <= 5 ? 5 : 10);
-      return Math.ceil(rawMax / (step * mag / 2)) * (step * mag / 2);
+      if (rawMax <= 12) return 12;
+      if (rawMax <= 16) return 16;
+      if (rawMax <= 20) return 20;
+      if (rawMax <= 24) return 24;
+      var step = Math.ceil(rawMax / 4);
+      var mag = Math.pow(10, Math.floor(Math.log(step) / Math.LN10));
+      var niceStep = Math.ceil(step / (mag / 2)) * (mag / 2);
+      return niceStep * 4;
     }
 
     chartCards.forEach(function (card) {
@@ -2065,16 +2198,24 @@ python3 scripts/build_page.py \
       try {
         items = JSON.parse(card.getAttribute("data-chart-items") || "[]");
       } catch (e) {
+        card.setAttribute("data-chart-error", "invalid-json");
+        if (typeof console !== "undefined" && console.error) {
+          console.error("[html-doc-kit] Invalid data-chart-items JSON:", e);
+        }
         return;
       }
-      if (!Array.isArray(items) || items.length === 0) return;
+      if (!Array.isArray(items) || items.length === 0) {
+        card.setAttribute("data-chart-error", "empty-items");
+        return;
+      }
 
       var total = items.reduce(function (acc, it) { return acc + (Number(it.value) || 0); }, 0);
       var maxVal = items.reduce(function (m, it) { return Math.max(m, Number(it.value) || 0); }, 0);
 
       while (card.firstChild) card.removeChild(card.firstChild);
 
-      if (title || sub) {
+      var hdSub = sub || (type === "bar" && unit ? unit : "");
+      if (title || hdSub) {
         var hd = document.createElement("div");
         hd.className = "chart-hd";
         if (title) {
@@ -2083,10 +2224,10 @@ python3 scripts/build_page.py \
           h.textContent = title;
           hd.appendChild(h);
         }
-        if (sub) {
+        if (hdSub) {
           var sp = document.createElement("span");
           sp.className = "chart-sub";
-          sp.textContent = sub;
+          sp.textContent = hdSub;
           hd.appendChild(sp);
         }
         card.appendChild(hd);
@@ -2167,7 +2308,7 @@ python3 scripts/build_page.py \
           rect.addEventListener("mouseenter", function () {
             stage.classList.add("has-hover");
             rect.classList.add("is-hovered");
-            tip.textContent = it.label + " · " + val + (unit ? " " + unit : "") + " (" + pct + "%)";
+            tip.textContent = it.label + " · " + formatUnitVal(val, unit) + " (" + pct + "%)";
             tip.classList.add("is-visible");
           });
           rect.addEventListener("mouseleave", function () {
@@ -2179,7 +2320,7 @@ python3 scripts/build_page.py \
           svg.appendChild(rect);
 
           var vTxt = svgEl("text", { class: "chart-val-text", x: cx, y: by - 6, "text-anchor": "middle" });
-          vTxt.textContent = String(val);
+          vTxt.textContent = formatNum(val);
           svg.appendChild(vTxt);
 
           var xTxt = svgEl("text", { class: "chart-label-text", x: cx, y: H - 10, "text-anchor": "middle" });
@@ -2325,7 +2466,7 @@ python3 scripts/build_page.py \
           trk.appendChild(fill);
           var numEl = document.createElement("span");
           numEl.className = "chart-hbar-num";
-          numEl.textContent = val + (unit ? " " + unit : "");
+          numEl.textContent = formatUnitVal(val, unit);
           hRow.appendChild(nEl);
           hRow.appendChild(trk);
           hRow.appendChild(numEl);

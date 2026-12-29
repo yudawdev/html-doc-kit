@@ -11,7 +11,7 @@
   --subtle: #f1ecdf;
   --ink: #121536;
   --ink2: #383e66;
-  --ink3: #6a7199;
+  --ink3: #525982;
   --line: #121536;
   --line-strong: #121536;
   --topbar-bg: rgba(251, 248, 241, 0.92);
@@ -25,9 +25,9 @@
   --hero-dot: rgba(0, 71, 255, 0.12);
   --hero-grad: none;
 
-  --green: #008f5a;
-  --amber: #ff7a00;
-  --red: #ff4f5e;
+  --green: #007a4d;
+  --amber: #b45309;
+  --red: #d92638;
   --blue: #0047ff;
 
   --chart-1: #0047ff;
@@ -59,6 +59,15 @@
   --coral: #ff5c6c;
   --hero-glow: rgba(255, 92, 108, 0.18);
   --hero-dot: rgba(77, 124, 255, 0.16);
+
+  --green: #34d399;
+  --amber: #fbbf24;
+  --red: #ff707d;
+  --blue: #7aa2ff;
+  --chart-1: #7aa2ff;
+  --chart-2: #ff707d;
+  --chart-3: #34d399;
+  --chart-4: #fbbf24;
 
   --shadow: 4px 4px 0 #ff5c6c;
   --shadow-hover: 6px 6px 0 #4d7cff;
@@ -102,12 +111,15 @@
 }
 [data-theme-preset="risograph-zine"] .sec-num {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--accent-fg);
   border: 1.5px solid var(--ink);
 }
 
 [data-theme-preset="risograph-zine"] .card,
-[data-theme-preset="risograph-zine"] .inspector,
+[data-theme-preset="risograph-zine"] .chart-card,
+[data-theme-preset="risograph-zine"] .callout,
+[data-theme-preset="risograph-zine"] .tabs-box:not(.tabs-line),
+[data-theme-preset="risograph-zine"] details.details-box,
 [data-theme-preset="risograph-zine"] .table-wrap:not(.matrix),
 [data-theme-preset="risograph-zine"] .catalog-item,
 [data-theme-preset="risograph-zine"] .waterfall-box,

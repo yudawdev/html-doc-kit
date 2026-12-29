@@ -20,7 +20,7 @@ description: >
 ## 4-Step Standard Workflow
 
 1. **Read the catalog (and optional recipe contract)**
-   - Read `CATALOG.md` in this skill directory to inspect available templates (`doc`, `map`), 10 curated studio visual themes (`editorial-paper`, `swiss-grid`, `obsidian-signal`, `liquid-glass`, `blueprint-cad`, `phosphor-crt`, `ceramic-bento`, `ft-salmon`, `risograph-zine`, `kyoto-washi`, or `default`), and pluggable components (lead with flat editorial reading blocks `editorial-rows`, `table` / `.table-wrap.matrix`, `kpi` / `.kpi-row.editorial`, `code`, `callout`, `details`, `waterfall`, `chart`, `flow`; use `card`, `tabs` / `.tabs-line`, `filter-bar`, `catalog`, `compare-tray` only when their interaction matches the content; **never use deprecated `.inspector`**, which `--strict` blocks by default).
+   - Read `CATALOG.md` in this skill directory to inspect available templates (`doc`, `map`), 10 curated studio visual themes (`editorial-paper`, `swiss-grid`, `obsidian-signal`, `liquid-glass`, `blueprint-cad`, `phosphor-crt`, `ceramic-bento`, `ft-salmon`, `risograph-zine`, `kyoto-washi`, or `default`), and 16 active pluggable components (lead with flat editorial reading blocks `editorial-rows`, `table` / `.table-wrap.matrix`, `kpi` / `.kpi-row.editorial`, `code`, `callout`, `details`, `waterfall`, `chart`, `flow`; use `card`, `tabs` / `.tabs-line`, `filter-bar`, `catalog`, `compare-tray` only when their interaction matches the content; **never use deprecated `.inspector`**, which `--strict` blocks by default).
    - Before modifying a template or interactive component, inspect its migration contract and live entry-point line numbers:
      ```bash
      python3 scripts/build_page.py --list-recipes
@@ -63,14 +63,15 @@ description: >
    python3 scripts/build_page.py \
      --in <slug>.frag.html \
      --out <slug>.html \
-     --qa
+     --strict --qa
    ```
    - **Hard errors (fail build)**: `<style>`, `<script>`, full document wrapper tags, unknown template/accent/component.
-   - **Static density & hygiene linter** (promote to hard errors with `--strict`):
+   - **Static density & hygiene linter** (enforced as hard errors with `--strict`):
      - Flags external asset URLs (`http://` / `https://` images, iframes, styles) to preserve 100% offline self-containment.
      - Flags hardcoded hex colors or undefined CSS tokens inside inline `<svg>` (use `var(--*)` from `tokens.css` for light/dark parity).
-     - Flags dense `<p>`/`<li>` (> 150 chars), dense `.card` (> 340 chars), bloated `<details open>` (> 400 chars), missing `alt` on `<img>`, and long `<h2>` without `data-toc-title`.
-     - **Anti-AI-Slop checks**: flags inline colored `border-left`/`border-inline-start` stripes (`#1`), nested dialog/modal containers (`#3`), KPI bloat (`> 4` `.kpi` per `.kpi-row` or `> 2` `.kpi-row` per page, `#5`), table badge spam where `>= 4` rows all carry `.green`/`.amber`/`.red`/`.blue` `.pill`/`.dot-badge` (`#6`), and `<img>` missing `width`+`height` or `aspect-ratio` (`#7`).
+     - Flags unknown/unregistered CSS classes (catches phantom classes like `.ed-tag` if undefined), duplicate `<nav data-auto-toc>`, malformed `data-facets` (space instead of comma), invalid `data-chart-items` JSON, deprecated `.inspector` steppers, and cross-section KPI repetition.
+     - Flags dense `<p>`/`<li>`/`.ed-row-body` (> 150 ink units: Latin=1, CJK=2), dense `<td>` (> 110 ink units), dense `.card` (> 340 ink units), bloated `<details open>` (> 400 chars), missing `alt` on `<img>`, and long `<h2>` without `data-toc-title`.
+     - **Anti-AI-Slop checks**: flags inline colored `border-left`/`border-inline-start` stripes (`#1`), nested dialog/modal containers (`#3`), KPI bloat (`> 4` `.kpi` per `.kpi-row` or `> 2` `.kpi-row` per page, `#5`), table badge spam where `>= 3` rows have `>= 75%` colored status badges (`#6`), and `<img>` missing `width`+`height` or `aspect-ratio` (`#7`).
 
 4. **Inspect Layer 2 Visual QA Contact Sheet (`--qa`)**
    - Passing `--qa` launches headless Chromium via `scripts/qa_page.mjs` and verifies:

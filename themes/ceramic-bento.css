@@ -1,6 +1,6 @@
 /*
 @theme ceramic-bento
-@summary Pillowy alabaster pearl & titanium matte surfaces, 24px Apple-spec rounded tiles, multi-layer soft shadows, precision cobalt accent
+@summary Pillowy alabaster pearl & titanium matte surfaces, 22px Apple-spec rounded tiles, multi-layer soft shadows, precision cobalt accent
 @default_mode light
 @best_for Product launches, hardware/app reviews, quarterly retros, clean portfolio sheets
 */
@@ -24,9 +24,13 @@
   --hero-dot: transparent;
   --hero-grad: linear-gradient(180deg, #1d1d1f 25%, #515154 100%);
 
+  --green: #047857;
+  --amber: #b45309;
+  --red: #c81e1e;
+  --blue: #0058b0;
   --chart-1: #0071e3;
-  --chart-2: #34c759;
-  --chart-3: #ff9500;
+  --chart-2: #047857;
+  --chart-3: #b45309;
   --chart-4: #5856d6;
 
   --card-shine: inset 0 1px 0 rgba(255, 255, 255, 0.95);
@@ -52,6 +56,15 @@
   --accent-ink: #66b3ff;
   --hero-glow: rgba(41, 151, 255, 0.16);
   --hero-grad: linear-gradient(180deg, #ffffff 30%, #a1a1a6 100%);
+
+  --green: #34d399;
+  --amber: #fbbf24;
+  --red: #f87171;
+  --blue: #60a5fa;
+  --chart-1: #2997ff;
+  --chart-2: #34d399;
+  --chart-3: #fbbf24;
+  --chart-4: #a78bfa;
 
   --card-shine: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --shadow: 0 4px 14px rgba(0, 0, 0, 0.35), 0 18px 44px rgba(0, 0, 0, 0.4);
@@ -84,7 +97,8 @@
 }
 
 [data-theme-preset="ceramic-bento"] .card,
-[data-theme-preset="ceramic-bento"] .inspector,
+[data-theme-preset="ceramic-bento"] .chart-card,
+[data-theme-preset="ceramic-bento"] details.details-box,
 [data-theme-preset="ceramic-bento"] .table-wrap:not(.matrix),
 [data-theme-preset="ceramic-bento"] .catalog-item,
 [data-theme-preset="ceramic-bento"] .waterfall-box {

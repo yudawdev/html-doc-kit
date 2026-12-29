@@ -23,7 +23,7 @@ uses: Optional comma-separated component overrides (auto-detected by default)
 | Theme (`theme:`) | Default Mode | Visual Identity | Best For |
 |---|---|---|---|
 | `blueprint-cad` | `dark` | Prussian blueprint navy with dual-scale millimeter CAD grid, crosshair registration marks, technical drafting typography (Aerospace CAD) | System architecture RFCs, network/protocol diagrams, infrastructure specs, engineering teardowns |
-| `ceramic-bento` | `light` | Pillowy alabaster pearl & titanium matte surfaces, 24px Apple-spec rounded tiles, multi-layer soft shadows, precision cobalt accent | Product launches, hardware/app reviews, quarterly retros, clean portfolio sheets |
+| `ceramic-bento` | `light` | Pillowy alabaster pearl & titanium matte surfaces, 22px Apple-spec rounded tiles, multi-layer soft shadows, precision cobalt accent | Product launches, hardware/app reviews, quarterly retros, clean portfolio sheets |
 | `editorial-paper` | `light` | Warm archival cotton paper, serif display headlines with vermilion italic emphasis, double-rule mastheads (Stripe Press x NYT Graphics) | Long-form monographs, research reports, architectural essays, executive briefs |
 | `ft-salmon` | `light` | Iconic Financial Times salmon paper, claret & oxford teal financial semantics, authoritative serif headlines, crisp ledger tables | Trading journals, market analysis, financial teardowns, business model memos |
 | `kyoto-washi` | `light` | Japanese washi paper & sumi ink minimalism with hanko vermilion seal and kintsugi gold lacquer dark mode (Muji x Kyoto Print) | Annual reviews, deep retrospectives, design philosophy notes, calm narrative briefs |
@@ -37,15 +37,15 @@ uses: Optional comma-separated component overrides (auto-detected by default)
 
 | Template (`template:`) | Layout Summary | Best For |
 |---|---|---|
-| `doc` | 双栏现代技术文档骨架（max-width 1240px，左侧吸顶章节导览 + Scroll-Spy 高亮 + 顶栏进度条与亮暗切换） | 技术方案、RFC、复盘报告、架构解读、演进手册 |
+| `doc` | 双栏现代技术文档骨架（max-width 1180px，左侧吸顶章节导览 + Scroll-Spy 高亮 + 顶栏进度条与亮暗切换） | 技术方案、RFC、复盘报告、架构解读、演进手册 |
 | `map` | 宽屏速查地图骨架（max-width 1320px，内置顶部实时搜索过滤条、侧边自动目录与亮暗切换） | 目录盘点、系统拓扑地图、参数/命令速查手册、多条目清单 |
 
-## 3. Pluggable Components (17 available, auto-injected on demand)
+## 3. Pluggable Components (16 active, auto-injected on demand)
 
 | Component | Purpose | Trigger Selectors / Attributes |
 |---|---|---|
-| `callout` | 语义提示块（支持 data-tone="info|tip|warn|danger"，默认 info 主色） | `.callout` |
-| `card` | Elevated information & comparison card (supports data-tone="good|bad|warn" and .clean-list) | `.card`, `.clean-list` |
+| `callout` | 语义提示块（支持 data-tone="info\|tip\|warn\|danger"，默认 info 主色） | `.callout` |
+| `card` | Elevated information & comparison card (supports data-tone="good\|bad\|warn" and .clean-list) | `.card`, `.clean-list` |
 | `catalog` | 双视图高密目录网格（默认卡片视图，可一键切换紧凑清单视图，支持候选勾选 data-pick-id 与场景推荐高亮） | `.catalog-grid`, `.catalog-item` |
 | `chart` | 零依赖轻量 SVG 统计图表（支持柱状图 data-chart="bar"、横向条形图 "hbar"、环形圆饼图 "donut"，自动适配亮暗主题并支持点击联动筛选） | `.chart-card`, `data-chart` |
 | `code` | 深色代码块（.code-box 自动由 core.js 注入语言栏与一键复制按钮） | `.code-box`, `.code-wrap` |
@@ -55,12 +55,13 @@ uses: Optional comma-separated component overrides (auto-detected by default)
 | `filter-bar` | Editorial frameless preset tabs + multi-facet filter strip & view switcher | `.filter-bar`, `data-facet-group`, `data-preset-bar` |
 | `flow` | 流程与步骤组件：支持横向节点链 .flow-row、编号步骤行 .step-row、以及响应式 SVG 流程图容器 .diagram-card | `.flow-row`, `.step-row`, `.diagram-card` |
 | `hero` | Editorial top overview banner (luminous ambient spotlight, display title, eyebrow badge, and optional hairline KPI strip) | `.hero`, `.eyebrow` |
-| `inspector` | [DEPRECATED] 遗留点击步进检视器（--strict 默认拦截，易产生“AI 仪表盘感”并强迫读者点击翻页；新页面请一律平铺为 .ed-rows 或 .table-wrap.matrix，仅旧页兼容时显式加 data-allow-inspector） | `.inspector`, `data-inspector` |
 | `kpi` | 2~4 column tabular-nums metric strip (hairline editorial columns inside .hero, elevated tiles when .standalone, or stat-anchored editorial strip when .editorial) | `.kpi-row`, `.kpi` |
 | `section` | Numbered editorial section heading (mono index + H2 title + subtle divider + right note) | `.sec-hd`, `.sec-num` |
 | `table` | Horizontally scrollable editorial comparison table (with wide-table scroll cue) & frameless relationship matrix (.table-wrap.matrix for role/permission/comparison grids) | `.table-wrap` |
 | `tabs` | Multi-view switcher (boxed default or frameless underline .tabs-box.tabs-line for homogeneous views like language slices or before/after comparisons; no-JS & print expand all panels) | `.tabs-box`, `data-tabs` |
 | `waterfall` | Interactive timing/budget waterfall chart with clickable rows and live stage detail panel (zero hand-written JS) | `.waterfall-box`, `data-waterfall` |
+
+> **Legacy compatibility only (1 deprecated)**: `inspector` — blocked by `--strict` for new pages; migrate to flat `.ed-rows` or `.table-wrap.matrix`.
 
 ## 4. Minimal Component Snippets
 
@@ -106,7 +107,7 @@ uses: Optional comma-separated component overrides (auto-detected by default)
 
 ### `filter-bar`
 ```html
-<div class="filter-bar"><div class="preset-bar" data-preset-bar><button class="preset-btn active" type="button" data-preset="all">All</button><button class="preset-btn" type="button" data-preset="web" data-preset-ids="a,b" data-preset-note="Recommended stack.">Web Stack</button></div><div class="preset-note" data-preset-note></div><div class="facet-row" data-facet-group="type"><span class="facet-label">Type</span><button class="facet-chip active" type="button" data-facet-value="all">All</button><button class="facet-chip" type="button" data-facet-value="mcp">MCP</button></div></div>
+<div class="filter-bar"><div class="preset-bar" data-preset-bar><button class="preset-btn active" type="button" data-preset="all">All</button><button class="preset-btn" type="button" data-preset="web" data-preset-ids="a" data-preset-note="Recommended stack.">Web Stack</button></div><div class="preset-note" data-preset-note></div><div class="facet-row" data-facet-group="type"><span class="facet-label">Type</span><button class="facet-chip active" type="button" data-facet-value="all">All</button><button class="facet-chip" type="button" data-facet-value="mcp">MCP</button></div></div><div class="card" data-filter-item data-pick-id="a" data-facets="type:mcp"><p>MCP Server</p></div>
 ```
 
 ### `flow`
@@ -117,11 +118,6 @@ uses: Optional comma-separated component overrides (auto-detected by default)
 ### `hero`
 ```html
 <header class="hero"><span class="eyebrow">TAG · 2026</span><h1>Page Headline</h1><p class="subtitle">One-line executive takeaway.</p></header>
-```
-
-### `inspector`
-```html
-<div class="inspector" data-inspector><div class="inspector-rail" role="tablist"><button class="inspector-btn active" type="button" data-step="s1"><span class="inspector-idx">01</span><span class="inspector-meta"><strong>阶段标题</strong><span>一句摘要</span></span></button></div><div class="inspector-stage"><div class="inspector-panel active" data-step-panel="s1"><h3>阶段标题</h3><p>聚焦详情。</p></div><div class="inspector-ft"><span class="inspector-counter" data-inspector-counter>1 / 1</span><div class="inspector-nav"><button class="btn" type="button" data-inspector-prev>← 上一步</button><button class="btn" type="button" data-inspector-next>下一步 →</button></div></div></div></div>
 ```
 
 ### `kpi`
@@ -153,17 +149,16 @@ uses: Optional comma-separated component overrides (auto-detected by default)
 
 - Grid & layout: `.grid-2` / `.grid-3` / `.stack` / `.mt-14` / `.muted` / `.num` (tabular numerals)
 - Status badges: `.pill` (accentuated) and `.dot-badge` (neutral surface + semantic dot, ideal for catalogs) + `.accent` / `.green` / `.amber` / `.red` / `.blue`
-- Auto TOC pills: `<nav class="nav-pills" data-auto-toc></nav>` (`core.js` indexes all `section[id] h2` automatically)
-- Filtering & comparison: add `data-filter-item` for search, `data-facets="k:v1|v2"` for multi-facet filter bars, and `data-pick-id` + `[data-pick-toggle]` for the comparison tray
+- Auto TOC: built into `doc` and `map` templates automatically (`core.js` indexes all `section[id] h2`; do not add a duplicate `<nav data-auto-toc>` in fragments)
+- Filtering & comparison: add `data-filter-item` for search, comma-separated `data-facets="k:v1|v2,k2:v3"` for multi-facet filter bars, and `data-pick-id` + `data-pick-fit` + `[data-pick-toggle]` for the comparison tray
 
-## 6. Recipe Migration Contracts (5 available, with live line numbers)
+## 6. Recipe Migration Contracts (4 available, with live line numbers)
 
 > Before modifying a template or interactive component, run `python3 scripts/build_page.py --recipe <id>` for full `keep / change / check` invariants and exact entry-point line numbers.
 
 | ID | Kind | KEEP (Invariants) | CHANGE (Safe Slots) | CHECK (Verification) |
 |---|---|---|---|---|
-| `catalog` | `component` | .catalog-grid[data-view="grid"] 与子项 .catalog-item 的 2 列自适应网格与卡片边框/阴影 token; 筛选与对比钩子属性：data-filter-item、data-facets、data-pick-id / data-pick-label / [data-pick-toggle] | 每条 .catalog-item 的 .catalog-name、.dot-badge 分类、.catalog-desc 一句话摘要与外链 .catalog-link; data-facets="k:v1|v2" 分面键值（需与 filter-bar 的 data-facet-group / data-facet-value 一致） | 切换卡片/清单视图（data-view="grid" ↔ "list"）确认排版齐整无错位; 点击 + 对比 按钮确认 .is-picked 高亮生效且底部 compare-tray 正常浮现 |
-| `doc` | `template` | tokens.css 主题变量体系（--bg / --surface / --ink / --accent / --line）与 [data-theme="dark"] 亮暗切换契约; 顶栏 [data-theme-toggle]、[data-read-progress] 与侧边 [data-auto-toc] / data-toc-item-class 挂载点 | 片段顶部元数据注释：title / template: doc / accent (indigo|emerald|slate) / eyebrow; 主体插槽 {{body}}：按 <header class="hero"> + 多个 <section id="..." data-toc-title="简短标题"> 组织内容 | 运行 build_page.py --in <frag> --out <html> --strict --qa 确认零 Anti-AI-Slop 告警（无手写左彩条、无嵌套弹窗、单行 KPI ≤4、表格彩标仅标异常、图片已声明宽高）、0 JS 报错、1440px & 390px 零横向溢出; 切换 Light ↔ Dark 主题确认顶栏、侧栏激活态、内联 SVG（var(--*)）对比度清晰无隐身字 |
+| `catalog` | `component` | .catalog-grid[data-view="grid"] 与子项 .catalog-item 的 2 列自适应网格与卡片边框/阴影 token; 筛选与对比钩子属性：data-filter-item、data-facets、data-pick-id / data-pick-label / [data-pick-toggle] | 每条 .catalog-item 的 .catalog-name、.dot-badge 分类、.catalog-desc 一句话摘要与外链 .catalog-link; data-facets="k:v1\|v2" 分面键值（需与 filter-bar 的 data-facet-group / data-facet-value 一致） | 切换卡片/清单视图（data-view="grid" ↔ "list"）确认排版齐整无错位; 点击 + 对比 按钮确认 .is-picked 高亮生效且底部 compare-tray 正常浮现 |
+| `doc` | `template` | tokens.css 主题变量体系（--bg / --surface / --ink / --accent / --line）与 [data-theme="dark"] 亮暗切换契约; 顶栏 [data-theme-toggle]、[data-read-progress] 与侧边 [data-auto-toc] / data-toc-item-class 挂载点 | 片段顶部元数据注释：title / template: doc / accent (indigo\|emerald\|slate) / eyebrow; 主体插槽 {{body}}：按 <header class="hero"> + 多个 <section id="..." data-toc-title="简短标题"> 组织内容 | 运行 build_page.py --in <frag> --out <html> --strict --qa 确认零 Anti-AI-Slop 告警（无手写左彩条、无嵌套弹窗、单行 KPI ≤4、表格彩标仅标异常、图片已声明宽高）、0 JS 报错、1440px & 390px 零横向溢出; 切换 Light ↔ Dark 主题确认顶栏、侧栏激活态、内联 SVG（var(--*)）对比度清晰无隐身字 |
 | `filter-bar` | `component` | .filter-bar 容器与 [data-preset-bar] / [data-facet-group] / [data-facet-value] 交互协议; 默认全选按钮（data-preset="all" / data-facet-value="all"）的 .active 初始态 | 场景预设按钮：data-preset、data-preset-ids="id1,id2" 与 data-preset-note 推荐语; 分面分组名 data-facet-group="<group>" 与各芯片 data-facet-value="<val>"（须与条目 data-facets 匹配） | 点击每个预设按钮与分面芯片，确认条目数量正确收敛、空章节自动隐藏、点『全部』可完整还原; 与 map 顶部搜索框组合筛选，确认 AND 交集生效且无报错 |
-| `inspector` | `component` | 容器 data-inspector、左侧 .inspector-rail[role="tablist"] 与右侧 .inspector-stage 主从网格; 按钮 data-step="<key>" 与面板 data-step-panel="<key>" 的一一配对及 .active 初始态 | 左侧每个阶段按钮的 .inspector-idx（01/02…）、<strong> 标题与 <span> 一句摘要; 右侧对应 .inspector-panel 内的聚焦详情内容（可嵌套 .clean-list / .callout / .code-box） | 点击左侧所有步骤与底部 上一步/下一步 按钮，确认面板切换与计数器同步、首尾按钮禁用态正确; 390px 移动端视口下确认左侧轨道自动堆叠不挤爆右侧正文、零横向溢出 |
-| `map` | `template` | 顶栏 [data-filter-input] 搜索框、[data-filter-count] 计数器与 [data-theme-toggle] 挂载点; 侧边 [data-auto-toc] 目录与 960px 单栏响应式断点 | 片段顶部元数据注释：title / template: map / accent (indigo|emerald|slate); 主体插槽 {{body}}：为每个可检索条目加 data-filter-item（可选 data-facets="k:v1|v2" 与 data-pick-id） | 运行 build_page.py --in <frag> --out <html> --strict --qa 验证零 Anti-AI-Slop 告警、1440px & 390px 零横向溢出、0 JS 报错; 在顶部搜索框输入关键词，验证 [data-filter-count] 实时更新且空章节自动隐藏 |
+| `map` | `template` | 顶栏 [data-filter-input] 搜索框、[data-filter-count] 计数器与 [data-theme-toggle] 挂载点; 侧边 [data-auto-toc] 目录与 960px 单栏响应式断点 | 片段顶部元数据注释：title / template: map / accent (indigo\|emerald\|slate); 主体插槽 {{body}}：为每个可检索条目加 data-filter-item（多组用逗号分隔 data-facets="k:v1\|v2,k2:v3" 与 data-pick-id / data-pick-fit） | 运行 build_page.py --in <frag> --out <html> --strict --qa 验证零 Anti-AI-Slop 告警、1440px & 390px 零横向溢出、0 JS 报错; 在顶部搜索框输入关键词，验证 [data-filter-count] 实时更新且空章节自动隐藏 |
