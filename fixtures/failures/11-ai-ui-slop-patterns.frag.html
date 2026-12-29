@@ -1,0 +1,51 @@
+<!--
+title: Anti-AI-Slop Warning Fixture
+template: doc
+accent: indigo
+lang: en
+-->
+<header class="hero">
+  <span class="eyebrow">FIXTURE · FAILURE 11</span>
+  <h1>Common AI UI Slop Patterns</h1>
+  <p class="subtitle">Intentionally triggers all five Anti-AI-Slop static lint checks.</p>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-num">12</div><div class="kpi-lbl">Active</div></div>
+    <div class="kpi"><div class="kpi-num">4</div><div class="kpi-lbl">Pending</div></div>
+    <div class="kpi"><div class="kpi-num">98%</div><div class="kpi-lbl">Uptime</div></div>
+    <div class="kpi"><div class="kpi-num">3</div><div class="kpi-lbl">Alerts</div></div>
+    <div class="kpi"><div class="kpi-num">7</div><div class="kpi-lbl">Regions</div></div>
+  </div>
+</header>
+
+<section id="slop" data-toc-title="Slop">
+  <div class="sec-hd">
+    <h2><span class="sec-num">01</span>Slop Samples</h2>
+    <span class="sec-note">5 lint rules triggered</span>
+  </div>
+
+  <div class="card" style="border-left: 4px solid #4f46e5;">
+    <p>Decorative inline left border should be replaced with <code>.card[data-tone]</code>.</p>
+    <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="demo" />
+  </div>
+
+  <dialog>
+    <p>Outer modal dialog.</p>
+    <dialog>
+      <p>Nested modal dialog inside outer dialog.</p>
+    </dialog>
+  </dialog>
+
+  <div class="table-wrap mt-14">
+    <table>
+      <thead>
+        <tr><th>Service</th><th>Region</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Auth API</td><td>us-east-1</td><td><span class="pill green">Healthy</span></td></tr>
+        <tr><td>Billing Worker</td><td>eu-west-1</td><td><span class="pill blue">Syncing</span></td></tr>
+        <tr><td>Search Index</td><td>ap-east-1</td><td><span class="pill amber">Degraded</span></td></tr>
+        <tr><td>Webhook Relay</td><td>us-west-2</td><td><span class="pill red">Down</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

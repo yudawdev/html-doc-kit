@@ -57,6 +57,8 @@
   --shadow: 0 1px 2px rgba(10, 12, 18, 0.04), 0 6px 20px rgba(10, 12, 18, 0.025);
   --shadow-hover: 0 4px 14px rgba(10, 12, 18, 0.07), 0 1px 3px rgba(10, 12, 18, 0.04);
   --radius: 12px;
+  --radius-control: min(var(--radius), 8px);
+  --radius-badge: min(var(--radius), 6px);
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --sans: "Geist", "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
 }
@@ -81,8 +83,8 @@
   --surface: #101218;
   --subtle: #161922;
   --ink: #f3f5f8;
-  --ink2: #b4bccb;
-  --ink3: #7c8599;
+  --ink2: #b9c1d0;
+  --ink3: #949eb2;
   --line: rgba(255, 255, 255, 0.08);
   --line-strong: rgba(255, 255, 255, 0.16);
   --topbar-bg: rgba(8, 9, 12, 0.78);
@@ -172,7 +174,7 @@ pre code { background: none; border: none; padding: 0; }
   border: 1px solid var(--line-strong);
   background: var(--surface);
   color: var(--ink2);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   padding: 5px 13px;
   font-size: 12px;
   font-weight: 500;
@@ -191,7 +193,7 @@ pre code { background: none; border: none; padding: 0; }
   font-size: 11px;
   font-weight: 600;
   padding: 2px 9px;
-  border-radius: 999px;
+  border-radius: var(--radius-badge);
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
@@ -274,6 +276,49 @@ pre code { background: none; border: none; padding: 0; }
   }
 }
 
+/* CJK readability tuning (scoped strictly to zh documents; zero visual impact on en) */
+html[lang^="zh"],
+html[lang^="zh"] body {
+  font-size: 15px;
+  line-height: 1.74;
+}
+html[lang^="zh"] .hero h1 em {
+  font-style: normal;
+}
+html[lang^="zh"] .clean-list {
+  gap: 11px;
+}
+html[lang^="zh"] .clean-list li {
+  font-size: 14.5px;
+  line-height: 1.72;
+}
+html[lang^="zh"] .clean-list li::before {
+  top: 10px;
+}
+html[lang^="zh"] .table-wrap table {
+  font-size: 14px;
+}
+html[lang^="zh"] .kpi-lbl,
+html[lang^="zh"] .muted,
+html[lang^="zh"] .inspector-meta span {
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+html[lang^="zh"] .callout p {
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+
+@media print {
+  .tpl-doc-top, .tpl-map-top, .tpl-doc-aside, .tpl-map-aside, .compare-tray {
+    display: none !important;
+  }
+  .tpl-doc-layout, .tpl-map-layout {
+    display: block !important;
+    padding: 0 !important;
+  }
+}
+
 /* component: card */
 .card {
   min-width: 0;
@@ -288,16 +333,19 @@ pre code { background: none; border: none; padding: 0; }
   border-color: var(--line-strong);
 }
 .card[data-tone="bad"] {
-  border-color: var(--red-bd);
-  background: linear-gradient(180deg, var(--red-bg) 0%, var(--surface) 48px);
+  border-color: var(--line);
+  border-top: 2px solid var(--red);
+  background: var(--surface);
 }
 .card[data-tone="good"] {
-  border-color: var(--green-bd);
-  background: linear-gradient(180deg, var(--green-bg) 0%, var(--surface) 48px);
+  border-color: var(--line);
+  border-top: 2px solid var(--green);
+  background: var(--surface);
 }
 .card[data-tone="warn"] {
-  border-color: var(--amber-bd);
-  background: linear-gradient(180deg, var(--amber-bg) 0%, var(--surface) 48px);
+  border-color: var(--line);
+  border-top: 2px solid var(--amber);
+  background: var(--surface);
 }
 .card-hd {
   display: flex;
@@ -499,10 +547,44 @@ pre code { background: none; border: none; padding: 0; }
 .kpi-row.standalone .kpi {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius);
   padding: 14px 16px;
   margin-right: 0;
   box-shadow: var(--card-shine), var(--shadow);
+}
+/* Editorial stat-anchored columns (.kpi-row.editorial) */
+.kpi-row.editorial {
+  margin-top: 12px;
+  padding-top: 0;
+  border-top: none;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 24px;
+}
+.kpi-row.editorial .kpi {
+  border-right: none;
+  border-top: 1.5px solid var(--line-strong);
+  margin-right: 0;
+  padding: 14px 0 0;
+}
+.kpi-row.editorial .kpi-num {
+  font-size: 28px;
+  margin-bottom: 6px;
+}
+.kpi-row.editorial .kpi-title {
+  font-size: 14.5px;
+  font-weight: 650;
+  color: var(--ink);
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+.kpi-row.editorial .kpi-desc {
+  font-size: 13.5px;
+  color: var(--ink2);
+  line-height: 1.65;
+}
+html[lang^="zh"] .kpi-row.editorial .kpi-desc {
+  font-size: 14px;
+  line-height: 1.7;
 }
 .kpi-num {
   font-family: var(--mono);
@@ -533,6 +615,7 @@ pre code { background: none; border: none; padding: 0; }
     border-bottom: 1px solid var(--line);
   }
   .kpi:last-child { border-bottom: none; padding-bottom: 0; }
+  .kpi-row.editorial .kpi { border-bottom: none; padding: 14px 0 0; }
 }
 
 /* component: section */
@@ -563,7 +646,7 @@ pre code { background: none; border: none; padding: 0; }
   background: var(--accent-soft);
   border: 1px solid var(--line);
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-badge);
 }
 .sec-note {
   font-family: var(--mono);
@@ -640,6 +723,62 @@ pre code { background: none; border: none; padding: 0; }
 }
 .table-wrap tr:last-child td { border-bottom: none; }
 .table-wrap tbody tr:hover td { background: var(--accent-soft); }
+
+/* Frameless editorial relationship matrix (.table-wrap.matrix) */
+.table-wrap.matrix {
+  background: transparent;
+  border: none;
+  border-top: 1.5px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  box-shadow: none;
+}
+.table-wrap.matrix th {
+  background: transparent;
+  border-bottom: 1px solid var(--line-strong);
+  padding: 10px 14px 10px 0;
+}
+.table-wrap.matrix td {
+  padding: 14px 14px 14px 0;
+  color: var(--ink2);
+  line-height: 1.62;
+}
+.table-wrap.matrix td.m-role {
+  color: var(--ink);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.table-wrap.matrix .m-sub {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink3);
+  margin-top: 2px;
+}
+.table-wrap.matrix .m-guard {
+  color: var(--ink);
+  font-weight: 500;
+}
+.table-wrap.matrix .m-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: middle;
+  background: var(--ink3);
+}
+.table-wrap.matrix .m-dot.green { background: var(--green); }
+.table-wrap.matrix .m-dot.amber { background: var(--amber); }
+.table-wrap.matrix .m-dot.red { background: var(--red); }
+.table-wrap.matrix .m-dot.accent { background: var(--accent); }
+.table-wrap.matrix .table-scroll-hint {
+  background: transparent;
+}
+.table-wrap.matrix tbody tr:hover td {
+  background: var(--accent-soft);
+}
 .tpl-doc-top {
   position: sticky;
   top: 0;
@@ -769,8 +908,8 @@ pre code { background: none; border: none; padding: 0; }
   --surface: #ffffff;
   --subtle: #edf2f0;
   --ink: #0c1210;
-  --ink2: rgba(12, 18, 16, 0.68);
-  --ink3: rgba(12, 18, 16, 0.46);
+  --ink2: rgba(12, 18, 16, 0.72);
+  --ink3: rgba(12, 18, 16, 0.6);
   --line: rgba(12, 18, 16, 0.09);
   --line-strong: rgba(12, 18, 16, 0.18);
   --topbar-bg: rgba(246, 248, 247, 0.82);
@@ -790,8 +929,8 @@ pre code { background: none; border: none; padding: 0; }
   --surface: #0e1014;
   --subtle: #14181f;
   --ink: #edf1f0;
-  --ink2: rgba(237, 241, 240, 0.68);
-  --ink3: rgba(237, 241, 240, 0.42);
+  --ink2: rgba(237, 241, 240, 0.74);
+  --ink3: rgba(237, 241, 240, 0.64);
   --line: rgba(255, 255, 255, 0.085);
   --line-strong: rgba(255, 255, 255, 0.16);
   --topbar-bg: rgba(7, 8, 10, 0.78);
@@ -863,7 +1002,7 @@ pre code { background: none; border: none; padding: 0; }
 <p class="subtitle">Write one semantic fragment. Compile it into a standalone page across 10 curated studio themes with zero CDN dependencies.</p>
 <div class="kpi-row">
 <div class="kpi"><div class="kpi-num accent">10</div><div class="kpi-lbl">Studio themes</div></div>
-<div class="kpi"><div class="kpi-num">16</div><div class="kpi-lbl">Semantic components</div></div>
+<div class="kpi"><div class="kpi-num">17</div><div class="kpi-lbl">Semantic components</div></div>
 <div class="kpi"><div class="kpi-num">2</div><div class="kpi-lbl">Layout templates</div></div>
 <div class="kpi"><div class="kpi-num green">0px</div><div class="kpi-lbl">Mobile overflow QA</div></div>
 </div>
@@ -892,8 +1031,8 @@ pre code { background: none; border: none; padding: 0; }
 
 <section id="s2" data-toc-title="10 Studio Themes">
 <div class="sec-hd"><h2><span class="sec-num">02</span>Same fragment, 10 studio themes</h2><span class="sec-note">Zero CSS edits · --theme &lt;slug&gt;</span></div>
-<p>Each link compiles <code>how-the-web-works.frag.html</code> with a single <code>--theme</code> flag. Open any demo to test Light/Dark mode and the waterfall.</p>
-<div class="table-wrap">
+<p>Each row compiles <code>how-the-web-works.frag.html</code> with a single <code>--theme</code> flag. Click any row to test Light/Dark mode and the waterfall.</p>
+<div class="table-wrap" data-row-links>
 <table>
 <thead>
 <tr><th>#</th><th>Theme Slug</th><th>Default</th><th>Visual Identity</th><th>Live Demo</th></tr>
@@ -974,6 +1113,7 @@ python3 scripts/build_page.py \
 
   /* 1. Sync light/dark theme via localStorage (key configurable via data-theme-key) */
   var root = document.documentElement;
+  root.classList.add("js-ready");
   var THEME_KEY = root.getAttribute("data-theme-key") || "html_doc_theme";
   var isZh = /^zh\b/i.test(root.getAttribute("lang") || "");
   var T = isZh ? {
@@ -1990,13 +2130,14 @@ python3 scripts/build_page.py \
     var counterEl = box.querySelector("[data-inspector-counter]");
     if (navBtns.length === 0 || panels.length === 0) return;
 
+    var rail = box.querySelector(".inspector-rail");
     var order = navBtns.map(function (b) { return b.getAttribute("data-step"); });
     var currentIdx = 0;
     navBtns.forEach(function (b, i) {
       if (b.classList.contains("active")) currentIdx = i;
     });
 
-    function show(idx) {
+    function show(idx, userTriggered) {
       currentIdx = Math.max(0, Math.min(order.length - 1, idx));
       var target = order[currentIdx];
       navBtns.forEach(function (b, i) {
@@ -2010,15 +2151,23 @@ python3 scripts/build_page.py \
       if (prevBtn) prevBtn.disabled = currentIdx === 0;
       if (nextBtn) nextBtn.disabled = currentIdx === order.length - 1;
       if (counterEl) counterEl.textContent = (currentIdx + 1) + " / " + order.length;
+      /* Horizontal-only rail centering on user interaction (never scroll page vertically) */
+      if (userTriggered && rail && rail.scrollWidth > rail.clientWidth) {
+        var activeBtn = navBtns[currentIdx];
+        if (activeBtn) {
+          var targetLeft = activeBtn.offsetLeft - Math.max(0, (rail.clientWidth - activeBtn.offsetWidth) / 2);
+          rail.scrollLeft = Math.max(0, Math.min(rail.scrollWidth - rail.clientWidth, targetLeft));
+        }
+      }
     }
 
     navBtns.forEach(function (btn, idx) {
-      btn.addEventListener("click", function () { show(idx); });
+      btn.addEventListener("click", function () { show(idx, true); });
     });
-    if (prevBtn) prevBtn.addEventListener("click", function () { show(currentIdx - 1); });
-    if (nextBtn) nextBtn.addEventListener("click", function () { show(currentIdx + 1); });
+    if (prevBtn) prevBtn.addEventListener("click", function () { show(currentIdx - 1, true); });
+    if (nextBtn) nextBtn.addEventListener("click", function () { show(currentIdx + 1, true); });
 
-    show(currentIdx);
+    show(currentIdx, false);
   });
 
   /* 9. Interactive Waterfall Timeline ([data-waterfall]) */
@@ -2142,6 +2291,66 @@ python3 scripts/build_page.py \
       tableWraps.forEach(syncTableScroll);
     }, { passive: true });
   }
+
+  /* 11. Full-row clickable tables ([data-row-links] / tr[data-href]) */
+  var rowLinkSet = [];
+  function addRowLinkCandidate(tr) {
+    if (tr.closest("thead, tfoot")) return;
+    if (!tr.querySelector("td") && tr.querySelector("th")) return;
+    if (rowLinkSet.indexOf(tr) === -1) rowLinkSet.push(tr);
+  }
+  document.querySelectorAll(".table-wrap[data-row-links] tr, table[data-row-links] tr, tr[data-href]").forEach(addRowLinkCandidate);
+
+  rowLinkSet.forEach(function (tr) {
+    var dataHref = (tr.getAttribute("data-href") || "").trim();
+    var primaryLink = tr.querySelector("a[data-row-primary][href]");
+    if (!dataHref && !primaryLink) {
+      var allLinks = Array.prototype.slice.call(tr.querySelectorAll("a[href]"));
+      var uniqueHrefs = [];
+      allLinks.forEach(function (a) {
+        var h = (a.getAttribute("href") || "").trim();
+        if (h && uniqueHrefs.indexOf(h) === -1) uniqueHrefs.push(h);
+      });
+      if (uniqueHrefs.length === 1) {
+        primaryLink = allLinks[0];
+      }
+    }
+    var href = dataHref || (primaryLink ? (primaryLink.getAttribute("href") || "").trim() : "");
+    if (!href || /^\s*(?:javascript|vbscript|data):/i.test(href)) return;
+
+    var openBlank = (tr.getAttribute("data-target") || (primaryLink ? primaryLink.getAttribute("target") : "")) === "_blank";
+    tr.classList.add("is-row-link");
+    if (!tr.hasAttribute("tabindex")) tr.setAttribute("tabindex", "0");
+
+    function navigate(forceNewTab) {
+      if (forceNewTab || openBlank) {
+        window.open(href, "_blank", "noopener,noreferrer");
+      } else if (href.charAt(0) === "#") {
+        window.location.hash = href;
+      } else {
+        window.location.href = href;
+      }
+    }
+
+    tr.addEventListener("click", function (e) {
+      var target = e.target;
+      if (target && target.closest && target.closest("a, button, input, select, textarea, summary, label, code")) {
+        return;
+      }
+      if (window.getSelection && String(window.getSelection()).trim().length > 0) {
+        return;
+      }
+      navigate(Boolean(e.metaKey || e.ctrlKey));
+    });
+
+    tr.addEventListener("keydown", function (e) {
+      if (e.target !== tr) return;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        navigate(Boolean(e.metaKey || e.ctrlKey));
+      }
+    });
+  });
 })();
 </script>
 </body>

@@ -17,16 +17,19 @@
   border-color: var(--line-strong);
 }
 .card[data-tone="bad"] {
-  border-color: var(--red-bd);
-  background: linear-gradient(180deg, var(--red-bg) 0%, var(--surface) 48px);
+  border-color: var(--line);
+  border-top: 2px solid var(--red);
+  background: var(--surface);
 }
 .card[data-tone="good"] {
-  border-color: var(--green-bd);
-  background: linear-gradient(180deg, var(--green-bg) 0%, var(--surface) 48px);
+  border-color: var(--line);
+  border-top: 2px solid var(--green);
+  background: var(--surface);
 }
 .card[data-tone="warn"] {
-  border-color: var(--amber-bd);
-  background: linear-gradient(180deg, var(--amber-bg) 0%, var(--surface) 48px);
+  border-color: var(--line);
+  border-top: 2px solid var(--amber);
+  background: var(--surface);
 }
 .card-hd {
   display: flex;

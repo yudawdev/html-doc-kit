@@ -108,7 +108,7 @@
 
 [data-theme-preset="risograph-zine"] .card,
 [data-theme-preset="risograph-zine"] .inspector,
-[data-theme-preset="risograph-zine"] .table-wrap,
+[data-theme-preset="risograph-zine"] .table-wrap:not(.matrix),
 [data-theme-preset="risograph-zine"] .catalog-item,
 [data-theme-preset="risograph-zine"] .waterfall-box,
 [data-theme-preset="risograph-zine"] .flow-node,

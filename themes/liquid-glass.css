@@ -10,8 +10,8 @@
   --surface: rgba(255, 255, 255, 0.5);
   --subtle: rgba(255, 255, 255, 0.36);
   --ink: #0b192c;
-  --ink2: rgba(11, 25, 44, 0.72);
-  --ink3: rgba(11, 25, 44, 0.5);
+  --ink2: rgba(11, 25, 44, 0.76);
+  --ink3: rgba(11, 25, 44, 0.62);
   --line: rgba(255, 255, 255, 0.76);
   --line-strong: rgba(2, 132, 199, 0.42);
   --topbar-bg: rgba(255, 255, 255, 0.52);
@@ -44,8 +44,8 @@
   --surface: rgba(255, 255, 255, 0.075);
   --subtle: rgba(255, 255, 255, 0.05);
   --ink: #f2f8ff;
-  --ink2: rgba(235, 245, 255, 0.74);
-  --ink3: rgba(210, 230, 250, 0.48);
+  --ink2: rgba(235, 245, 255, 0.78);
+  --ink3: rgba(210, 230, 250, 0.68);
   --line: rgba(255, 255, 255, 0.2);
   --line-strong: rgba(56, 189, 248, 0.52);
   --topbar-bg: rgba(12, 24, 42, 0.56);
@@ -82,7 +82,7 @@
 [data-theme-preset="liquid-glass"] .hero,
 [data-theme-preset="liquid-glass"] .card,
 [data-theme-preset="liquid-glass"] .inspector,
-[data-theme-preset="liquid-glass"] .table-wrap,
+[data-theme-preset="liquid-glass"] .table-wrap:not(.matrix),
 [data-theme-preset="liquid-glass"] .catalog-item,
 [data-theme-preset="liquid-glass"] .waterfall-box,
 [data-theme-preset="liquid-glass"] .flow-node,

@@ -1,6 +1,6 @@
 /*
 @component table
-@summary Horizontally scrollable editorial comparison table (tabular-nums .num, subtle accent row hover)
+@summary Horizontally scrollable editorial comparison table (with wide-table scroll cue) & frameless relationship matrix (.table-wrap.matrix for role/permission/comparison grids)
 @triggers .table-wrap
 @example <div class="table-wrap"><table><thead><tr><th>Column</th><th>Status</th></tr></thead><tbody><tr><td>Item</td><td><span class="pill green">Done</span></td></tr></tbody></table></div>
 */
@@ -72,3 +72,59 @@
 }
 .table-wrap tr:last-child td { border-bottom: none; }
 .table-wrap tbody tr:hover td { background: var(--accent-soft); }
+
+/* Frameless editorial relationship matrix (.table-wrap.matrix) */
+.table-wrap.matrix {
+  background: transparent;
+  border: none;
+  border-top: 1.5px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+  border-radius: 0;
+  box-shadow: none;
+}
+.table-wrap.matrix th {
+  background: transparent;
+  border-bottom: 1px solid var(--line-strong);
+  padding: 10px 14px 10px 0;
+}
+.table-wrap.matrix td {
+  padding: 14px 14px 14px 0;
+  color: var(--ink2);
+  line-height: 1.62;
+}
+.table-wrap.matrix td.m-role {
+  color: var(--ink);
+  font-weight: 650;
+  white-space: nowrap;
+}
+.table-wrap.matrix .m-sub {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink3);
+  margin-top: 2px;
+}
+.table-wrap.matrix .m-guard {
+  color: var(--ink);
+  font-weight: 500;
+}
+.table-wrap.matrix .m-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: middle;
+  background: var(--ink3);
+}
+.table-wrap.matrix .m-dot.green { background: var(--green); }
+.table-wrap.matrix .m-dot.amber { background: var(--amber); }
+.table-wrap.matrix .m-dot.red { background: var(--red); }
+.table-wrap.matrix .m-dot.accent { background: var(--accent); }
+.table-wrap.matrix .table-scroll-hint {
+  background: transparent;
+}
+.table-wrap.matrix tbody tr:hover td {
+  background: var(--accent-soft);
+}

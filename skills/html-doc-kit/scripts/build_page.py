@@ -48,6 +48,35 @@ MAX_CARD_CHARS = 340
 MAX_OPEN_DETAILS_CHARS = 400
 MAX_TOC_HEADING_CHARS = 16
 
+# Anti-AI-Slop thresholds & patterns
+MAX_KPIS_PER_ROW = 4
+MAX_KPI_ROWS_PER_PAGE = 2
+LEFT_BORDER_BLOCK_TAGS = {
+    "div", "section", "article", "aside", "li", "p", "blockquote", "tr", "td",
+}
+LEFT_BORDER_DECL_RE = re.compile(
+    r"(?:^|;)\s*(border-left|border-inline-start)(?:-(width|style|color))?\s*:\s*([^;]+)",
+    re.I,
+)
+ZERO_OR_NONE_TOKEN_RE = re.compile(
+    r"^(?:none|hidden|0(?:[a-z%]+)?|transparent|initial|inherit|unset)$",
+    re.I,
+)
+INLINE_WIDTH_DECL_RE = re.compile(
+    r"(?:^|;)\s*width\s*:\s*(?!auto\b|initial\b|inherit\b|unset\b|0+(?:\.0+)?(?:[a-z%]+)?\s*(?:;|!|$))[^;]+",
+    re.I,
+)
+INLINE_HEIGHT_DECL_RE = re.compile(
+    r"(?:^|;)\s*height\s*:\s*(?!auto\b|initial\b|inherit\b|unset\b|0+(?:\.0+)?(?:[a-z%]+)?\s*(?:;|!|$))[^;]+",
+    re.I,
+)
+POSITIVE_HTML_DIM_RE = re.compile(r"^\s*(?:0*[1-9]\d*(?:\.\d+)?|0*\.\d*[1-9]\d*)(?:px)?\s*$", re.I)
+ASPECT_RATIO_RE = re.compile(
+    r"(?:^|;)\s*aspect-ratio\s*:\s*(?!auto\b|initial\b|inherit\b|unset\b)[^;]+",
+    re.I,
+)
+SEMANTIC_BADGE_COLORS = {"green", "amber", "red", "blue"}
+
 
 def load_known_css_tokens() -> set[str]:
     tokens = set(CSS_VAR_DEF_RE.findall(TOKENS_CSS.read_text(encoding="utf-8")))
@@ -80,11 +109,64 @@ class FragmentAuditParser(HTMLParser):
         self.svg_hex_colors: set[str] = set()
         self.svg_unknown_vars: set[str] = set()
         self.img_missing_alt = 0
+        self.img_missing_dims = 0
         self.ext_assets: list[str] = []
         self.dense_blocks: list[tuple[str, int, str]] = []
         self.dense_cards: list[tuple[int, str]] = []
         self.long_toc_sections: list[tuple[str, str]] = []
         self.bloated_open_details: list[int] = []
+        self.left_border_count = 0
+        self.modal_depth = 0
+        self.nested_modal_count = 0
+        self.is_modal_stack: list[bool] = []
+        self.kpi_row_total = 0
+        self.kpi_row_stack: list[int] = []
+        self.bloated_kpi_rows: list[int] = []
+        self.in_thead_tfoot = 0
+        self.tbody_stack: list[dict[str, object]] = []
+        self.badge_spam_tables: list[tuple[int, int]] = []
+
+    @staticmethod
+    def _is_truthy_attr(attr_map: dict[str, str | None], name: str) -> bool:
+        if name not in attr_map:
+            return False
+        val = (attr_map.get(name) or "").strip().lower()
+        return val not in ("false", "0", "no")
+
+    @staticmethod
+    def _is_modal_container(tag: str, classes: set[str], attr_map: dict[str, str | None]) -> bool:
+        if tag == "dialog":
+            return True
+        if (attr_map.get("role") or "").strip().lower() == "dialog":
+            return True
+        if (attr_map.get("aria-modal") or "").strip().lower() == "true":
+            return True
+        return "modal" in classes
+
+    def _allow_all_badges_in_scope(self, tbody_attrs: dict[str, str | None]) -> bool:
+        if self._is_truthy_attr(tbody_attrs, "data-allow-all-badges"):
+            return True
+        for st_tag, st_classes, st_attrs in reversed(self.stack):
+            if (st_tag == "table" or "table-wrap" in st_classes) and self._is_truthy_attr(st_attrs, "data-allow-all-badges"):
+                return True
+        return False
+
+    def _has_colored_left_border(self, style_val: str) -> bool:
+        for _prop, subprop, val in LEFT_BORDER_DECL_RE.findall(style_val):
+            cleaned = re.sub(r"!important\b", "", val, flags=re.I).strip()
+            if not cleaned:
+                continue
+            tokens = cleaned.split()
+            if all(ZERO_OR_NONE_TOKEN_RE.match(tok) for tok in tokens):
+                continue
+            # Shorthand like `border-left: 0 solid red` or `border-left: 4px none red` renders no visible stripe
+            if (subprop or "").lower() in ("", "width", "style") and any(
+                tok.lower() in ("none", "hidden") or re.fullmatch(r"0(?:[a-z%]+)?", tok, re.I)
+                for tok in tokens
+            ):
+                continue
+            return True
+        return False
 
     def _compact_len(self, chunks: list[str]) -> tuple[int, str]:
         text = re.sub(r"\s+", " ", "".join(chunks)).strip()
@@ -95,20 +177,40 @@ class FragmentAuditParser(HTMLParser):
         attr_map = {k.lower(): v for k, v in attrs}
         classes = set((attr_map.get("class") or "").split())
 
+        style_val = attr_map.get("style") or ""
+
         if t == "img":
             if "alt" not in attr_map:
                 self.img_missing_alt += 1
             src = attr_map.get("src") or ""
             if EXTERNAL_URL_RE.match(src):
                 self.ext_assets.append(f"<img src={src[:48]}>")
+            w_attr = (attr_map.get("width") or "").strip()
+            h_attr = (attr_map.get("height") or "").strip()
+            has_w = bool((w_attr and POSITIVE_HTML_DIM_RE.match(w_attr)) or (style_val and INLINE_WIDTH_DECL_RE.search(style_val)))
+            has_h = bool((h_attr and POSITIVE_HTML_DIM_RE.match(h_attr)) or (style_val and INLINE_HEIGHT_DECL_RE.search(style_val)))
+            has_ar = bool(style_val and ASPECT_RATIO_RE.search(style_val))
+            if not ((has_w and has_h) or has_ar):
+                self.img_missing_dims += 1
         elif t in ("link", "iframe", "video", "audio", "source"):
             ref = attr_map.get("href") or attr_map.get("src") or ""
             if EXTERNAL_URL_RE.match(ref):
                 self.ext_assets.append(f"<{t} {ref[:48]}>")
 
-        style_val = attr_map.get("style") or ""
         if style_val and CSS_EXT_URL_RE.search(style_val):
             self.ext_assets.append("inline style url(http...)")
+
+        if t in LEFT_BORDER_BLOCK_TAGS and style_val and self._has_colored_left_border(style_val):
+            self.left_border_count += 1
+
+        if (
+            self.tbody_stack
+            and self.in_thead_tfoot == 0
+            and self.tbody_stack[-1]["cur_row_in_progress"]
+            and ("pill" in classes or "dot-badge" in classes)
+            and bool(classes & SEMANTIC_BADGE_COLORS)
+        ):
+            self.tbody_stack[-1]["cur_row_has_colored"] = True
 
         if t == "svg":
             self.in_svg += 1
@@ -127,7 +229,56 @@ class FragmentAuditParser(HTMLParser):
         if t in self.VOID_TAGS:
             return
 
+        is_modal = self._is_modal_container(t, classes, attr_map)
+        if is_modal:
+            if self.modal_depth > 0:
+                self.nested_modal_count += 1
+            self.modal_depth += 1
+
+        if t in ("thead", "tfoot"):
+            self.in_thead_tfoot += 1
+        elif t in ("table", "tbody"):
+            # Finalize any open implicit row on parent table before entering explicit <tbody>
+            if t == "tbody" and self.tbody_stack and self.tbody_stack[-1]["cur_row_in_progress"]:
+                ptb = self.tbody_stack[-1]
+                if ptb["cur_row_has_td"]:
+                    ptb["rows"] = int(ptb["rows"]) + 1
+                    if ptb["cur_row_has_colored"]:
+                        ptb["colored_rows"] = int(ptb["colored_rows"]) + 1
+                ptb["cur_row_in_progress"] = False
+                ptb["cur_row_has_colored"] = False
+                ptb["cur_row_has_td"] = False
+            self.tbody_stack.append({
+                "tag": t,
+                "skip": self._allow_all_badges_in_scope(attr_map),
+                "rows": 0,
+                "colored_rows": 0,
+                "cur_row_in_progress": False,
+                "cur_row_has_colored": False,
+                "cur_row_has_td": False,
+            })
+        elif t == "tr" and self.tbody_stack and self.in_thead_tfoot == 0:
+            tb = self.tbody_stack[-1]
+            if tb["cur_row_in_progress"] and tb["cur_row_has_td"]:
+                tb["rows"] = int(tb["rows"]) + 1
+                if tb["cur_row_has_colored"]:
+                    tb["colored_rows"] = int(tb["colored_rows"]) + 1
+            tb["cur_row_in_progress"] = True
+            tb["cur_row_has_colored"] = False
+            tb["cur_row_has_td"] = False
+        elif t == "td" and self.tbody_stack and self.in_thead_tfoot == 0:
+            tb = self.tbody_stack[-1]
+            if tb["cur_row_in_progress"]:
+                tb["cur_row_has_td"] = True
+
+        if "kpi-row" in classes:
+            self.kpi_row_total += 1
+            self.kpi_row_stack.append(0)
+        elif "kpi" in classes and self.kpi_row_stack:
+            self.kpi_row_stack[-1] += 1
+
         self.stack.append((t, classes, attr_map))
+        self.is_modal_stack.append(is_modal)
         if t == "pre":
             self.in_pre += 1
         elif t == "details":
@@ -171,10 +322,43 @@ class FragmentAuditParser(HTMLParser):
         # Pop matching tag from stack
         matched_classes: set[str] = set()
         matched_attrs: dict[str, str | None] = {}
+        matched_modal = False
         for i in range(len(self.stack) - 1, -1, -1):
             if self.stack[i][0] == t:
                 _, matched_classes, matched_attrs = self.stack.pop(i)
+                matched_modal = self.is_modal_stack.pop(i)
                 break
+
+        if matched_modal and self.modal_depth > 0:
+            self.modal_depth -= 1
+
+        if t in ("thead", "tfoot") and self.in_thead_tfoot > 0:
+            self.in_thead_tfoot -= 1
+        elif t == "tr" and self.tbody_stack and self.in_thead_tfoot == 0:
+            tb = self.tbody_stack[-1]
+            if tb["cur_row_in_progress"]:
+                if tb["cur_row_has_td"]:
+                    tb["rows"] = int(tb["rows"]) + 1
+                    if tb["cur_row_has_colored"]:
+                        tb["colored_rows"] = int(tb["colored_rows"]) + 1
+                tb["cur_row_in_progress"] = False
+                tb["cur_row_has_colored"] = False
+                tb["cur_row_has_td"] = False
+        elif t in ("tbody", "table") and self.tbody_stack and self.tbody_stack[-1]["tag"] == t:
+            tb = self.tbody_stack.pop()
+            if tb["cur_row_in_progress"] and tb["cur_row_has_td"]:
+                tb["rows"] = int(tb["rows"]) + 1
+                if tb["cur_row_has_colored"]:
+                    tb["colored_rows"] = int(tb["colored_rows"]) + 1
+            n_rows = int(tb["rows"])
+            colored_rows = int(tb["colored_rows"])
+            if not tb["skip"] and n_rows >= 4 and colored_rows == n_rows:
+                self.badge_spam_tables.append((n_rows, colored_rows))
+
+        if "kpi-row" in matched_classes and self.kpi_row_stack:
+            kpi_count = self.kpi_row_stack.pop()
+            if kpi_count > MAX_KPIS_PER_ROW:
+                self.bloated_kpi_rows.append(kpi_count)
 
         if t in ("p", "li") and self.block_stack and self.block_stack[-1][0] == t:
             btag, chunks = self.block_stack.pop()
@@ -237,6 +421,32 @@ class FragmentAuditParser(HTMLParser):
         if self.long_toc_sections:
             ids = ", ".join(f"#{sid}" for sid, _ in self.long_toc_sections[:4])
             out.append(f"Section(s) {ids} have long <h2> (> {MAX_TOC_HEADING_CHARS} chars) without data-toc-title; add short sidebar labels.")
+        if self.left_border_count:
+            out.append(
+                f"Decorative left border (#1 No colored left borders): {self.left_border_count} inline style border-left/border-inline-start stripe(s) found; replace with .card[data-tone] or .callout[data-tone]."
+            )
+        if self.nested_modal_count:
+            out.append(
+                f"Nested modal (#3 Never nest modals): {self.nested_modal_count} modal container(s) nested inside another dialog/modal; flatten into .inspector or .tabs."
+            )
+        if self.bloated_kpi_rows or self.kpi_row_total > MAX_KPI_ROWS_PER_PAGE:
+            parts: list[str] = []
+            if self.bloated_kpi_rows:
+                parts.append(f".kpi-row with {max(self.bloated_kpi_rows)} .kpi cards (max {MAX_KPIS_PER_ROW})")
+            if self.kpi_row_total > MAX_KPI_ROWS_PER_PAGE:
+                parts.append(f"{self.kpi_row_total} .kpi-row strips on one page (max {MAX_KPI_ROWS_PER_PAGE})")
+            out.append(
+                f"KPI bloat (#5 Critique it, then delete more): {'; '.join(parts)}; keep 2–4 high-signal metrics per .kpi-row and drop filler top bars."
+            )
+        if self.badge_spam_tables:
+            sample = ", ".join(f"{c}/{n} rows" for n, c in self.badge_spam_tables[:3])
+            out.append(
+                f"Badge spam (#6 Badges are for exceptions): {len(self.badge_spam_tables)} table(s) color every row with status badges ({sample}); keep routine rows as plain text or neutral .pill and badge exceptions/blockers only (or mark data-allow-all-badges when intentional)."
+            )
+        if self.img_missing_dims:
+            out.append(
+                f"Layout shift risk (#7 No layout shift): {self.img_missing_dims} <img> tag(s) missing width+height or aspect-ratio; reserve explicit dimensions to prevent CLS."
+            )
         return out
 
 
@@ -564,7 +774,8 @@ def resolve_lang(body: str, title: str, cli_lang: str | None, meta_lang: str | N
     if not non_ws:
         return "en"
     cjk_count = len(CJK_RE.findall(non_ws))
-    if cjk_count >= 12 or (cjk_count / len(non_ws)) >= 0.15:
+    cjk_ratio = cjk_count / len(non_ws)
+    if cjk_ratio >= 0.15 or (cjk_count >= 40 and cjk_ratio >= 0.05):
         return "zh-CN"
     return "en"
 
@@ -845,6 +1056,46 @@ def init_fragment(
     )
 
     if is_zh:
+        if template_name == "map":
+            overview_body = f"""  <div class="grid-2">
+    <div class="card"{filter_attr}>
+      <div class="card-hd"><h3 class="card-title">示例条目 A</h3><span class="pill">核心</span></div>
+      <p>补充一句话说明该条目的用途与适用场景，方便顶部实时搜索过滤。</p>
+    </div>
+    <div class="card"{filter_attr}>
+      <div class="card-hd"><h3 class="card-title">示例条目 B</h3><span class="pill">参考</span></div>
+      <p>补充一句话说明该条目的边界与接入方式。</p>
+    </div>
+  </div>"""
+        else:
+            overview_body = """  <div class="grid-2">
+    <div class="ed-col">
+      <div class="ed-hd"><span class="ed-kicker">核心结论 · 2 项</span><span class="ed-sub">先讲人话与例子</span></div>
+      <div class="ed-rows">
+        <div class="ed-row">
+          <div class="ed-row-hd"><span class="ed-idx">01</span><div class="ed-row-title">先交代背景与具体做法</div></div>
+          <div class="ed-row-body">不展开折叠块、不点交互按钮，读者 30 秒就能看懂要解决什么问题以及具体怎么干。</div>
+        </div>
+        <div class="ed-row">
+          <div class="ed-row-hd"><span class="ed-idx">02</span><div class="ed-row-title">按语义选组件，不堆盒子</div></div>
+          <div class="ed-row-body">并列要点用无框 <code>ed-rows</code>，多维权限或对照用 <code>table-wrap matrix</code>。</div>
+        </div>
+      </div>
+    </div>
+    <div class="ed-col" data-tone="warn">
+      <div class="ed-hd"><span class="ed-kicker">边界与约束 · 2 项</span><span class="ed-sub">明确风险与前提</span></div>
+      <div class="ed-rows">
+        <div class="ed-row">
+          <div class="ed-row-hd"><span class="ed-idx">01</span><div class="ed-row-title">区分事实与推测</div></div>
+          <div class="ed-row-body">写清哪些数据已一手核实、哪些仍是假设或当前材料缺失的范围。</div>
+        </div>
+        <div class="ed-row">
+          <div class="ed-row-hd"><span class="ed-idx">02</span><div class="ed-row-title">编译与双层审片</div></div>
+          <div class="ed-row-body">运行 <code>--strict --qa</code> 确认零告警、移动端零溢出与亮暗模式可读。</div>
+        </div>
+      </div>
+    </div>
+  </div>"""
         body = f"""<!--
 title: {title}
 template: {template_name}
@@ -855,7 +1106,7 @@ eyebrow: {eyebrow}
 <header class="hero">
   <span class="eyebrow">{eyebrow}</span>
   <h1>{html.escape(title)}</h1>
-  <p class="subtitle">纯语义 HTML 片段模板：零手写 CSS/JS，支持亮暗主题切换并通过严格静态质检。</p>
+  <p class="subtitle">编辑式纯语义 HTML 片段模板：零手写 CSS/JS，无框直读、支持亮暗主题并通过严格静态质检。</p>
   <div class="kpi-row">
     <div class="kpi"><div class="kpi-num accent">1 文件</div><div class="kpi-lbl">离线自包含单文件产物</div></div>
     <div class="kpi"><div class="kpi-num green">0 告警</div><div class="kpi-lbl">默认通过 --strict 校验</div></div>
@@ -867,22 +1118,7 @@ eyebrow: {eyebrow}
     <h2><span class="sec-num">01</span>核心概览</h2>
     <span class="sec-note">替换为你的业务内容</span>
   </div>
-  <div class="grid-2">
-    <div class="card" data-tone="good"{filter_attr}>
-      <div class="card-hd"><h3 class="card-title">关键结论</h3><span class="pill green">推荐</span></div>
-      <ul class="clean-list">
-        <li><strong>结论先行</strong>：每条要点控制在两行内，便于快速扫读。</li>
-        <li><strong>样式隔离</strong>：仅使用 <code>CATALOG.md</code> 中的语义类。</li>
-      </ul>
-    </div>
-    <div class="card" data-tone="info"{filter_attr}>
-      <div class="card-hd"><h3 class="card-title">下一步</h3><span class="pill accent">待填充</span></div>
-      <ul class="clean-list">
-        <li><strong>补充章节</strong>：按需添加 <code>table</code>、<code>tabs</code> 或 <code>flow</code>。</li>
-        <li><strong>编译验收</strong>：运行 <code>--strict --qa</code> 检查排版与暗黑模式。</li>
-      </ul>
-    </div>
-  </div>
+{overview_body}
 </section>
 
 <section id="notes" data-toc-title="附录说明">
@@ -897,6 +1133,46 @@ eyebrow: {eyebrow}
 </section>
 """
     else:
+        if template_name == "map":
+            overview_body = f"""  <div class="grid-2">
+    <div class="card"{filter_attr}>
+      <div class="card-hd"><h3 class="card-title">Item A</h3><span class="pill">Core</span></div>
+      <p>Describe what this item does and when to pick it so top-bar search filters accurately.</p>
+    </div>
+    <div class="card"{filter_attr}>
+      <div class="card-hd"><h3 class="card-title">Item B</h3><span class="pill">Reference</span></div>
+      <p>Describe key constraints, trade-offs, and integration notes.</p>
+    </div>
+  </div>"""
+        else:
+            overview_body = """  <div class="grid-2">
+    <div class="ed-col">
+      <div class="ed-hd"><span class="ed-kicker">KEY TAKEAWAYS · 2</span><span class="ed-sub">Lead with context</span></div>
+      <div class="ed-rows">
+        <div class="ed-row">
+          <div class="ed-row-hd"><span class="ed-idx">01</span><div class="ed-row-title">Explain the mechanism first</div></div>
+          <div class="ed-row-body">State the problem, concrete approach, and one real example before asking the reader to click anything.</div>
+        </div>
+        <div class="ed-row">
+          <div class="ed-row-hd"><span class="ed-idx">02</span><div class="ed-row-title">Match layout to semantics</div></div>
+          <div class="ed-row-body">Use frameless <code>ed-rows</code> for parallel points and <code>table-wrap matrix</code> for role/boundary comparisons.</div>
+        </div>
+      </div>
+    </div>
+    <div class="ed-col" data-tone="warn">
+      <div class="ed-hd"><span class="ed-kicker">BOUNDARIES · 2</span><span class="ed-sub">Constraints &amp; checks</span></div>
+      <div class="ed-rows">
+        <div class="ed-row">
+          <div class="ed-row-hd"><span class="ed-idx">01</span><div class="ed-row-title">Separate facts from assumptions</div></div>
+          <div class="ed-row-body">Mark what is verified versus what remains open or outside the current source material.</div>
+        </div>
+        <div class="ed-row">
+          <div class="ed-row-hd"><span class="ed-idx">02</span><div class="ed-row-title">Verify before shipping</div></div>
+          <div class="ed-row-body">Compile with <code>--strict --qa</code> to assert zero lint warnings, zero mobile overflow, and dark-mode legibility.</div>
+        </div>
+      </div>
+    </div>
+  </div>"""
         body = f"""<!--
 title: {title}
 template: {template_name}
@@ -907,7 +1183,7 @@ eyebrow: {eyebrow}
 <header class="hero">
   <span class="eyebrow">{eyebrow}</span>
   <h1>{html.escape(title)}</h1>
-  <p class="subtitle">Clean semantic fragment starter: zero hand-written CSS or JS, light/dark ready, and passes strict static checks.</p>
+  <p class="subtitle">Editorial semantic fragment starter: zero hand-written CSS or JS, scannable frameless layout, light/dark ready, and passes strict checks.</p>
   <div class="kpi-row">
     <div class="kpi"><div class="kpi-num accent">1 File</div><div class="kpi-lbl">Offline self-contained HTML</div></div>
     <div class="kpi"><div class="kpi-num green">0 Warns</div><div class="kpi-lbl">Passes --strict out of the box</div></div>
@@ -919,22 +1195,7 @@ eyebrow: {eyebrow}
     <h2><span class="sec-num">01</span>Key Overview</h2>
     <span class="sec-note">Replace with your content</span>
   </div>
-  <div class="grid-2">
-    <div class="card" data-tone="good"{filter_attr}>
-      <div class="card-hd"><h3 class="card-title">Key Takeaways</h3><span class="pill green">Ready</span></div>
-      <ul class="clean-list">
-        <li><strong>Conclusion first</strong>: Keep each bullet concise for fast scanning.</li>
-        <li><strong>Zero slop CSS</strong>: Compose verified classes from <code>CATALOG.md</code>.</li>
-      </ul>
-    </div>
-    <div class="card" data-tone="info"{filter_attr}>
-      <div class="card-hd"><h3 class="card-title">Next Steps</h3><span class="pill accent">Draft</span></div>
-      <ul class="clean-list">
-        <li><strong>Add blocks</strong>: Mix in <code>table</code>, <code>tabs</code>, or <code>flow</code> as needed.</li>
-        <li><strong>Compile &amp; QA</strong>: Run <code>--strict --qa</code> to verify light and dark views.</li>
-      </ul>
-    </div>
-  </div>
+{overview_body}
 </section>
 
 <section id="notes" data-toc-title="Notes">

@@ -1,0 +1,70 @@
+<!--
+title: Unslop Table & Cards Clean Fixture
+template: doc
+accent: indigo
+lang: zh-CN
+eyebrow: REGRESSION FIXTURE · 13
+-->
+<header class="hero">
+  <span class="eyebrow">REGRESSION FIXTURE · 13</span>
+  <h1>去 AI 味规范正例：克制卡片与整行可点表格</h1>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-num accent">3</div><div class="kpi-lbl">核心指标上限</div></div>
+    <div class="kpi"><div class="kpi-num">1 / 4</div><div class="kpi-lbl">仅异常行挂彩标</div></div>
+    <div class="kpi"><div class="kpi-num green">0 px</div><div class="kpi-lbl">移动端横向溢出</div></div>
+  </div>
+</header>
+
+<section id="cards" data-toc-title="克制卡片">
+  <div class="sec-hd">
+    <h2><span class="sec-num">01</span>用语义色调替代左彩条</h2>
+    <span class="sec-note">无内联 border-left</span>
+  </div>
+  <div class="grid-2">
+    <div class="card" data-tone="good">
+      <div class="card-hd"><h3 class="card-title">推荐做法</h3><span class="pill green">规范</span></div>
+      <ul class="clean-list">
+        <li>使用 <code>.card[data-tone]</code> 表达好/坏/警告语义。</li>
+        <li>图片显式声明宽高，避免加载阶段发生布局抖动。</li>
+      </ul>
+    </div>
+    <div class="callout" data-tone="warn">
+      <div class="callout-title">扁平化层级</div>
+      <p>避免弹窗嵌套弹窗，使用 <code>.inspector</code> 或 <code>.tabs</code> 展开详情。</p>
+      <p class="mt-14"><img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="spacer preview" width="16" height="16" /> 已预留 16×16 尺寸。</p>
+    </div>
+  </div>
+</section>
+
+<section id="rows" data-toc-title="整行可点表">
+  <div class="sec-hd">
+    <h2><span class="sec-num">02</span>异常徽章与整行可点表格</h2>
+    <span class="sec-note">data-row-links 已启用</span>
+  </div>
+  <div class="table-wrap" data-row-links>
+    <table>
+      <thead>
+        <tr><th>服务</th><th>环境</th><th>状态</th><th>耗时</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><a href="#detail-auth">Auth Gateway</a></td><td>prod</td><td>正常</td><td class="num">42 ms</td></tr>
+        <tr><td><a href="#detail-billing">Billing Worker</a></td><td>prod</td><td><span class="pill">排队中</span></td><td class="num">118 ms</td></tr>
+        <tr><td><a href="#detail-search">Search Index</a></td><td>prod</td><td>正常</td><td class="num">65 ms</td></tr>
+        <tr><td><a href="#detail-webhook">Webhook Relay</a></td><td>prod</td><td><span class="pill red">重试失败</span></td><td class="num">812 ms</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="details" data-toc-title="锚点详情">
+  <div class="sec-hd">
+    <h2><span class="sec-num">03</span>行链接目标锚点</h2>
+    <span class="sec-note">点击上方任意行跳转</span>
+  </div>
+  <div class="grid-2">
+    <div class="card" id="detail-auth"><h3 class="card-title">Auth Gateway</h3><p>常规健康服务，无彩色状态徽章。</p></div>
+    <div class="card" id="detail-billing"><h3 class="card-title">Billing Worker</h3><p>常规排队任务，使用中立 <code>.pill</code>。</p></div>
+    <div class="card" id="detail-search"><h3 class="card-title">Search Index</h3><p>常规健康服务，纯文本状态。</p></div>
+    <div class="card" id="detail-webhook" data-tone="bad"><h3 class="card-title">Webhook Relay</h3><p>唯一异常项，使用 <code>.pill.red</code> 突出阻塞。</p></div>
+  </div>
+</section>

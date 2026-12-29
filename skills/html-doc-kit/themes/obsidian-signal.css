@@ -10,8 +10,8 @@
   --surface: #ffffff;
   --subtle: #edf2f0;
   --ink: #0c1210;
-  --ink2: rgba(12, 18, 16, 0.68);
-  --ink3: rgba(12, 18, 16, 0.46);
+  --ink2: rgba(12, 18, 16, 0.72);
+  --ink3: rgba(12, 18, 16, 0.6);
   --line: rgba(12, 18, 16, 0.09);
   --line-strong: rgba(12, 18, 16, 0.18);
   --topbar-bg: rgba(246, 248, 247, 0.82);
@@ -31,8 +31,8 @@
   --surface: #0e1014;
   --subtle: #14181f;
   --ink: #edf1f0;
-  --ink2: rgba(237, 241, 240, 0.68);
-  --ink3: rgba(237, 241, 240, 0.42);
+  --ink2: rgba(237, 241, 240, 0.74);
+  --ink3: rgba(237, 241, 240, 0.64);
   --line: rgba(255, 255, 255, 0.085);
   --line-strong: rgba(255, 255, 255, 0.16);
   --topbar-bg: rgba(7, 8, 10, 0.78);

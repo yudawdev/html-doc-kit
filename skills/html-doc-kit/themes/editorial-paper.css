@@ -44,10 +44,10 @@
   --surface: #1d1a17;
   --subtle: #26221d;
   --ink: #f2ece1;
-  --ink2: #bfb6a7;
-  --ink3: #8c8273;
-  --line: rgba(242, 236, 225, 0.14);
-  --line-strong: rgba(242, 236, 225, 0.65);
+  --ink2: #cdc4b5;
+  --ink3: #a39887;
+  --line: rgba(242, 236, 225, 0.13);
+  --line-strong: rgba(242, 236, 225, 0.38);
   --topbar-bg: rgba(21, 19, 17, 0.86);
 
   --accent: #ea6542;
@@ -120,14 +120,14 @@
 
 [data-theme-preset="editorial-paper"] .sec-hd {
   border-bottom: none;
-  border-top: 2px solid var(--line-strong);
-  padding-top: 12px;
+  border-top: 1.5px solid var(--line-strong);
+  padding-top: 14px;
   padding-bottom: 0;
 }
 [data-theme-preset="editorial-paper"] .sec-hd h2 {
   font-family: var(--serif);
   font-size: 24px;
-  font-weight: 400;
+  font-weight: 600;
 }
 [data-theme-preset="editorial-paper"] .sec-num {
   background: transparent;
@@ -136,10 +136,14 @@
   color: var(--accent);
   font-size: 12px;
 }
+[data-theme-preset="editorial-paper"] .ed-quote {
+  font-family: var(--serif);
+  font-size: 16.5px;
+}
 
 [data-theme-preset="editorial-paper"] .card,
 [data-theme-preset="editorial-paper"] .inspector,
-[data-theme-preset="editorial-paper"] .table-wrap,
+[data-theme-preset="editorial-paper"] .table-wrap:not(.matrix),
 [data-theme-preset="editorial-paper"] .catalog-item,
 [data-theme-preset="editorial-paper"] .waterfall-box {
   border-radius: 2px;

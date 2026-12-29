@@ -152,14 +152,18 @@ try {
   if (lightMetrics.overflowPx > 2) {
     errors.push(`Desktop 1440px horizontal overflow: +${lightMetrics.overflowPx}px`);
   }
+  const initScrollY = await dPage.evaluate(() => window.scrollY);
+  if (initScrollY > 4) {
+    errors.push(`Desktop initial load caused unexpected vertical scroll jump: ${initScrollY}px`);
+  }
   if (lightMetrics.maxCardHeight > 460) {
     warnings.push(`Tallest visible .card is ${lightMetrics.maxCardHeight}px (>460px); consider splitting or collapsing details.`);
   }
 
-  // Interactive integrity check: click every preset/facet/tab button and verify no button loses its label
+  // Interactive integrity check: click every preset/facet/tab/inspector/waterfall button and verify no button loses its label
   const interactiveErrors = await dPage.evaluate(() => {
     const errs = [];
-    const controls = Array.from(document.querySelectorAll('[data-preset], [data-facet-value], [data-tab], .wf-row'));
+    const controls = Array.from(document.querySelectorAll('[data-preset], [data-facet-value], [data-tab], .inspector-btn[data-step], .wf-row'));
     const before = controls.map((el) => ({ el, text: (el.textContent || '').trim() }));
     for (const item of before) {
       if (!item.text) errs.push(`Control has empty label before click: ${item.el.outerHTML.slice(0, 80)}`);
@@ -173,7 +177,7 @@ try {
         }
       }
     }
-    // Reset to first preset/facet/tab so screenshots capture clean default state
+    // Reset to first preset/facet/tab/inspector so screenshots capture clean default state
     const firstPreset = document.querySelector('[data-preset="all"]');
     if (firstPreset) firstPreset.click();
     document.querySelectorAll('[data-facet-group]').forEach((g) => {
@@ -183,6 +187,10 @@ try {
     document.querySelectorAll('[data-tabs]').forEach((box) => {
       const firstTab = box.querySelector('[data-tab]');
       if (firstTab) firstTab.click();
+    });
+    document.querySelectorAll('[data-inspector]').forEach((box) => {
+      const firstStep = box.querySelector('.inspector-btn[data-step]');
+      if (firstStep) firstStep.click();
     });
     return Array.from(new Set(errs));
   });
@@ -235,6 +243,39 @@ try {
   if (mobileMetrics.overflowPx > 2) {
     errors.push(`Mobile 390px horizontal overflow: +${mobileMetrics.overflowPx}px`);
   }
+  const mobileInitScrollY = await mPage.evaluate(() => window.scrollY);
+  if (mobileInitScrollY > 4) {
+    errors.push(`Mobile initial load caused unexpected vertical scroll jump: ${mobileInitScrollY}px`);
+  }
+  const mobileInspErrors = await mPage.evaluate(() => {
+    const errs = [];
+    document.querySelectorAll('[data-inspector]').forEach((box, bIdx) => {
+      const rail = box.querySelector('.inspector-rail');
+      const btns = Array.from(box.querySelectorAll('.inspector-btn[data-step]'));
+      const nextBtn = box.querySelector('[data-inspector-next]');
+      if (!btns.length) return;
+      if (nextBtn) {
+        for (let i = 0; i < btns.length - 1; i += 1) nextBtn.click();
+      } else {
+        btns[btns.length - 1].click();
+      }
+      const activeBtn = box.querySelector('.inspector-btn.active');
+      const activePanel = box.querySelector('.inspector-panel.active');
+      if (!activeBtn || !activePanel || activeBtn.getAttribute('data-step') !== activePanel.getAttribute('data-step-panel')) {
+        errs.push(`Mobile inspector #${bIdx} active button/panel mismatch after stepping`);
+      }
+      if (rail && activeBtn && rail.scrollWidth > rail.clientWidth) {
+        const rRect = rail.getBoundingClientRect();
+        const bRect = activeBtn.getBoundingClientRect();
+        if (bRect.right < rRect.left + 8 || bRect.left > rRect.right - 8) {
+          errs.push(`Mobile inspector #${bIdx} active button scrolled out of rail viewport`);
+        }
+      }
+      btns[0].click();
+    });
+    return errs;
+  });
+  for (const me of mobileInspErrors) errors.push(me);
   frames.push({
     label: `4. Mobile Light · 390px (overflow ${mobileMetrics.overflowPx}px)`,
     buf: await mPage.screenshot({ type: 'png' }),

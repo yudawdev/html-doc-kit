@@ -31,7 +31,7 @@
   background: var(--accent-soft);
   border: 1px solid var(--line);
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-badge);
 }
 .sec-note {
   font-family: var(--mono);

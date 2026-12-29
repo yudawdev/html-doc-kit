@@ -83,6 +83,17 @@ def check_warning_fixtures(suite: SuiteRunner) -> None:
         ("07-external-cdn-asset.frag.html", ["[WARN]", "External asset URL(s)", "missing alt"]),
         ("08-svg-ai-purple-and-bad-token.frag.html", ["[WARN]", "Hardcoded hex color(s)", "#8b5cf6", "Undefined CSS token(s)", "--surface-2"]),
         ("09-long-toc-and-open-details.frag.html", ["[WARN]", "without data-toc-title", "default-open <details open>"]),
+        (
+            "11-ai-ui-slop-patterns.frag.html",
+            [
+                "[WARN]",
+                "Decorative left border (#1 No colored left borders)",
+                "Nested modal (#3 Never nest modals)",
+                "KPI bloat (#5",
+                "Badge spam (#6 Badges are for exceptions)",
+                "Layout shift risk (#7 No layout shift)",
+            ],
+        ),
     ]
     for filename, expected_tokens in cases:
         path = FAILURES_DIR / filename
@@ -113,6 +124,7 @@ def check_clean_fragments(suite: SuiteRunner) -> None:
         FIXED_DIR / "10-mobile-overflow-fixed.frag.html",
         FIXED_DIR / "11-grid-code-mobile-safe.frag.html",
         FIXED_DIR / "12-chart-table-polish.frag.html",
+        FIXED_DIR / "13-unslop-table-and-cards.frag.html",
         *sorted((ROOT / "examples" / "showcase").glob("*.frag.html")),
     ]
     for path in clean_files:
@@ -248,6 +260,201 @@ def check_runtime_qa(suite: SuiteRunner) -> None:
             f"rc={proc_ct_qa.returncode}, png_exists={ct_png.is_file()}\n{ct_out}",
         )
 
+        # 5. Unslop cards + full-row clickable table with exception-only badge
+        us_frag = FIXED_DIR / "13-unslop-table-and-cards.frag.html"
+        us_html = tmp_dir / "13-unslop-table-and-cards.html"
+        us_png = tmp_dir / "unslop-qa.png"
+        proc_us_build = run_build("--in", str(us_frag), "--out", str(us_html), "--template", "doc", "--accent", "indigo", "--strict")
+        if proc_us_build.returncode != 0:
+            suite.record(
+                "qa-pass: build 13-unslop-table-and-cards.frag.html",
+                False,
+                f"rc={proc_us_build.returncode}\n{proc_us_build.stdout}\n{proc_us_build.stderr}",
+            )
+            return
+        proc_us_qa = run_cmd([node, str(QA_SCRIPT), str(us_html), "--out", str(us_png)])
+        us_out = proc_us_qa.stdout + "\n" + proc_us_qa.stderr
+        ok_us = (
+            proc_us_qa.returncode == 0
+            and us_png.is_file()
+            and "mobileOverflow=0px" in us_out
+        )
+        suite.record(
+            "qa-pass: 13-unslop-table-and-cards.html (mobileOverflow=0px)",
+            ok_us,
+            f"rc={proc_us_qa.returncode}, png_exists={us_png.is_file()}\n{us_out}",
+        )
+
+        # 6. Headless Chromium E2E interaction check for [data-row-links] (click, Enter, code/selection/multi-link guards)
+        e2e_frag = tmp_dir / "row-links-e2e.frag.html"
+        e2e_frag.write_text(
+            "<!--\ntitle: Row Links E2E\ntemplate: doc\naccent: indigo\n-->\n"
+            "<header class=\"hero\"><h1>Row Links E2E</h1></header>\n"
+            "<section id=\"s1\" data-toc-title=\"Table\"><div class=\"sec-hd\"><h2>01 Table</h2></div>\n"
+            "<div class=\"table-wrap\" data-row-links><table><thead><tr><th>Name</th><th>Note</th></tr></thead><tbody>\n"
+            "<tr id=\"r1\"><td><a href=\"#hit-1\">Alpha</a></td><td id=\"c1\">Plain cell <code id=\"code1\">token</code></td></tr>\n"
+            "<tr id=\"r2\" data-href=\"javascript:alert(1)\"><td>Unsafe JS</td><td>Blocked</td></tr>\n"
+            "<tr id=\"r3\"><td><a href=\"#edit\">Edit</a></td><td><a href=\"#del\">Delete</a></td></tr>\n"
+            "</tbody></table></div></section>\n",
+            encoding="utf-8",
+        )
+        e2e_html = tmp_dir / "row-links-e2e.html"
+        assert run_build("--in", str(e2e_frag), "--out", str(e2e_html), "--strict").returncode == 0
+        e2e_mjs = tmp_dir / "row_e2e.mjs"
+        e2e_mjs.write_text(
+            "import { execSync } from 'node:child_process';\n"
+            "import fs from 'node:fs';\n"
+            "import { createRequire } from 'node:module';\n"
+            "import path from 'node:path';\n"
+            "const require = createRequire(import.meta.url);\n"
+            "const g = execSync('npm root -g', { encoding: 'utf8' }).trim();\n"
+            "const { chromium } = require(path.join(g, 'playwright'));\n"
+            "const exe = ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/Applications/Chromium.app/Contents/MacOS/Chromium'].find(p => fs.existsSync(p));\n"
+            "const browser = await chromium.launch({ headless: true, ...(exe ? { executablePath: exe } : {}) });\n"
+            "const page = await browser.newPage();\n"
+            "await page.goto('file://' + process.argv[2]);\n"
+            "const state = await page.evaluate(() => ({\n"
+            "  r1: document.getElementById('r1').classList.contains('is-row-link'),\n"
+            "  r2: document.getElementById('r2').classList.contains('is-row-link'),\n"
+            "  r3: document.getElementById('r3').classList.contains('is-row-link'),\n"
+            "}));\n"
+            "if (!state.r1 || state.r2 || state.r3) throw new Error('Bad row class binding: ' + JSON.stringify(state));\n"
+            "// 1) Clicking <code> must NOT navigate\n"
+            "await page.click('#code1');\n"
+            "if (await page.evaluate(() => location.hash)) throw new Error('code click hijacked');\n"
+            "// 2) Clicking with active text selection must NOT navigate\n"
+            "await page.evaluate(() => {\n"
+            "  const r = document.createRange(); r.selectNodeContents(document.getElementById('c1'));\n"
+            "  const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);\n"
+            "  document.getElementById('c1').dispatchEvent(new MouseEvent('click', { bubbles: true }));\n"
+            "  s.removeAllRanges();\n"
+            "});\n"
+            "if (await page.evaluate(() => location.hash)) throw new Error('text selection hijacked');\n"
+            "// 3) Clicking blank cell space MUST navigate to #hit-1\n"
+            "await page.click('#c1', { position: { x: 4, y: 4 } });\n"
+            "if ((await page.evaluate(() => location.hash)) !== '#hit-1') throw new Error('row click failed');\n"
+            "// 4) Reset hash and test keyboard Enter on focused <tr>\n"
+            "await page.evaluate(() => { history.replaceState(null, '', location.pathname); document.getElementById('r1').focus(); });\n"
+            "await page.keyboard.press('Enter');\n"
+            "if ((await page.evaluate(() => location.hash)) !== '#hit-1') throw new Error('Enter key failed');\n"
+            "await browser.close();\n"
+            "console.log('ROW_LINKS_E2E_OK');\n",
+            encoding="utf-8",
+        )
+        proc_e2e = run_cmd([node, str(e2e_mjs), str(e2e_html)])
+        e2e_out = proc_e2e.stdout + "\n" + proc_e2e.stderr
+        suite.record(
+            "qa-e2e: [data-row-links] click + Enter + code/selection/javascript:/multi-link guards",
+            proc_e2e.returncode == 0 and "ROW_LINKS_E2E_OK" in e2e_out,
+            e2e_out,
+        )
+
+
+def check_anti_slop_edge_cases(suite: SuiteRunner) -> None:
+    with tempfile.TemporaryDirectory(prefix="html-doc-kit-edge-") as tmp:
+        td = Path(tmp)
+        # 1) Implicit-<tbody> table (omitting <tbody>) with 4 colored status rows MUST warn
+        f_notbody = td / "implicit-tbody.frag.html"
+        f_notbody.write_text(
+            "<!--\ntitle: Implicit Tbody\ntemplate: doc\naccent: indigo\n-->\n"
+            "<header class=\"hero\"><h1>Implicit Tbody</h1></header>\n"
+            "<section id=\"s\" data-toc-title=\"T\"><div class=\"sec-hd\"><h2>01 T</h2></div>\n"
+            "<div class=\"table-wrap\"><table>"
+            "<tr><th>Service</th><th>Status</th></tr>"
+            "<tr><td>A</td><td><span class=\"pill green\">OK</span></td></tr>"
+            "<tr><td>B</td><td><span class=\"pill blue\">OK</span></td></tr>"
+            "<tr><td>C</td><td><span class=\"pill amber\">Slow</span></td></tr>"
+            "<tr><td>D</td><td><span class=\"pill red\">Down</span></td></tr>"
+            "</table></div></section>\n",
+            encoding="utf-8",
+        )
+        p1 = run_build("--in", str(f_notbody), "--check")
+        suite.record(
+            "edge-warn: implicit-<tbody> 4/4 colored badges caught",
+            p1.returncode == 0 and "Badge spam (#6" in (p1.stdout + p1.stderr),
+            p1.stdout + p1.stderr,
+        )
+
+        # 2) Cheat <img width="auto" height="auto"> or width="0" MUST warn (#7 No layout shift)
+        f_img_auto = td / "img-auto.frag.html"
+        f_img_auto.write_text(
+            "<!--\ntitle: Img Auto\ntemplate: doc\naccent: indigo\n-->\n"
+            "<header class=\"hero\"><h1>Img Auto</h1></header>\n"
+            "<section id=\"s\" data-toc-title=\"T\"><div class=\"sec-hd\"><h2>01 T</h2></div>\n"
+            "<p><img src=\"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7\" alt=\"x\" width=\"auto\" height=\"auto\" /></p></section>\n",
+            encoding="utf-8",
+        )
+        p2 = run_build("--in", str(f_img_auto), "--check")
+        suite.record(
+            "edge-warn: <img width='auto' height='auto'> rejected (#7)",
+            p2.returncode == 0 and "Layout shift risk (#7" in (p2.stdout + p2.stderr),
+            p2.stdout + p2.stderr,
+        )
+
+        # 3) Non-false-positives: border-left: 0 solid red, sibling <dialog>s, data-allow-all-badges, inline style width+height
+        f_clean_edge = td / "clean-edge.frag.html"
+        f_clean_edge.write_text(
+            "<!--\ntitle: Clean Edge\ntemplate: doc\naccent: indigo\n-->\n"
+            "<header class=\"hero\"><h1>Clean Edge</h1></header>\n"
+            "<section id=\"s\" data-toc-title=\"T\"><div class=\"sec-hd\"><h2>01 T</h2></div>\n"
+            "<div class=\"card\" style=\"border-left: 0 solid #ef4444;\"><p>Zero-width border reset is fine.</p>"
+            "<img src=\"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7\" alt=\"ok\" style=\"width: 24px; height: 24px;\" /></div>\n"
+            "<dialog><p>First modal</p></dialog><dialog><p>Sibling modal (not nested)</p></dialog>\n"
+            "<div class=\"table-wrap\" data-allow-all-badges><table><tbody>"
+            "<tr><td>A</td><td><span class=\"pill green\">OK</span></td></tr>"
+            "<tr><td>B</td><td><span class=\"pill green\">OK</span></td></tr>"
+            "<tr><td>C</td><td><span class=\"pill green\">OK</span></td></tr>"
+            "<tr><td>D</td><td><span class=\"pill red\">Fail</span></td></tr>"
+            "</tbody></table></div></section>\n",
+            encoding="utf-8",
+        )
+        p3 = run_build("--in", str(f_clean_edge), "--check", "--strict")
+        suite.record(
+            "edge-pass: zero-width border reset + sibling dialogs + inline img dims + data-allow-all-badges",
+            p3.returncode == 0 and "[WARN]" not in (p3.stdout + p3.stderr),
+            p3.stdout + p3.stderr,
+        )
+
+
+def check_init_and_lang(suite: SuiteRunner) -> None:
+    with tempfile.TemporaryDirectory(prefix="html-doc-kit-init-") as tmp:
+        tmp_dir = Path(tmp)
+        for lang in ("en", "zh-CN"):
+            frag = tmp_dir / f"starter-{lang}.frag.html"
+            proc_init = run_build("--init", str(frag), "--template", "doc", "--lang", lang)
+            text = frag.read_text(encoding="utf-8") if frag.is_file() else ""
+            proc_chk = run_build("--in", str(frag), "--check", "--strict") if frag.is_file() else proc_init
+            ok = (
+                proc_init.returncode == 0
+                and "ed-rows" in text
+                and proc_chk.returncode == 0
+                and "[WARN]" not in (proc_chk.stdout + proc_chk.stderr)
+            )
+            suite.record(
+                f"init-strict ({lang}): ed-rows starter",
+                ok,
+                f"init_rc={proc_init.returncode}, chk_rc={proc_chk.returncode}\n{proc_chk.stdout}\n{proc_chk.stderr}",
+            )
+
+        # Mixed-language check: English doc with a short 16-char CJK example must remain lang=en
+        mixed = tmp_dir / "mixed-en.frag.html"
+        mixed.write_text(
+            "<!--\ntitle: Internationalization Guide\ntemplate: doc\n-->\n"
+            "<header class=\"hero\"><h1>Internationalization Guide</h1>"
+            "<p class=\"subtitle\">English engineering handbook covering localization workflows, "
+            "fallback chains, and formatting rules across web clients.</p></header>\n"
+            "<section id=\"s1\" data-toc-title=\"Example\"><div class=\"sec-hd\"><h2><span class=\"sec-num\">01</span>Sample</h2></div>"
+            "<p>A short Chinese sample phrase like 示例中文短语用于测试混排说明 should not flip an English guide into zh-CN mode.</p></section>\n",
+            encoding="utf-8",
+        )
+        proc_mixed = run_build("--in", str(mixed), "--check", "--strict")
+        combined = proc_mixed.stdout + "\n" + proc_mixed.stderr
+        suite.record(
+            "lang-detect: English doc with short CJK snippet stays en",
+            proc_mixed.returncode == 0 and "lang=en" in combined,
+            combined,
+        )
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run html-doc-kit fixture regression tests.")
@@ -262,6 +469,8 @@ def main() -> int:
     check_hard_failures(suite)
     check_warning_fixtures(suite)
     check_clean_fragments(suite)
+    check_anti_slop_edge_cases(suite)
+    check_init_and_lang(suite)
     check_catalog_drift(suite)
     if args.with_qa:
         check_runtime_qa(suite)

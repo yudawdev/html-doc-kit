@@ -12,10 +12,10 @@
   "change": [
     "片段顶部元数据注释：title / template: map / accent (indigo|emerald|slate)",
     "主体插槽 {{body}}：为每个可检索条目加 data-filter-item（可选 data-facets=\"k:v1|v2\" 与 data-pick-id）",
-    "搭配 filter-bar（场景预设 + 分面筛选）与 catalog（卡/表双视图）组织高密条目"
+    "搭配 filter-bar（场景预设 + 分面筛选）与 catalog / table[data-row-links]（卡/表双视图或整行可点目录）组织高密条目"
   ],
   "check": [
-    "运行 build_page.py --in <frag> --out <html> --qa 验证 1440px & 390px 零横向溢出、0 JS 报错",
+    "运行 build_page.py --in <frag> --out <html> --strict --qa 验证零 Anti-AI-Slop 告警、1440px & 390px 零横向溢出、0 JS 报错",
     "在顶部搜索框输入关键词，验证 [data-filter-count] 实时更新且空章节自动隐藏",
     "切换 Light ↔ Dark 主题确认搜索框边框、占位符、侧栏与卡片对比度正常"
   ],

@@ -17,13 +17,13 @@ npx skills add yudawdev/html-doc-kit
 
 ## 为什么做 HTML Doc Kit
 
-AI Coding Agent 擅长梳理技术内容，但一旦把空白的 `<style>` 标签交给它，排版质量就会沦为「视觉抽盲盒」。HTML Doc Kit 主动收回无约束的 CSS 自由度，用确定性编译器、**10 套零撞车工作室级主题**、**16 个语义组件**与自动化视觉质检，稳稳托住每一次交付的下限。
+AI Coding Agent 擅长梳理技术内容，但一旦把空白的 `<style>` 标签交给它，排版质量就会沦为「视觉抽盲盒」。HTML Doc Kit 主动收回无约束的 CSS 自由度，用确定性编译器、**10 套零撞车工作室级主题**、**17 个语义组件**（默认无框编辑阅读范式）与自动化视觉质检，稳稳托住每一次交付的下限。
 
 | 方案 | 视觉一致性 | 移动端与暗黑模式 | 交付产物 |
 | :--- | :--- | :--- | :--- |
 | **AI 裸写 HTML** | 视觉抽盲盒——滥用渐变紫、卡片臃肿、大段文字墙 | 移动端频繁横向溢出；暗黑模式缺失或对比度崩坏 | 不可复用的一次性页面 |
 | **静态模板** | 结构僵化，难以适配 RFC、事故复盘或交互式图谱 | 手改 CSS 极易破坏响应式布局 | 繁琐的样板代码 |
-| **HTML Doc Kit** | **确定性编译器**——2 套模板、**10 套视觉主题**、**16 个组件**、严格 Lint | **双层 QA 门禁**——静态 Lint + 4 格无头视觉与交互点击回归 | **单文件自包含 ~70–88 KB HTML** |
+| **HTML Doc Kit** | **确定性编译器**——2 套模板、**10 套视觉主题**、**17 个组件**、严格 Lint | **双层 QA 门禁**——静态 Lint + 4 格无头视觉与交互点击回归 | **单文件自包含 ~69–91 KB HTML** |
 
 ---
 
@@ -31,7 +31,26 @@ AI Coding Agent 擅长梳理技术内容，但一旦把空白的 `<style>` 标�
 
 零运行时依赖，仅需 Python 3.9+（仅在启用 `--qa` 视觉审片时需要 Playwright）。
 
+### 方式 A · 作为 Agent Skill 一键接入（Claude Code / Codex / Cursor / Antigravity）
+
+安装自包含 Skill 后，直接在任意项目目录用自然语言让 Agent 出页（Skill 会自动定位其自带的 `scripts/build_page.py`，无需手敲命令）：
+
 ```bash
+npx skills add yudawdev/html-doc-kit
+```
+
+随后在任意工作区直接对 Agent 说：
+
+> *「用 `html-doc-kit`（`obsidian-signal` 主题）把 `docs/rfc.md` 编译成独立 HTML 单页，并跑 `--strict --qa` 验收。」*
+
+### 方式 B · 克隆仓库直接运行独立 CLI
+
+克隆本仓库（若已通过 `npx skills add` 安装，也可直接调用 `<SKILL_DIR>/scripts/build_page.py`）：
+
+```bash
+git clone https://github.com/yudawdev/html-doc-kit.git
+cd html-doc-kit
+
 # 1. 生成一份可直接通过 --strict 校验的起手片段
 python3 scripts/build_page.py --init /tmp/my-rfc.frag.html
 
@@ -86,15 +105,15 @@ python3 scripts/build_page.py \
 
 HTML Doc Kit 通过**双层质检门禁**把控质量：
 
-1. **第一层 · 静态 Lint（`--check` / `--strict`）**：拦截内联 `<style>` / `<script>`、完整文档壳、未注册组件/主题、超长文字墙、臃肿卡片、外部 CDN 资源与硬编码 AI 紫。
-2. **第二层 · 无头视觉与交互 QA（`--qa`）**：在 **桌面端 (1440px) × 移动端 (390px) × 亮/暗主题** 下实测渲染，自动点遍页面所有预设/筛选/Tab/瀑布流交互控件断言零报错且无按钮文字被擦空，校验 `0px` 横向溢出并拼出 4 格 Contact Sheet 供一眼终审。
+1. **第一层 · 静态 Lint（`--check` / `--strict`）**：拦截内联 `<style>` / `<script>`、完整文档壳、未注册组件/主题、超长文字墙、臃肿卡片、外部 CDN 资源、硬编码 AI 紫，以及典型 AI 劣质界面套路（内联彩色左边框竖线、弹窗嵌套弹窗、KPI 顶栏堆砌、表格全行刷红黄绿蓝状态徽章、图片未预留宽高防抖动）。
+2. **第二层 · 无头视觉与交互 QA（`--qa`）**：在 **桌面端 (1440px) × 移动端 (390px) × 亮/暗主题** 下实测渲染，自动点遍页面所有预设/筛选/Tab/瀑布流交互控件断言零报错且无按钮文字被擦空，核验 `[data-row-links]` 表格整行可点交互，校验 `0px` 横向溢出并拼出 4 格 Contact Sheet 供一眼终审。
 
 | 内置回归测试样本 — 被 QA 拦截 (`FAIL`) | 编译器等价输出 — 校验通过 (`PASS`) |
 | :---: | :---: |
 | ![QA 拦截前](./assets/qa-fail-before.png) | ![QA 修复后](./assets/qa-pass-after.png) |
 | **FAIL（测试样本 `10-mobile-overflow-slop.html`）：** 移动端溢出 `+413px`、暗黑切换失效 | **PASS（编译版 `10-mobile-overflow-fixed`）：** 移动端 `0px` 溢出，亮/暗主题清晰 |
 
-一键运行内置回归测试集（10 组失败样本 + 案例严格编译 + 组件目录漂移校验）：
+一键运行内置回归测试集（11 组失败样本 + 去 AI 味边界用例 + 案例严格编译 + 组件目录漂移校验）：
 
 ```bash
 python3 tests/run_fixtures.py
@@ -110,10 +129,10 @@ python3 tests/run_fixtures.py --with-qa
 
 | 文档案例 | 编译产物 | 体积 | 主题与组件亮点 |
 | :--- | :--- | :---: | :--- |
-| **展厅首页 & 10 主题总览** | [index.html](https://yudawdev.github.io/html-doc-kit/) | 69.2 KB | `obsidian-signal` · 3 篇旗舰案例 + 10 套主题同题直达 |
-| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](https://yudawdev.github.io/html-doc-kit/open-source-ai-stack.html) | 87.4 KB | `map` + `ceramic-bento` · 工作流预设、双维筛选、并排对比托盘 |
-| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](https://yudawdev.github.io/html-doc-kit/coding-agent-anatomy.html) | 81.6 KB | `doc` + `editorial-paper` · 分步检视器、Token 账本、JSON 调用轨迹 |
-| **What Happens When You Type google.com?** | [how-the-web-works.html](https://yudawdev.github.io/html-doc-kit/how-the-web-works.html) | 80.8 KB | `doc` + `obsidian-signal` · 交互式 **`waterfall` 瀑布流**、关键路径检视、延迟预算 |
+| **展厅首页 & 10 主题总览** | [index.html](https://yudawdev.github.io/html-doc-kit/) | 74.9 KB | `obsidian-signal` · 3 篇旗舰案例 + 10 主题整行可点直达表 |
+| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](https://yudawdev.github.io/html-doc-kit/open-source-ai-stack.html) | 91.4 KB | `map` + `ceramic-bento` · 工作流预设、双维筛选、并排对比托盘 |
+| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](https://yudawdev.github.io/html-doc-kit/coding-agent-anatomy.html) | 87.5 KB | `doc` + `editorial-paper` · 分步检视器、Token 账本、JSON 调用轨迹 |
+| **What Happens When You Type google.com?** | [how-the-web-works.html](https://yudawdev.github.io/html-doc-kit/how-the-web-works.html) | 84.9 KB | `doc` + `obsidian-signal` · 交互式 **`waterfall` 瀑布流**、关键路径检视、延迟预算 |
 
 <details>
 <summary>展开查看 3 篇旗舰案例的 4 格视觉审片图</summary>
@@ -133,7 +152,7 @@ python3 tests/run_fixtures.py --with-qa
 - **插件清单**：根目录直接提供 `.claude-plugin/plugin.json`（Claude Code）与 `.cursor-plugin/plugin.json`（Cursor）。
 - **Agent Skill**：`skills/html-doc-kit/` 包含：
   - [`SKILL.md`](./skills/html-doc-kit/SKILL.md) — 指导 Agent 选择模板与主题、编写语义片段、执行 `--strict` 编译并复核 `--qa` 审片图的标准流程。
-  - [`CATALOG.md`](./skills/html-doc-kit/CATALOG.md) — 自动生成的目录与契约，涵盖 2 套模板、10 套视觉主题、16 个组件与 5 份迁移契约（通过 `python3 scripts/build_page.py --gen-catalog` 同步）。
+  - [`CATALOG.md`](./skills/html-doc-kit/CATALOG.md) — 自动生成的目录与契约，涵盖 2 套模板、10 套视觉主题、17 个组件与 5 份迁移契约（通过 `python3 scripts/build_page.py --gen-catalog` 同步）。
 
 接入后，AI Coding Agent 会自动改写受控语义片段而非手写 CSS，按需套用 `--theme` 视觉皮肤，并在交付前跑通严格 Lint 与 4 格视觉 QA。
 

@@ -40,8 +40,8 @@
   --surface: #181816;
   --subtle: #22221f;
   --ink: #f4f4ef;
-  --ink2: #b8b8b0;
-  --ink3: #808078;
+  --ink2: #c4c4bc;
+  --ink3: #9e9e95;
   --line: #3e3e38;
   --line-strong: #f4f4ef;
   --topbar-bg: rgba(17, 17, 16, 0.94);
@@ -125,7 +125,7 @@
 
 [data-theme-preset="swiss-grid"] .card,
 [data-theme-preset="swiss-grid"] .inspector,
-[data-theme-preset="swiss-grid"] .table-wrap,
+[data-theme-preset="swiss-grid"] .table-wrap:not(.matrix),
 [data-theme-preset="swiss-grid"] .catalog-item,
 [data-theme-preset="swiss-grid"] .waterfall-box,
 [data-theme-preset="swiss-grid"] .flow-node,
@@ -134,6 +134,10 @@
   border: 2px solid var(--line);
   border-radius: 0px;
   box-shadow: none;
+}
+[data-theme-preset="swiss-grid"] .table-wrap.matrix {
+  border-top: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
 }
 
 [data-theme-preset="swiss-grid"] .wf-row.active,

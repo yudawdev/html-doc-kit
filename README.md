@@ -17,13 +17,13 @@ A deterministic HTML document compiler, **10 curated studio themes**, and a 2-la
 
 ## Why HTML Doc Kit
 
-AI coding agents are great at structuring technical content, but terrible at maintaining visual discipline when handed a blank `<style>` tag. HTML Doc Kit takes away unconstrained CSS freedom and replaces it with a compiler, **10 zero-overlap studio themes**, **16 semantic components**, and an automated visual QA gate.
+AI coding agents are great at structuring technical content, but terrible at maintaining visual discipline when handed a blank `<style>` tag. HTML Doc Kit takes away unconstrained CSS freedom and replaces it with a compiler, **10 zero-overlap studio themes**, **17 semantic components** (anchored on frameless editorial reading), and an automated visual QA gate.
 
 | Approach | Visual Consistency | Mobile & Dark Mode | Output |
 | :--- | :--- | :--- | :--- |
 | **Raw AI HTML** | Design lottery — purple gradients, bloated cards, wall-of-text prose | Frequently overflows on mobile; broken or missing dark mode | Unpredictable one-off HTML |
 | **Static Templates** | Fixed layout, hard to adapt to RFCs, postmortems, or interactive maps | Manual CSS edits quickly break responsiveness | Rigid boilerplate |
-| **HTML Doc Kit** | **Deterministic compiler** — 2 templates, **10 studio themes**, **16 components**, strict lint | **2-layer QA gate** — static lint + 4-panel headless visual & click audit | **Self-contained ~70–88 KB single-file HTML** |
+| **HTML Doc Kit** | **Deterministic compiler** — 2 templates, **10 studio themes**, **17 components**, strict lint | **2-layer QA gate** — static lint + 4-panel headless visual & click audit | **Self-contained ~69–91 KB single-file HTML** |
 
 ---
 
@@ -31,7 +31,26 @@ AI coding agents are great at structuring technical content, but terrible at mai
 
 Zero runtime dependencies. Requires Python 3.9+ (Playwright is optional and only needed for `--qa`).
 
+### Option A · Use as an Agent Skill (Claude Code / Codex / Cursor / Antigravity)
+
+Install the self-contained skill once, then ask your coding agent directly in natural language (the skill resolves its own bundled `scripts/build_page.py` automatically—no manual CLI needed):
+
 ```bash
+npx skills add yudawdev/html-doc-kit
+```
+
+Then prompt your agent inside any workspace:
+
+> *"Turn `docs/rfc.md` into a standalone HTML page with `html-doc-kit` (`obsidian-signal` theme) and verify with `--strict --qa`."*
+
+### Option B · Run the Standalone CLI Directly
+
+Clone the repository (or point to `<SKILL_DIR>/scripts/build_page.py` if already installed via `npx skills add`):
+
+```bash
+git clone https://github.com/yudawdev/html-doc-kit.git
+cd html-doc-kit
+
 # 1. Scaffold a clean starter fragment that passes --strict
 python3 scripts/build_page.py --init /tmp/my-rfc.frag.html
 
@@ -86,15 +105,15 @@ Every theme defines a distinct **material, typography, and layout rhythm** (neve
 
 HTML Doc Kit enforces quality through a **2-layer gate**:
 
-1. **Layer 1 — Static Lint (`--check` / `--strict`)**: Blocks inline `<style>` / `<script>`, full HTML shells, unknown components/themes, walls of text, bloated cards, external CDN assets, and raw AI purple hex codes.
-2. **Layer 2 — Headless Visual & Interactive QA (`--qa`)**: Renders the compiled page across **Desktop (1440px) × Mobile (390px) × Light/Dark**, clicks every preset/facet/tab/waterfall control to assert zero JS errors or wiped button labels, asserts `0px` horizontal overflow, and stitches a 4-panel Contact Sheet for instant human sign-off.
+1. **Layer 1 — Static Lint (`--check` / `--strict`)**: Blocks inline `<style>` / `<script>`, full HTML shells, unknown components/themes, walls of text, bloated cards, external CDN assets, raw AI purple hex codes, and stereotypical AI UI slop (decorative inline `border-left` stripes, nested modals, bloated KPI strips, all-row colored status badge spam, and `<img>` tags without reserved dimensions).
+2. **Layer 2 — Headless Visual & Interactive QA (`--qa`)**: Renders the compiled page across **Desktop (1440px) × Mobile (390px) × Light/Dark**, clicks every preset/facet/tab/waterfall control to assert zero JS errors or wiped button labels, verifies `[data-row-links]` full-row clickability, asserts `0px` horizontal overflow, and stitches a 4-panel Contact Sheet for instant human sign-off.
 
 | Regression Fixture — Caught by QA (`FAIL`) | Compiled Equivalent — Verified (`PASS`) |
 | :---: | :---: |
 | ![QA Fail Before](./assets/qa-fail-before.png) | ![QA Pass After](./assets/qa-pass-after.png) |
 | **FAIL (fixture `10-mobile-overflow-slop.html`):** `+413px` mobile overflow & broken dark toggle | **PASS (compiled `10-mobile-overflow-fixed`):** `0px` mobile overflow & verified Light/Dark |
 
-Run the built-in regression suite (10 failure fixtures + showcase strict checks + catalog drift check):
+Run the built-in regression suite (11 failure fixtures + anti-slop edge cases + showcase strict checks + catalog drift check):
 
 ```bash
 python3 tests/run_fixtures.py
@@ -110,10 +129,10 @@ All flagship pages and all 10 themed variants in `docs-site/` are compiled direc
 
 | Document | Compiled File | Size | Theme & Component Highlights |
 | :--- | :--- | :---: | :--- |
-| **Showcase Hub & 10-Theme Index** | [index.html](https://yudawdev.github.io/html-doc-kit/) | 69.2 KB | `obsidian-signal` · 3 flagships + all 10 live theme demos |
-| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](https://yudawdev.github.io/html-doc-kit/open-source-ai-stack.html) | 87.4 KB | `map` + `ceramic-bento` · Presets, facets, side-by-side compare tray |
-| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](https://yudawdev.github.io/html-doc-kit/coding-agent-anatomy.html) | 81.6 KB | `doc` + `editorial-paper` · Step inspector, token ledger, JSON trace |
-| **What Happens When You Type google.com?** | [how-the-web-works.html](https://yudawdev.github.io/html-doc-kit/how-the-web-works.html) | 80.8 KB | `doc` + `obsidian-signal` · Interactive **`waterfall`**, inspector, budget chart |
+| **Showcase Hub & 10-Theme Index** | [index.html](https://yudawdev.github.io/html-doc-kit/) | 74.9 KB | `obsidian-signal` · 3 flagships + full-row clickable 10-theme directory |
+| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](https://yudawdev.github.io/html-doc-kit/open-source-ai-stack.html) | 91.4 KB | `map` + `ceramic-bento` · Presets, facets, side-by-side compare tray |
+| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](https://yudawdev.github.io/html-doc-kit/coding-agent-anatomy.html) | 87.5 KB | `doc` + `editorial-paper` · Step inspector, token ledger, JSON trace |
+| **What Happens When You Type google.com?** | [how-the-web-works.html](https://yudawdev.github.io/html-doc-kit/how-the-web-works.html) | 84.9 KB | `doc` + `obsidian-signal` · Interactive **`waterfall`**, inspector, budget chart |
 
 <details>
 <summary>View 4-panel visual QA sheets for all three flagships</summary>
@@ -133,7 +152,7 @@ This repository ships ready-to-use plugin manifests and an agent skill workflow 
 - **Plugin manifests**: `.claude-plugin/plugin.json` (Claude Code) and `.cursor-plugin/plugin.json` (Cursor) are included at the repository root.
 - **Agent skill**: `skills/html-doc-kit/` contains:
   - [`SKILL.md`](./skills/html-doc-kit/SKILL.md) — step-by-step instructions for picking a template & studio theme, drafting semantic fragments, running `--strict`, and inspecting `--qa` Contact Sheets.
-  - [`CATALOG.md`](./skills/html-doc-kit/CATALOG.md) — auto-generated catalog of 2 templates, 10 studio themes, 16 components, and 5 migration recipes (`python3 scripts/build_page.py --gen-catalog`).
+  - [`CATALOG.md`](./skills/html-doc-kit/CATALOG.md) — auto-generated catalog of 2 templates, 10 studio themes, 17 components, and 5 migration recipes (`python3 scripts/build_page.py --gen-catalog`).
 
 When installed as a plugin or skill, your AI coding agent automatically drafts semantic fragments instead of raw CSS, compiles with your chosen `--theme`, runs `--strict` lint, and verifies the 4-panel visual QA output before handing you the final HTML.
 

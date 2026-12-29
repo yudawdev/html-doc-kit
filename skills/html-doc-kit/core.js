@@ -38,6 +38,7 @@
 
   /* 1. Sync light/dark theme via localStorage (key configurable via data-theme-key) */
   var root = document.documentElement;
+  root.classList.add("js-ready");
   var THEME_KEY = root.getAttribute("data-theme-key") || "html_doc_theme";
   var isZh = /^zh\b/i.test(root.getAttribute("lang") || "");
   var T = isZh ? {
@@ -1054,13 +1055,14 @@
     var counterEl = box.querySelector("[data-inspector-counter]");
     if (navBtns.length === 0 || panels.length === 0) return;
 
+    var rail = box.querySelector(".inspector-rail");
     var order = navBtns.map(function (b) { return b.getAttribute("data-step"); });
     var currentIdx = 0;
     navBtns.forEach(function (b, i) {
       if (b.classList.contains("active")) currentIdx = i;
     });
 
-    function show(idx) {
+    function show(idx, userTriggered) {
       currentIdx = Math.max(0, Math.min(order.length - 1, idx));
       var target = order[currentIdx];
       navBtns.forEach(function (b, i) {
@@ -1074,15 +1076,23 @@
       if (prevBtn) prevBtn.disabled = currentIdx === 0;
       if (nextBtn) nextBtn.disabled = currentIdx === order.length - 1;
       if (counterEl) counterEl.textContent = (currentIdx + 1) + " / " + order.length;
+      /* Horizontal-only rail centering on user interaction (never scroll page vertically) */
+      if (userTriggered && rail && rail.scrollWidth > rail.clientWidth) {
+        var activeBtn = navBtns[currentIdx];
+        if (activeBtn) {
+          var targetLeft = activeBtn.offsetLeft - Math.max(0, (rail.clientWidth - activeBtn.offsetWidth) / 2);
+          rail.scrollLeft = Math.max(0, Math.min(rail.scrollWidth - rail.clientWidth, targetLeft));
+        }
+      }
     }
 
     navBtns.forEach(function (btn, idx) {
-      btn.addEventListener("click", function () { show(idx); });
+      btn.addEventListener("click", function () { show(idx, true); });
     });
-    if (prevBtn) prevBtn.addEventListener("click", function () { show(currentIdx - 1); });
-    if (nextBtn) nextBtn.addEventListener("click", function () { show(currentIdx + 1); });
+    if (prevBtn) prevBtn.addEventListener("click", function () { show(currentIdx - 1, true); });
+    if (nextBtn) nextBtn.addEventListener("click", function () { show(currentIdx + 1, true); });
 
-    show(currentIdx);
+    show(currentIdx, false);
   });
 
   /* 9. Interactive Waterfall Timeline ([data-waterfall]) */
@@ -1206,4 +1216,64 @@
       tableWraps.forEach(syncTableScroll);
     }, { passive: true });
   }
+
+  /* 11. Full-row clickable tables ([data-row-links] / tr[data-href]) */
+  var rowLinkSet = [];
+  function addRowLinkCandidate(tr) {
+    if (tr.closest("thead, tfoot")) return;
+    if (!tr.querySelector("td") && tr.querySelector("th")) return;
+    if (rowLinkSet.indexOf(tr) === -1) rowLinkSet.push(tr);
+  }
+  document.querySelectorAll(".table-wrap[data-row-links] tr, table[data-row-links] tr, tr[data-href]").forEach(addRowLinkCandidate);
+
+  rowLinkSet.forEach(function (tr) {
+    var dataHref = (tr.getAttribute("data-href") || "").trim();
+    var primaryLink = tr.querySelector("a[data-row-primary][href]");
+    if (!dataHref && !primaryLink) {
+      var allLinks = Array.prototype.slice.call(tr.querySelectorAll("a[href]"));
+      var uniqueHrefs = [];
+      allLinks.forEach(function (a) {
+        var h = (a.getAttribute("href") || "").trim();
+        if (h && uniqueHrefs.indexOf(h) === -1) uniqueHrefs.push(h);
+      });
+      if (uniqueHrefs.length === 1) {
+        primaryLink = allLinks[0];
+      }
+    }
+    var href = dataHref || (primaryLink ? (primaryLink.getAttribute("href") || "").trim() : "");
+    if (!href || /^\s*(?:javascript|vbscript|data):/i.test(href)) return;
+
+    var openBlank = (tr.getAttribute("data-target") || (primaryLink ? primaryLink.getAttribute("target") : "")) === "_blank";
+    tr.classList.add("is-row-link");
+    if (!tr.hasAttribute("tabindex")) tr.setAttribute("tabindex", "0");
+
+    function navigate(forceNewTab) {
+      if (forceNewTab || openBlank) {
+        window.open(href, "_blank", "noopener,noreferrer");
+      } else if (href.charAt(0) === "#") {
+        window.location.hash = href;
+      } else {
+        window.location.href = href;
+      }
+    }
+
+    tr.addEventListener("click", function (e) {
+      var target = e.target;
+      if (target && target.closest && target.closest("a, button, input, select, textarea, summary, label, code")) {
+        return;
+      }
+      if (window.getSelection && String(window.getSelection()).trim().length > 0) {
+        return;
+      }
+      navigate(Boolean(e.metaKey || e.ctrlKey));
+    });
+
+    tr.addEventListener("keydown", function (e) {
+      if (e.target !== tr) return;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        navigate(Boolean(e.metaKey || e.ctrlKey));
+      }
+    });
+  });
 })();

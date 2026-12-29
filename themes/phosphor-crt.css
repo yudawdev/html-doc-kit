@@ -41,7 +41,7 @@
   --subtle: #151912;
   --ink: #f4e6c1;
   --ink2: #c9b98f;
-  --ink3: #8a7d5c;
+  --ink3: #a89a76;
   --line: rgba(255, 176, 0, 0.24);
   --line-strong: rgba(255, 176, 0, 0.62);
   --topbar-bg: rgba(8, 9, 7, 0.92);
@@ -128,7 +128,7 @@
 
 [data-theme-preset="phosphor-crt"] .card,
 [data-theme-preset="phosphor-crt"] .inspector,
-[data-theme-preset="phosphor-crt"] .table-wrap,
+[data-theme-preset="phosphor-crt"] .table-wrap:not(.matrix),
 [data-theme-preset="phosphor-crt"] .catalog-item,
 [data-theme-preset="phosphor-crt"] .waterfall-box,
 [data-theme-preset="phosphor-crt"] .flow-node,

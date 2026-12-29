@@ -117,7 +117,7 @@
 
 [data-theme-preset="blueprint-cad"] .card,
 [data-theme-preset="blueprint-cad"] .inspector,
-[data-theme-preset="blueprint-cad"] .table-wrap,
+[data-theme-preset="blueprint-cad"] .table-wrap:not(.matrix),
 [data-theme-preset="blueprint-cad"] .catalog-item,
 [data-theme-preset="blueprint-cad"] .waterfall-box,
 [data-theme-preset="blueprint-cad"] .flow-node,
