@@ -74,9 +74,37 @@ python3 scripts/build_page.py \
   --out /tmp/my-rfc.html \
   --theme blueprint-cad \
   --strict --qa
+
+# 可选：嵌入全部 10 套主题并提供顶栏无刷新主题切换器
+python3 scripts/build_page.py \
+  --in /tmp/my-rfc.frag.html \
+  --out /tmp/my-rfc-switcher.html \
+  --theme obsidian-signal \
+  --theme-switcher --strict
 ```
 
-编译产物按需 Tree-shake 并内联片段实际用到的组件 CSS 与模块化 `core.js` 运行时——无外部 CDN 依赖、无前端构建链，双击即可离线打开且无暗色首屏闪白（FOWT）。
+### 方式 C · 零克隆分发（`uvx` / `pipx` / `npx`）与 GitHub Action
+
+```bash
+# Python 包入口（零运行时依赖）
+uvx html-doc-kit --in docs/rfc.frag.html --out docs/rfc.html --theme editorial-paper --strict
+
+# Node CLI 桥接入口
+npx html-doc-kit --in docs/rfc.frag.html --out docs/rfc.html --theme obsidian-signal --strict
+```
+
+```yaml
+# .github/workflows/docs.yml
+- uses: yudawdev/html-doc-kit@v0
+  with:
+    src_dir: docs/fragments
+    out_dir: docs-site
+    theme_switcher: "true"
+    strict: "true"
+    qa: "true"
+```
+
+编译产物按需 Tree-shake 并内联片段实际用到的组件 CSS 与模块化 `core.js` 运行时——无外部 CDN 依赖、无前端构建链，双击即可离线打开且无暗色首屏闪白（FOWT）。`--theme-switcher` 为按需开关，不传时保持 `0` 额外字节开销。
 
 ---
 

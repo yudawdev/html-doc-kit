@@ -1,0 +1,95 @@
+name: "HTML Doc Kit Compiler & Visual QA"
+description: "Compile semantic *.frag.html documents into standalone single-file HTML across 10 studio themes with strict lint and optional headless visual QA."
+author: "HTML Doc Kit Contributors"
+branding:
+  icon: "file-text"
+  color: "blue"
+
+inputs:
+  input:
+    description: "Path to a single *.frag.html fragment to compile."
+    required: false
+  output:
+    description: "Output standalone .html file path (used with input)."
+    required: false
+  src_dir:
+    description: "Source directory containing *.frag.html files for batch compilation (--rebuild-all)."
+    required: false
+  out_dir:
+    description: "Output directory for batch compilation (--rebuild-all)."
+    required: false
+  theme:
+    description: "Studio visual theme slug (default or any themes/*.css stem)."
+    required: false
+  template:
+    description: "Optional template override (doc or map)."
+    required: false
+  accent:
+    description: "Optional accent override (cobalt, indigo, emerald, or slate)."
+    required: false
+  strict:
+    description: "Promote lint warnings to hard errors."
+    required: false
+    default: "true"
+  qa:
+    description: "Install Playwright + Chromium and run Layer 2 headless visual QA."
+    required: false
+    default: "false"
+  theme_switcher:
+    description: "Embed all 10 studio themes and a zero-reload topbar theme switcher."
+    required: false
+    default: "false"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: Set up Node & Playwright (only when qa=true)
+      if: ${{ inputs.qa == 'true' }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+
+    - name: Install Playwright & Chromium
+      if: ${{ inputs.qa == 'true' }}
+      shell: bash
+      run: |
+        npm install --no-save playwright@^1.66.0
+        npx playwright install --with-deps chromium
+
+    - name: Compile with html-doc-kit
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        IN_FILE: ${{ inputs.input }}
+        OUT_FILE: ${{ inputs.output }}
+        SRC_DIR: ${{ inputs.src_dir }}
+        OUT_DIR: ${{ inputs.out_dir }}
+        THEME: ${{ inputs.theme }}
+        TEMPLATE: ${{ inputs.template }}
+        ACCENT: ${{ inputs.accent }}
+        STRICT: ${{ inputs.strict }}
+        QA: ${{ inputs.qa }}
+        SWITCHER: ${{ inputs.theme_switcher }}
+      run: |
+        ARGS=()
+        if [ -n "$SRC_DIR" ] && [ -n "$OUT_DIR" ]; then
+          ARGS+=(--rebuild-all --src-dir "$SRC_DIR" --out-dir "$OUT_DIR")
+        elif [ -n "$IN_FILE" ]; then
+          ARGS+=(--in "$IN_FILE")
+          [ -n "$OUT_FILE" ] && ARGS+=(--out "$OUT_FILE")
+        else
+          echo "::error::Provide either 'input' or both 'src_dir' and 'out_dir'."
+          exit 1
+        fi
+        [ -n "$THEME" ] && ARGS+=(--theme "$THEME")
+        [ -n "$TEMPLATE" ] && ARGS+=(--template "$TEMPLATE")
+        [ -n "$ACCENT" ] && ARGS+=(--accent "$ACCENT")
+        [ "$STRICT" = "true" ] && ARGS+=(--strict)
+        [ "$QA" = "true" ] && ARGS+=(--qa)
+        [ "$SWITCHER" = "true" ] && ARGS+=(--theme-switcher)
+        python3 "$ACTION_PATH/skills/html-doc-kit/scripts/build_page.py" "${ARGS[@]}"

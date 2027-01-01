@@ -4,6 +4,25 @@ All notable changes to **HTML Doc Kit** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2027-01-01
+
+### Single-Source Repository, Live Studio Theme Switcher, Dynamic Showcase & OSS Packaging
+
+- **Single Source of Truth (`skills/html-doc-kit/`)**:
+  - Eliminated duplicate root copies of `templates/`, `components/`, `themes/`, `recipes/`, `tokens.css`, and `core.js`; `skills/html-doc-kit/` is now the sole canonical source tree (PR diffs no longer double in size).
+  - Replaced root `scripts/build_page.py` and `scripts/qa_page.mjs` with thin delegation wrappers and converted `scripts/sync_skill.py` into a backward-compatible single-source verifier.
+- **Zero-Reload Live Studio Theme Switcher (`--theme-switcher` / `theme_switcher: true`)**:
+  - Added tree-shakeable `@module theme-switcher` in `core.js`, topbar selector slot in `templates/doc.html` and `templates/map.html` (with mobile wrap safety), and `?theme=<slug>` deep-link support. Opt-in only: adds `0` bytes when omitted.
+  - Enabled the live switcher across all 14 showcase pages compiled by the new `scripts/build_showcase.py`.
+- **Generated Showcase Out of Git & Pinned CI**:
+  - Removed tracked `docs-site/` HTML artifacts from Git and added `/docs-site/` to `.gitignore`.
+  - Updated `.github/workflows/ci.yml` to install pinned Playwright (`package.json`), compile `docs-site/` dynamically via `scripts/build_showcase.py`, run `tests/run_fixtures.py --with-qa` (including `--dir` showcase E2E + live switcher assertions), and deploy the verified Pages artifact.
+- **Standard OSS Distribution Entry Points**:
+  - Added zero-dependency `pyproject.toml` + `skills/html-doc-kit/{__init__,__main__}.py` (`html-doc-kit` console script & `python3 -m html_doc_kit`).
+  - Added `package.json` (pinning `playwright@^1.66.0`) + `scripts/cli.mjs` (`npx html-doc-kit`).
+  - Added composite GitHub Action `action.yml` (`uses: yudawdev/html-doc-kit@v0`).
+  - Bumped `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json` to `0.4.0`, added a `PyPI & Action` Quickstart tab to `examples/showcase/index.frag.html`, and updated `CONTRIBUTING.md`, `docs/EVOLUTION-SOP.md`, `docs/THEME-ROADMAP.md`, `README.md`, and `README.zh-CN.md`.
+
 ## [0.3.0] - 2027-01-01
 
 ### Modular Runtime Tree-Shaking, Security & FOWT Fixes, and Editorial De-AI-Slop Overhaul

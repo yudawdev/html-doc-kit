@@ -154,6 +154,41 @@
     if (e.key === THEME_KEY && (e.newValue === "dark" || e.newValue === "light")) applyTheme(e.newValue);
   });
 
+  /* @module theme-switcher */
+  var presetSelects = document.querySelectorAll("[data-theme-preset-select]");
+  if (presetSelects.length) {
+    function applyPreset(slug) {
+      var mode = "auto";
+      var matched = false;
+      presetSelects.forEach(function (sel) {
+        for (var i = 0; i < sel.options.length; i += 1) {
+          if (sel.options[i].value === slug) {
+            sel.value = slug;
+            mode = sel.options[i].getAttribute("data-mode") || "auto";
+            matched = true;
+            break;
+          }
+        }
+      });
+      if (!matched) return;
+      root.setAttribute("data-theme-preset", slug);
+      root.setAttribute("data-default-mode", mode);
+      if (mode === "dark" || mode === "light") {
+        applyTheme(mode);
+      }
+    }
+    try {
+      var qTheme = new URLSearchParams(window.location.search).get("theme");
+      if (qTheme) applyPreset(qTheme);
+    } catch (e) {}
+    presetSelects.forEach(function (sel) {
+      sel.addEventListener("change", function () {
+        applyPreset(this.value);
+      });
+    });
+  }
+  /* @end-module */
+
   /* @module code */
   /* 2. Auto-inject copy buttons on .code-box blocks */
   document.querySelectorAll(".code-box").forEach(function (box) {

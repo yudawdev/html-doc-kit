@@ -1,0 +1,29 @@
+{
+  "name": "html-doc-kit",
+  "version": "0.4.0",
+  "description": "Deterministic HTML document compiler, 10 studio themes, and 2-layer visual QA gate for AI coding agents.",
+  "type": "module",
+  "bin": {
+    "html-doc-kit": "./scripts/cli.mjs"
+  },
+  "files": [
+    "scripts/",
+    "skills/html-doc-kit/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build:showcase": "python3 scripts/build_showcase.py",
+    "test": "python3 tests/run_fixtures.py",
+    "test:qa": "python3 tests/run_fixtures.py --with-qa"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yudawdev/html-doc-kit.git"
+  },
+  "homepage": "https://yudawdev.github.io/html-doc-kit/",
+  "license": "MIT",
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  }
+}

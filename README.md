@@ -74,9 +74,37 @@ python3 scripts/build_page.py \
   --out /tmp/my-rfc.html \
   --theme blueprint-cad \
   --strict --qa
+
+# Optional: embed all 10 studio themes with a zero-reload topbar theme switcher
+python3 scripts/build_page.py \
+  --in /tmp/my-rfc.frag.html \
+  --out /tmp/my-rfc-switcher.html \
+  --theme obsidian-signal \
+  --theme-switcher --strict
 ```
 
-Every compiled `.html` file tree-shakes and inlines only the component CSS and modular `core.js` features detected in its fragment—no external CDN requests, no build toolchains, works offline in any browser with zero flash of wrong theme (FOWT).
+### Option C · Zero-Clone CLI (`uvx` / `pipx` / `npx`) & GitHub Action
+
+```bash
+# Python package entry point (zero runtime deps)
+uvx html-doc-kit --in docs/rfc.frag.html --out docs/rfc.html --theme editorial-paper --strict
+
+# Node CLI wrapper
+npx html-doc-kit --in docs/rfc.frag.html --out docs/rfc.html --theme obsidian-signal --strict
+```
+
+```yaml
+# Inside .github/workflows/docs.yml
+- uses: yudawdev/html-doc-kit@v0
+  with:
+    src_dir: docs/fragments
+    out_dir: docs-site
+    theme_switcher: "true"
+    strict: "true"
+    qa: "true"
+```
+
+Every compiled `.html` file tree-shakes and inlines only the component CSS and modular `core.js` features detected in its fragment—no external CDN requests, no build toolchains, works offline in any browser with zero flash of wrong theme (FOWT). (`--theme-switcher` is opt-in and adds `0` bytes when omitted.)
 
 ---
 

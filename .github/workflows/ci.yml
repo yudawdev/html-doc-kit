@@ -30,23 +30,15 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install Playwright & Chromium for Visual QA
+      - name: Install pinned Playwright & Chromium for Visual QA
         run: |
-          npm install --no-save playwright
+          npm install --no-package-lock
           npx playwright install --with-deps chromium
 
-      - name: Verify showcase docs-site builds cleanly into isolated dir with zero drift
-        run: |
-          TMP_SITE=$(mktemp -d)
-          mkdir -p "$TMP_SITE/themes"
-          python3 scripts/build_page.py --rebuild-all --src-dir examples/showcase --out-dir "$TMP_SITE" --strict
-          for t in themes/*.css; do
-            slug=$(basename "$t" .css)
-            python3 scripts/build_page.py --in examples/showcase/how-the-web-works.frag.html --out "$TMP_SITE/themes/${slug}.html" --theme "$slug" --strict
-          done
-          diff -ru "$TMP_SITE" docs-site
+      - name: Build 14-page showcase gallery dynamically (with live theme switcher)
+        run: python3 scripts/build_showcase.py --out-dir docs-site
 
-      - name: Run full static, catalog, skill-sync, visual QA & 14-page showcase E2E suite
+      - name: Run full static, catalog, single-source, packaging, visual QA & 14-page showcase E2E suite
         run: python3 tests/run_fixtures.py --with-qa
 
       - name: Upload verified Pages artifact

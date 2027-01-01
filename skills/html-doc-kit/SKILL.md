@@ -30,11 +30,11 @@ description: >
 2. **Author (or scaffold) a semantic fragment (`*.frag.html`)**
    - Quick-start with `--init` to generate a `--strict`-ready starter fragment (`doc` or `map`, `en` or `zh-CN`):
      ```bash
-     python3 scripts/build_page.py --init <slug>.frag.html --template doc --accent indigo --lang en --title "Page Title"
+     python3 scripts/build_page.py --init <slug>.frag.html --template doc --accent cobalt --lang en --title "Page Title"
      ```
-   - Put metadata in a leading HTML comment block (`title`, `template`, optional `theme: default | <studio-theme>`, `accent: indigo|emerald|slate`, optional `lang: en|zh-CN`, optional `theme_key`, optional `eyebrow`, optional `uses`).
-   - Switch visual direction at compile time with `--theme <slug>` (zero edits to your semantic fragment).
-   - `lang` is auto-detected from content if omitted (switches template chrome and `core.js` UI strings automatically between English and Chinese).
+   - Put metadata in a leading HTML comment block (`title`, optional `short_title`, `template`, optional `theme: default | <studio-theme>`, optional `theme_switcher: true`, `accent: cobalt|indigo|emerald|slate`, optional `lang: en|zh-CN|ja|ko`, optional `theme_key`, optional `eyebrow`, optional `uses`).
+   - Switch visual direction at compile time with `--theme <slug>` (zero edits to your semantic fragment), or add `--theme-switcher` to embed a zero-reload topbar theme selector.
+   - `lang` is auto-detected from content if omitted (distinguishes `en`, `zh-CN`, `ja`, and `ko` automatically for template chrome and `core.js` UI strings).
    - `theme_key` configures the `localStorage` persistence key (priority: `--theme-key` CLI > `HTML_DOC_THEME_KEY` env > fragment `theme_key` > default `html_doc_theme`).
    - Output semantic body markup only—no `<!DOCTYPE>`, `<html>`, `<head>`, `<body>`, `<style>`, or `<script>`.
    - Add `data-toc-title="Short Label"` on `<section id="...">` elements whose `<h2>` exceeds 16 characters so the sticky sidebar stays compact.

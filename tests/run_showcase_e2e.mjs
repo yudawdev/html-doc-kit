@@ -57,7 +57,13 @@ function resolveBrowserLaunchOptions(chromium) {
 
 const { chromium } = loadPlaywright();
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
-const DOCS = path.join(ROOT, 'docs-site');
+function parseDocsDir(argv) {
+  for (let i = 0; i < argv.length; i += 1) {
+    if (argv[i] === '--dir' && argv[i + 1]) return path.resolve(argv[i + 1]);
+  }
+  return process.env.HTML_DOC_SHOWCASE_DIR ? path.resolve(process.env.HTML_DOC_SHOWCASE_DIR) : path.join(ROOT, 'docs-site');
+}
+const DOCS = parseDocsDir(process.argv.slice(2));
 
 const failures = [];
 const passes = [];
@@ -213,6 +219,34 @@ try {
       return { ok: r.right <= window.innerWidth + 2 && r.left >= 0 && !insideCode, left: Math.round(r.left), right: Math.round(r.right), vw: window.innerWidth };
     });
     check('e2e-index-mobile: theme link visible inside 390px viewport (not clipped)', idxMobile.ok, JSON.stringify(idxMobile));
+    await ctx.close();
+  }
+
+  // 3b. Live studio theme switcher E2E on index.html
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    const errs = [];
+    page.on('pageerror', (e) => errs.push(e.message));
+    await page.goto('file://' + path.join(DOCS, 'index.html'), { waitUntil: 'networkidle' });
+    const hasSelect = await page.locator('[data-theme-preset-select]').count();
+    let swOk = false;
+    let swDetail = `hasSelect=${hasSelect}`;
+    if (hasSelect > 0) {
+      await page.selectOption('[data-theme-preset-select]', 'editorial-paper');
+      const s1 = await page.evaluate(() => ({
+        preset: document.documentElement.getAttribute('data-theme-preset'),
+        theme: document.documentElement.getAttribute('data-theme'),
+      }));
+      await page.selectOption('[data-theme-preset-select]', 'blueprint-cad');
+      const s2 = await page.evaluate(() => ({
+        preset: document.documentElement.getAttribute('data-theme-preset'),
+        theme: document.documentElement.getAttribute('data-theme'),
+      }));
+      swOk = s1.preset === 'editorial-paper' && s1.theme === 'light' && s2.preset === 'blueprint-cad' && s2.theme === 'dark' && errs.length === 0;
+      swDetail = JSON.stringify({ s1, s2, errs });
+    }
+    check('e2e-theme-switcher: live select flips editorial-paper (light) and blueprint-cad (dark)', swOk, swDetail);
     await ctx.close();
   }
 

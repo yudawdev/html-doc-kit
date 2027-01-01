@@ -50,6 +50,12 @@ best_for: Technical specs, RFCs, postmortems, architecture walkthroughs, runbook
   white-space: nowrap;
   flex-shrink: 0;
 }
+.tpl-doc-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
 .tpl-doc-brand {
   font-family: var(--sans);
   font-size: 13px;
@@ -163,7 +169,7 @@ html[data-no-toc="true"] .tpl-doc-main {
   <header class="tpl-doc-top">
     <div class="tpl-doc-top-in">
       <span class="tpl-doc-brand">{{topbar_title}}</span>
-      <button class="btn" type="button" data-theme-toggle aria-pressed="{{theme_aria_pressed}}" aria-label="{{theme_toggle_aria}}">{{theme_label}}</button>
+      <div class="tpl-doc-actions">{{theme_switcher_html}}<button class="btn" type="button" data-theme-toggle aria-pressed="{{theme_aria_pressed}}" aria-label="{{theme_toggle_aria}}">{{theme_label}}</button></div>
     </div>
     <div class="tpl-doc-progress" data-read-progress></div>
   </header>

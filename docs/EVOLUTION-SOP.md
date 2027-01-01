@@ -99,8 +99,8 @@
 
 ## 6. 每次提交前的 5 项必检清单（Release Checklist）
 
-- [ ] 已运行 `build_page.py --gen-catalog` 与 `python3 scripts/sync_skill.py`，`skills/html-doc-kit/` 与根目录源码及 `CATALOG.md` 完全一致
-- [ ] `examples/*.frag.html` 全部编译通过且 `--qa` 审片全绿，按需注入的组件 CSS/JS 列表符合预期
+- [ ] 所有组件/模板/主题/脚本均只修改唯一数据源 `skills/html-doc-kit/`，已运行 `python3 scripts/build_page.py --gen-catalog` 并确认 `CATALOG.md` 零漂移（`v0.4.0` 起已取消双份镜像）
+- [ ] `examples/*.frag.html` 全部编译通过且 `python3 tests/run_fixtures.py --with-qa` 全绿（含 14 页动态构建展厅 E2E 与在线主题切换器验证）
 - [ ] 负例校验有效（片段含 `<style>` / `<script>` / `onclick=` 时 `--check` 返回非 0）
 - [ ] 存量片段 `--rebuild-all` 全绿，亮暗切换与 `localStorage` 持久化正常
 - [ ] 提交信息使用规范前缀（`feat(component):` / `feat(template):` / `refactor(core):` / `docs:`）

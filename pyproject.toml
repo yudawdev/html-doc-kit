@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "html-doc-kit"
+version = "0.4.0"
+description = "Deterministic HTML document compiler, 10 studio themes, and 2-layer visual QA gate for AI coding agents."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+dependencies = []
+authors = [{ name = "HTML Doc Kit Contributors" }]
+keywords = ["html", "compiler", "documentation", "ai-agent", "playwright", "static-site"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Documentation",
+  "Topic :: Text Processing :: Markup :: HTML",
+]
+
+[project.urls]
+Homepage = "https://yudawdev.github.io/html-doc-kit/"
+Repository = "https://github.com/yudawdev/html-doc-kit"
+Issues = "https://github.com/yudawdev/html-doc-kit/issues"
+
+[project.scripts]
+html-doc-kit = "html_doc_kit:cli_main"
+
+[tool.setuptools]
+packages = ["html_doc_kit"]
+include-package-data = false
+
+[tool.setuptools.package-dir]
+html_doc_kit = "skills/html-doc-kit"
+
+[tool.setuptools.package-data]
+html_doc_kit = [
+  "tokens.css",
+  "core.js",
+  "SKILL.md",
+  "CATALOG.md",
+  "templates/*.html",
+  "components/*.css",
+  "themes/*.css",
+  "recipes/*.json",
+  "scripts/*.py",
+  "scripts/*.mjs",
+]

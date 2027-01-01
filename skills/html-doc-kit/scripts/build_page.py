@@ -24,7 +24,7 @@ CORE_JS = ROOT / "core.js"
 QA_SCRIPT = ROOT / "scripts" / "qa_page.mjs"
 CATALOG_MD = (
     ROOT / "CATALOG.md"
-    if (ROOT / "CATALOG.md").exists()
+    if (ROOT / "SKILL.md").exists() or (ROOT / "CATALOG.md").exists()
     else ROOT / "skills" / "html-doc-kit" / "CATALOG.md"
 )
 
@@ -1208,9 +1208,11 @@ def assemble_core_js(
     template_name: str,
     seen_tags: set[str],
     seen_attrs: set[str],
+    enable_switcher: bool = False,
 ) -> str:
     chosen_set = set(chosen)
     needed = {
+        "theme-switcher": bool(enable_switcher),
         "copy": ("code" in chosen_set or "compare-tray" in chosen_set),
         "code": ("code" in chosen_set),
         "tabs": ("tabs" in chosen_set),
@@ -1321,6 +1323,8 @@ def ui_strings(lang: str, initial_theme: str = "light") -> dict[str, str]:
             "toc_heading": "章节导览",
             "theme_label": "◑ 浅色" if is_dark else "◐ 深色",
             "theme_toggle_aria": "切换亮暗主题",
+            "theme_switcher_aria": "切换视觉主题",
+            "theme_default_label": "default (editorial)",
             "search_placeholder": "过滤条目关键词…",
             "search_aria": "过滤页面条目",
         }
@@ -1328,6 +1332,8 @@ def ui_strings(lang: str, initial_theme: str = "light") -> dict[str, str]:
         "toc_heading": "On this page",
         "theme_label": "◑ Light" if is_dark else "◐ Dark",
         "theme_toggle_aria": "Toggle light/dark theme",
+        "theme_switcher_aria": "Switch studio theme",
+        "theme_default_label": "default (editorial)",
         "search_placeholder": "Filter items…",
         "search_aria": "Filter page items",
     }
@@ -1356,6 +1362,7 @@ def build_one(
     run_qa: bool = False,
     qa_out: Path | None = None,
     as_json: bool = False,
+    theme_switcher: bool = False,
 ) -> int:
     templates = load_templates()
     components = load_components()
@@ -1366,6 +1373,7 @@ def build_one(
     template_name = cli_template or meta.get("template") or "doc"
     accent = cli_accent or meta.get("accent") or "cobalt"
     theme_preset = (cli_theme or meta.get("theme") or "default").strip().lower()
+    enable_switcher = bool(theme_switcher) or meta.get("theme_switcher", "").strip().lower() in ("1", "true", "yes")
     theme_key = (
         cli_theme_key
         or os.environ.get("HTML_DOC_THEME_KEY")
@@ -1460,9 +1468,46 @@ def build_one(
     for name in chosen:
         css_parts.append(f"/* component: {name} */\n{components[name]['css']}")
     combined_css = "\n\n".join(css_parts)
-    theme_css = f"/* theme: {theme_preset} */\n{themes[theme_preset]['css']}" if theme_preset in themes else ""
+    if enable_switcher:
+        switcher_css = (
+            ".tpl-theme-select {\n"
+            "  appearance: auto;\n"
+            "  font-family: var(--mono);\n"
+            "  font-size: 11.5px;\n"
+            "  color: var(--ink2);\n"
+            "  background: var(--surface);\n"
+            "  border: 1px solid var(--line-strong);\n"
+            "  border-radius: var(--radius-control);\n"
+            "  padding: 4px 8px;\n"
+            "  height: 30px;\n"
+            "  max-width: 156px;\n"
+            "  cursor: pointer;\n"
+            "}\n"
+            ".tpl-theme-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }\n"
+            "@media (max-width: 560px) { .tpl-theme-select { max-width: 124px; font-size: 11px; padding: 3px 6px; } }"
+        )
+        all_theme_css = [switcher_css] + [
+            f"/* theme: {slug} */\n{themes[slug]['css']}" for slug in sorted(themes)
+        ]
+        theme_css = "\n\n".join(all_theme_css)
+        sel_default = " selected" if theme_preset == "default" else ""
+        opts = [f'<option value="default" data-mode="light"{sel_default}>{html.escape(strings["theme_default_label"])}</option>']
+        for slug in sorted(themes):
+            sel = " selected" if theme_preset == slug else ""
+            dmode = html.escape(themes[slug]["default_mode"], quote=True)
+            opts.append(f'<option value="{html.escape(slug, quote=True)}" data-mode="{dmode}"{sel}>{html.escape(slug)}</option>')
+        theme_switcher_html = (
+            f'<select class="tpl-theme-select" data-theme-preset-select '
+            f'aria-label="{html.escape(strings["theme_switcher_aria"], quote=True)}">'
+            f'{"".join(opts)}</select>'
+        )
+    else:
+        theme_css = f"/* theme: {theme_preset} */\n{themes[theme_preset]['css']}" if theme_preset in themes else ""
+        theme_switcher_html = ""
     raw_js = CORE_JS.read_text(encoding="utf-8").strip()
-    js_code = assemble_core_js(raw_js, chosen, template_name, auditor.seen_tags, auditor.seen_attrs)
+    js_code = assemble_core_js(
+        raw_js, chosen, template_name, auditor.seen_tags, auditor.seen_attrs, enable_switcher=enable_switcher
+    )
     meta_desc = _extract_meta_description(meta, auditor, title)
     topbar_title = meta.get("short_title") or title
     no_toc_attr = ' data-no-toc="true"' if auditor.sec_h2_count == 0 else ""
@@ -1484,6 +1529,7 @@ def build_one(
         "{{toc_heading}}": html.escape(strings["toc_heading"]),
         "{{theme_label}}": html.escape(strings["theme_label"]),
         "{{theme_toggle_aria}}": html.escape(strings["theme_toggle_aria"]),
+        "{{theme_switcher_html}}": theme_switcher_html,
         "{{search_placeholder}}": html.escape(strings["search_placeholder"]),
         "{{search_aria}}": html.escape(strings["search_aria"]),
         "{{css}}": combined_css,
@@ -1845,6 +1891,7 @@ def rebuild_all(
     cli_lang: str | None = None,
     strict: bool = False,
     run_qa: bool = False,
+    theme_switcher: bool = False,
 ) -> int:
     frags = sorted(src_dir.glob("*.frag.html"))
     if not frags:
@@ -1861,6 +1908,7 @@ def rebuild_all(
             cli_lang=cli_lang,
             strict=strict,
             run_qa=run_qa,
+            theme_switcher=theme_switcher,
         )
     return rc
 
@@ -1873,6 +1921,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--title", help="Override page title")
     p.add_argument("--template", help="Override template name")
     p.add_argument("--theme", help="Override studio visual theme (default or any themes/*.css stem)")
+    p.add_argument("--theme-switcher", dest="theme_switcher", action="store_true", help="Embed all 10 studio themes and a zero-reload topbar theme switcher")
     p.add_argument("--accent", help="Override accent preset (cobalt|indigo|emerald|slate)")
     p.add_argument("--theme-key", dest="theme_key", help="Override localStorage theme persistence key (env: HTML_DOC_THEME_KEY, default: html_doc_theme)")
     p.add_argument("--lang", help="Override document language (e.g. en, zh-CN, ja, ko; default: auto-detect)")
@@ -1921,6 +1970,7 @@ def main(argv: list[str] | None = None) -> int:
             cli_lang=args.lang,
             strict=args.strict,
             run_qa=args.qa,
+            theme_switcher=args.theme_switcher,
         )
 
     if not args.in_file:
@@ -1946,6 +1996,7 @@ def main(argv: list[str] | None = None) -> int:
         run_qa=args.qa,
         qa_out=qa_out,
         as_json=args.json,
+        theme_switcher=args.theme_switcher,
     )
 
 

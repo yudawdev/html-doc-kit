@@ -32,13 +32,12 @@ Whenever you find a new class of AI HTML slop, layout overflow, or dark-mode reg
 All component and template changes must follow the evolution contract in [`docs/EVOLUTION-SOP.md`](./docs/EVOLUTION-SOP.md):
 
 1. **Check necessity first**: Avoid single-use components. Prefer extending an existing semantic primitive or token.
-2. **Respect token hygiene**: Use design tokens from `tokens.css`—never hardcode raw colors that break Light/Dark contrast.
-3. **Sync the catalog and skill bundle**: After adding or updating any component, template, theme, recipe, or runtime script, regenerate the agent catalog and mirror the self-contained skill bundle:
+2. **Respect token hygiene**: Edit the single canonical source tree under `skills/html-doc-kit/` (`tokens.css`, `core.js`, `components/`, `templates/`, `themes/`, `recipes/`, `scripts/`). Use design tokens from `skills/html-doc-kit/tokens.css`—never hardcode raw colors that break Light/Dark contrast.
+3. **Regenerate the catalog**: After adding or updating any component, template, theme, recipe, or runtime script, regenerate the agent catalog:
    ```bash
    python3 scripts/build_page.py --gen-catalog
-   python3 scripts/sync_skill.py
    ```
-   `tests/run_fixtures.py` enforces both `catalog-drift` and `skill-bundle-drift` checks and will fail if `skills/html-doc-kit/` is out of sync.
+   `tests/run_fixtures.py` enforces `catalog-drift`, `single-source` (zero duplicate files at root), and packaging checks.
 
 ---
 
@@ -47,9 +46,10 @@ All component and template changes must follow the evolution contract in [`docs/
 Before opening a pull request, run the full verification suite:
 
 ```bash
-# Run all static lint fixtures, showcase builds, catalog/skill-drift checks, and visual QA
-python3 scripts/sync_skill.py
+# Run all static lint fixtures, single-source/packaging checks, visual QA, and 14-page showcase E2E
 python3 tests/run_fixtures.py --with-qa
+# Optional: preview the live 14-page gallery locally (gitignored)
+python3 scripts/build_showcase.py --out-dir docs-site
 ```
 
 - Keep pull requests focused (one fixture, one component change, or one compiler fix per PR).

@@ -68,6 +68,7 @@ eyebrow: HTML DOC KIT · SHOWCASE
 <div class="tabs" role="tablist">
 <button class="tab-btn active" type="button" data-tab="skill">Agent Skill (npx)</button>
 <button class="tab-btn" type="button" data-tab="cli">Standalone CLI</button>
+<button class="tab-btn" type="button" data-tab="oss">PyPI &amp; Action</button>
 </div>
 </div>
 <div class="tab-panel active" data-panel="skill">
@@ -89,6 +90,19 @@ python3 scripts/build_page.py \
   --out web-works-swiss.html \
   --theme swiss-grid \
   --strict</pre></div>
+</div>
+<div class="tab-panel" data-panel="oss">
+<p>Run zero-clone via Python packaging or compile docs automatically inside GitHub Actions.</p>
+<div class="code-box mt-14" data-lang="yaml"><pre class="code-wrap"># Run directly with uvx / pipx / npx
+uvx html-doc-kit --in docs/rfc.frag.html --out docs/rfc.html --theme editorial-paper --strict
+
+# Or inside .github/workflows/docs.yml
+- uses: yudawdev/html-doc-kit@v0
+  with:
+    src_dir: docs/fragments
+    out_dir: docs-site
+    theme_switcher: "true"
+    strict: "true"</pre></div>
 </div>
 </div>
 </section>

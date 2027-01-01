@@ -183,30 +183,95 @@ def check_catalog_drift(suite: SuiteRunner) -> None:
         )
 
 
-def check_skill_bundle_drift(suite: SuiteRunner) -> None:
+def check_single_source_and_packaging(suite: SuiteRunner) -> None:
+    import importlib.util
     skill_root = ROOT / "skills" / "html-doc-kit"
-    checks = [
-        ("tokens.css", ROOT / "tokens.css", skill_root / "tokens.css"),
-        ("core.js", ROOT / "core.js", skill_root / "core.js"),
-        ("scripts/build_page.py", ROOT / "scripts" / "build_page.py", skill_root / "scripts" / "build_page.py"),
-        ("scripts/qa_page.mjs", ROOT / "scripts" / "qa_page.mjs", skill_root / "scripts" / "qa_page.mjs"),
+    # 1) Single-source layout: canonical files in skills/html-doc-kit/, zero duplicates at root
+    canon_missing = [
+        rel for rel in ("tokens.css", "core.js", "SKILL.md", "CATALOG.md", "scripts/build_page.py", "scripts/qa_page.mjs", "templates", "components", "themes", "recipes")
+        if not (skill_root / rel).exists()
     ]
-    for sub in ("templates", "components", "themes", "recipes"):
-        src_dir = ROOT / sub
-        dst_dir = skill_root / sub
-        src_files = {p.name for p in src_dir.iterdir() if p.is_file()} if src_dir.is_dir() else set()
-        dst_files = {p.name for p in dst_dir.iterdir() if p.is_file()} if dst_dir.is_dir() else set()
-        for name in sorted(src_files | dst_files):
-            checks.append((f"{sub}/{name}", src_dir / name, dst_dir / name))
-    mismatches: list[str] = []
-    for label, a, b in checks:
-        if not a.is_file() or not b.is_file() or a.read_bytes() != b.read_bytes():
-            mismatches.append(label)
+    root_dupes = [
+        rel for rel in ("tokens.css", "core.js", "templates", "components", "themes", "recipes")
+        if (ROOT / rel).exists()
+    ]
     suite.record(
-        "skill-bundle-drift: skills/html-doc-kit/ matches root byte-for-byte",
-        len(mismatches) == 0,
-        "Drift in: " + ", ".join(mismatches[:8]) + ". Run: python3 scripts/sync_skill.py",
+        "single-source: skills/html-doc-kit/ is canonical with zero root duplicates",
+        len(canon_missing) == 0 and len(root_dupes) == 0,
+        f"missing={canon_missing}, root_dupes={root_dupes}",
     )
+
+    # 2) pyproject.toml parses and package-data globs match real files + __init__.py loader works
+    pyproject = ROOT / "pyproject.toml"
+    py_ok = pyproject.is_file()
+    py_detail = ""
+    if py_ok:
+        try:
+            import tomllib  # Python 3.11+
+            cfg = tomllib.loads(pyproject.read_text(encoding="utf-8"))
+            globs = cfg.get("tool", {}).get("setuptools", {}).get("package-data", {}).get("html_doc_kit", [])
+            empty_globs = [g for g in globs if not list(skill_root.glob(g))]
+            py_ok = bool(globs) and len(empty_globs) == 0
+            py_detail = f"empty_globs={empty_globs}"
+        except ModuleNotFoundError:
+            py_ok = (skill_root / "__init__.py").is_file()
+    if py_ok:
+        pkg_spec = importlib.util.spec_from_file_location("html_doc_kit_test", skill_root / "__init__.py")
+        assert pkg_spec is not None and pkg_spec.loader is not None
+        pkg_mod = importlib.util.module_from_spec(pkg_spec)
+        pkg_spec.loader.exec_module(pkg_mod)
+        rc_pkg = pkg_mod.cli_main(["--list-recipes"])
+        py_ok = rc_pkg == 0
+        py_detail = f"{py_detail} cli_main_rc={rc_pkg}".strip()
+    suite.record("packaging-python: pyproject.toml globs match and html_doc_kit.cli_main works", py_ok, py_detail)
+
+    # 3) Node CLI bridge & GitHub Action manifest
+    node = shutil.which("node")
+    cli_mjs = ROOT / "scripts" / "cli.mjs"
+    action_yml = ROOT / "action.yml"
+    act_txt = action_yml.read_text(encoding="utf-8") if action_yml.is_file() else ""
+    act_ok = all(k in act_txt for k in ("input:", "src_dir:", "out_dir:", "theme:", "qa:", "theme_switcher:"))
+    if node and cli_mjs.is_file():
+        p_cli = run_cmd([node, str(cli_mjs), "--list-recipes"])
+        cli_ok = p_cli.returncode == 0
+        cli_detail = p_cli.stdout + p_cli.stderr
+    else:
+        cli_ok = False
+        cli_detail = f"node={node}, cli_exists={cli_mjs.is_file()}"
+    suite.record(
+        "packaging-node-action: scripts/cli.mjs runs and action.yml defines required inputs",
+        cli_ok and act_ok,
+        f"cli_ok={cli_ok} act_ok={act_ok}\n{cli_detail}",
+    )
+
+    # 4) --theme-switcher is 0-overhead when omitted, embeds all 10 themes + select when passed
+    with tempfile.TemporaryDirectory(prefix="html-doc-kit-sw-") as tmp:
+        td = Path(tmp)
+        frag = td / "sw.frag.html"
+        frag.write_text(
+            "<!--\ntitle: Switcher Test\ntemplate: doc\nlang: en\n-->\n"
+            "<header class=\"hero\"><h1>Switcher Test</h1></header>\n"
+            "<section id=\"s1\" data-toc-title=\"One\"><h2>Overview</h2><p>Compact content.</p></section>\n",
+            encoding="utf-8",
+        )
+        out_off = td / "off.html"
+        out_on = td / "on.html"
+        p_off = run_build("--in", str(frag), "--out", str(out_off), "--strict")
+        p_on = run_build("--in", str(frag), "--out", str(out_on), "--theme-switcher", "--strict")
+        txt_off = out_off.read_text(encoding="utf-8") if out_off.is_file() else ""
+        txt_on = out_on.read_text(encoding="utf-8") if out_on.is_file() else ""
+        all_themes_in = all(f'data-theme-preset="{p.stem}"' in txt_on for p in (skill_root / "themes").glob("*.css"))
+        suite.record(
+            "theme-switcher: 0-overhead by default and embeds all 10 studio themes with --theme-switcher",
+            (
+                p_off.returncode == 0
+                and p_on.returncode == 0
+                and "data-theme-preset-select" not in txt_off
+                and "data-theme-preset-select" in txt_on
+                and all_themes_in
+            ),
+            f"off_rc={p_off.returncode} on_rc={p_on.returncode} all_themes_in={all_themes_in}",
+        )
 
 
 def check_runtime_qa(suite: SuiteRunner) -> None:
@@ -414,22 +479,32 @@ def check_runtime_qa(suite: SuiteRunner) -> None:
             e2e_out,
         )
 
-        # 7. Real functional + 56-state visual/contrast E2E across all 14 live docs-site pages
+        # 7. Real functional + 56-state visual/contrast E2E across all 14 dynamically built showcase pages
         showcase_e2e = ROOT / "tests" / "run_showcase_e2e.mjs"
-        if not showcase_e2e.is_file():
+        build_showcase = ROOT / "scripts" / "build_showcase.py"
+        if not showcase_e2e.is_file() or not build_showcase.is_file():
             suite.record(
-                "qa-showcase-e2e: all 14 docs-site pages functional + contrast + layout E2E",
+                "qa-showcase-e2e: all 14 showcase pages functional + contrast + layout E2E",
                 False,
-                f"Missing required E2E gate script: {showcase_e2e}",
+                f"Missing required script: {showcase_e2e} or {build_showcase}",
             )
         else:
-            proc_sc = run_cmd([node, str(showcase_e2e)])
-            sc_out = proc_sc.stdout + "\n" + proc_sc.stderr
-            suite.record(
-                "qa-showcase-e2e: all 14 docs-site pages functional + contrast + layout E2E",
-                proc_sc.returncode == 0,
-                f"rc={proc_sc.returncode}\n{sc_out}",
-            )
+            sc_dir = tmp_dir / "showcase-site"
+            proc_bs = run_cmd([sys.executable, str(build_showcase), "--out-dir", str(sc_dir)])
+            if proc_bs.returncode != 0:
+                suite.record(
+                    "qa-showcase-e2e: all 14 showcase pages functional + contrast + layout E2E",
+                    False,
+                    f"build_showcase rc={proc_bs.returncode}\n{proc_bs.stdout}\n{proc_bs.stderr}",
+                )
+            else:
+                proc_sc = run_cmd([node, str(showcase_e2e), "--dir", str(sc_dir)])
+                sc_out = proc_sc.stdout + "\n" + proc_sc.stderr
+                suite.record(
+                    "qa-showcase-e2e: all 14 showcase pages functional + contrast + layout E2E",
+                    proc_sc.returncode == 0,
+                    f"rc={proc_sc.returncode}\n{sc_out}",
+                )
 
         # 8. External workspace cwd Playwright lookup (no NODE_PATH)
         import os
@@ -900,7 +975,7 @@ def main() -> int:
     check_init_and_lang(suite)
     check_v03_security_deslop_and_modularity(suite)
     check_catalog_drift(suite)
-    check_skill_bundle_drift(suite)
+    check_single_source_and_packaging(suite)
     if args.with_qa:
         check_runtime_qa(suite)
 
