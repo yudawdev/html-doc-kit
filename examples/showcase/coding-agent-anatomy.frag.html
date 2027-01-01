@@ -2,7 +2,7 @@
 title: The Anatomy of an AI Coding Agent
 template: doc
 theme: editorial-paper
-accent: indigo
+accent: cobalt
 lang: en
 eyebrow: SYSTEMS FIELD NOTES · 01
 -->
@@ -19,22 +19,20 @@ eyebrow: SYSTEMS FIELD NOTES · 01
 <section id="s1" data-toc-title="Invariants">
 <div class="sec-hd"><h2><span class="sec-num">01</span>Two invariants before touching code</h2><span class="sec-note">Hold across every agent turn</span></div>
 <div class="ed-col">
-<div class="ed-hd"><span class="ed-kicker">LOOP INVARIANTS · 2</span><span class="ed-sub">Prevent blind patching</span></div>
 <div class="ed-rows">
-<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">01</span><div class="ed-row-title">Re-enter Plan after compaction</div></div><div class="ed-row-body">If any acceptance check is missing after context compaction, return to Plan before writing more edits.</div></div>
-<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">02</span><div class="ed-row-title">Exit code 0 is not verification</div></div><div class="ed-row-body">A successful tool call only proves the command ran—verify the boundary assertion before closing the loop.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">01</span><h3 class="ed-row-title">Re-enter Plan after compaction</h3></div><div class="ed-row-body">If any acceptance check is missing after context compaction, return to Plan before writing more edits.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">02</span><h3 class="ed-row-title">Exit code 0 is not verification</h3></div><div class="ed-row-body">A successful tool call only proves the command ran—verify the boundary assertion before closing the loop.</div></div>
 </div>
 </div>
 </section>
 <section id="s2" data-toc-title="Ledger">
 <div class="sec-hd"><h2><span class="sec-num">02</span>Four-turn token ledger</h2><span class="sec-note">Plan → Tool Call → Observe → Compact</span></div>
 <div class="ed-col">
-<div class="ed-hd"><span class="ed-kicker">CUMULATIVE SPEND · 4 TURNS</span><span class="ed-sub">Replayed context grows every turn</span></div>
 <div class="ed-rows">
-<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">01</span><div class="ed-row-title">Plan — Isolate the failure</div><span class="ed-tag">2,400 tok · $0.012</span></div><div class="ed-row-body">A retry test expects three attempts but sees four. Check whether the public option counts retries or total attempts first.</div></div>
-<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">02</span><div class="ed-row-title">Tool Call — Read the contract</div><span class="ed-tag">5,600 tok · $0.028</span></div><div class="ed-row-body">Read the option definition and callers. The CLI promises three total attempts, so patch the loop boundary, not the test.</div></div>
-<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">03</span><div class="ed-row-title">Observe — Challenge the patch</div><span class="ed-tag">10,400 tok · $0.052</span></div><div class="ed-row-body">Run the focused test plus a one-attempt boundary case. A green retry test alone cannot rule out skipping the first request.</div></div>
-<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">04</span><div class="ed-row-title">Compact — Keep a restart point</div><span class="ed-tag">12,000 tok · $0.060</span></div><div class="ed-row-body">Save the contract, diff hash, and test results while dropping raw logs. Invalidate any green result if the working tree changes.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">01</span><h3 class="ed-row-title">Plan — Isolate the failure</h3><span class="ed-tag">2,400 tok · $0.012</span></div><div class="ed-row-body">A retry test expects three attempts but sees four. Check whether the public option counts retries or total attempts first.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">02</span><h3 class="ed-row-title">Tool Call — Read the contract</h3><span class="ed-tag">5,600 tok · $0.028</span></div><div class="ed-row-body">Read the option definition and callers. The CLI promises three total attempts, so patch the loop boundary, not the test.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">03</span><h3 class="ed-row-title">Observe — Challenge the patch</h3><span class="ed-tag">10,400 tok · $0.052</span></div><div class="ed-row-body">Run the focused test plus a one-attempt boundary case. A green retry test alone cannot rule out skipping the first request.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">04</span><h3 class="ed-row-title">Compact — Keep a restart point</h3><span class="ed-tag">12,000 tok · $0.060</span></div><div class="ed-row-body">Save the contract, diff hash, and test results while dropping raw logs. Invalidate any green result if the working tree changes.</div></div>
 </div>
 </div>
 <p class="muted mt-14">Budget model: $5 per million tokens, blended across input and output. Replayed context counts again on every request.</p>

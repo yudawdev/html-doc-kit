@@ -1,14 +1,20 @@
 <!--
 name: doc
-summary: 双栏现代技术文档骨架（max-width 1180px，左侧吸顶章节导览 + Scroll-Spy 高亮 + 顶栏进度条与亮暗切换）
-best_for: 技术方案、RFC、复盘报告、架构解读、演进手册
+summary: Two-column editorial technical document shell (max-width 1180px, sticky section TOC with Scroll-Spy, reading progress bar, and light/dark toggle)
+best_for: Technical specs, RFCs, postmortems, architecture walkthroughs, runbooks
 -->
 <!DOCTYPE html>
-<html lang="{{lang}}" data-accent="{{accent}}" data-theme-key="{{theme_key}}" data-theme-preset="{{theme_preset}}" data-default-mode="{{default_mode}}">
+<html lang="{{lang}}" data-theme="{{initial_theme}}" data-accent="{{accent}}" data-theme-key="{{theme_key}}" data-theme-preset="{{theme_preset}}" data-default-mode="{{default_mode}}"{{no_toc_attr}}>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="{{meta_description}}" />
+<meta property="og:title" content="{{title}}" />
+<meta property="og:description" content="{{meta_description}}" />
+<meta property="og:type" content="article" />
 <title>{{title}}</title>
+<script>(function(){var r=document.documentElement;r.classList.add("js-ready");var k=r.getAttribute("data-theme-key")||"html_doc_theme",t=null;try{t=localStorage.getItem(k)}catch(e){}if(t!=="dark"&&t!=="light"){var d=r.getAttribute("data-default-mode");t=(d==="dark"||d==="light")?d:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}r.setAttribute("data-theme",t)})();</script>
 <style>
 {{css}}
 .tpl-doc-top {
@@ -45,13 +51,16 @@ best_for: 技术方案、RFC、复盘报告、架构解读、演进手册
   flex-shrink: 0;
 }
 .tpl-doc-brand {
-  font-family: var(--mono);
-  font-size: 11.5px;
-  letter-spacing: 0.03em;
-  color: var(--ink3);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink2);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  min-width: 0;
+  flex: 1;
 }
 .tpl-doc-layout {
   max-width: 1180px;
@@ -61,6 +70,16 @@ best_for: 技术方案、RFC、复盘报告、架构解读、演进手册
   grid-template-columns: 216px minmax(0, 1fr);
   gap: 44px;
   align-items: start;
+}
+html[data-no-toc="true"] .tpl-doc-aside {
+  display: none;
+}
+html[data-no-toc="true"] .tpl-doc-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-no-toc="true"] .tpl-doc-main {
+  margin: 0 auto;
+  width: 100%;
 }
 .tpl-doc-aside {
   position: sticky;
@@ -143,8 +162,8 @@ best_for: 技术方案、RFC、复盘报告、架构解读、演进手册
 <body>
   <header class="tpl-doc-top">
     <div class="tpl-doc-top-in">
-      <span class="tpl-doc-brand">{{eyebrow_meta}}</span>
-      <button class="btn" type="button" data-theme-toggle aria-label="{{theme_toggle_aria}}">{{theme_label}}</button>
+      <span class="tpl-doc-brand">{{topbar_title}}</span>
+      <button class="btn" type="button" data-theme-toggle aria-pressed="{{theme_aria_pressed}}" aria-label="{{theme_toggle_aria}}">{{theme_label}}</button>
     </div>
     <div class="tpl-doc-progress" data-read-progress></div>
   </header>

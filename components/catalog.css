@@ -1,6 +1,6 @@
 /*
 @component catalog
-@summary 双视图高密目录网格（默认卡片视图，可一键切换紧凑清单视图，支持候选勾选 data-pick-id 与场景推荐高亮）
+@summary Dual-view catalog grid (default card view with compact list view toggle, candidate picking via data-pick-id, and preset recommendations)
 @triggers .catalog-grid, .catalog-item
 @example <div class="catalog-grid" data-view="grid"><article class="catalog-item" data-filter-item data-facets="type:tool" data-pick-id="vite" data-pick-label="Vite" data-pick-cat="Tool" data-pick-desc="Next-generation frontend build tool"><div class="catalog-hd"><h3 class="catalog-name">Vite</h3><span class="dot-badge green">Tool</span></div><p class="catalog-desc">Fast dev server and production bundler for modern web projects.</p><div class="catalog-ft"><a class="catalog-link" href="https://vitejs.dev" target="_blank" rel="noopener noreferrer">vitejs.dev</a><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div></article></div>
 */

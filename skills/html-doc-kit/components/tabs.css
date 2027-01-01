@@ -1,66 +1,10 @@
 /*
 @component tabs
-@summary Multi-view switcher (boxed default or frameless underline .tabs-box.tabs-line for homogeneous views like language slices or before/after comparisons; no-JS & print expand all panels)
+@summary Frameless underline multi-view switcher (default for homogeneous views like language slices or before/after comparisons; add .tabs-boxed for an optional boxed container; no-JS & print expand all panels)
 @triggers .tabs-box, data-tabs
 @example <div class="tabs-box tabs-line" data-tabs><div class="tab-bar"><div class="tabs" role="tablist"><button class="tab-btn active" type="button" data-tab="a">Option A</button><button class="tab-btn" type="button" data-tab="b">Option B</button></div></div><div class="tab-panel active" data-panel="a">Content A</div><div class="tab-panel" data-panel="b">Content B</div></div>
 */
-.tabs-box {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
-  box-shadow: var(--shadow);
-}
-.tab-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 14px;
-  background: var(--subtle);
-  border-bottom: 1px solid var(--line);
-  flex-wrap: wrap;
-}
-.tabs {
-  display: inline-flex;
-  gap: 6px;
-  background: var(--surface);
-  padding: 3px;
-  border-radius: var(--radius-control);
-  border: 1px solid var(--line);
-}
-.tab-btn {
-  border: none;
-  background: transparent;
-  color: var(--ink2);
-  font-size: 12.5px;
-  font-weight: 600;
-  padding: 6px 12px;
-  border-radius: var(--radius-badge);
-  cursor: pointer;
-  transition: background-color 0.15s ease-out, color 0.15s ease-out;
-}
-.tab-btn:hover { color: var(--ink); }
-.tab-btn.active {
-  background: var(--accent);
-  color: var(--accent-fg);
-}
-.tab-panel {
-  display: block;
-  padding: 16px;
-}
-html.js-ready .tab-panel:not(.active) {
-  display: none;
-}
-.tab-panel + .tab-panel {
-  border-top: 1px solid var(--line);
-}
-html.js-ready .tab-panel + .tab-panel {
-  border-top: none;
-}
-.tab-panel.active { display: block; }
-
-/* Frameless underline variant (.tabs-box.tabs-line) */
+.tabs-box,
 .tabs-box.tabs-line {
   background: transparent;
   border: none;
@@ -68,13 +12,21 @@ html.js-ready .tab-panel + .tab-panel {
   box-shadow: none;
   overflow: visible;
 }
+.tab-bar,
 .tabs-box.tabs-line .tab-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   background: transparent;
   padding: 0;
   border-bottom: 1px solid var(--line-strong);
-  margin-bottom: 18px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
 }
+.tabs,
 .tabs-box.tabs-line .tabs {
+  display: inline-flex;
   background: transparent;
   border: none;
   padding: 0;
@@ -82,7 +34,10 @@ html.js-ready .tab-panel + .tab-panel {
   border-radius: 0;
   overflow-x: auto;
 }
+.tab-btn,
 .tabs-box.tabs-line .tab-btn {
+  border: none;
+  background: transparent;
   padding: 9px 2px;
   margin-bottom: -1px;
   border-radius: 0;
@@ -91,16 +46,85 @@ html.js-ready .tab-panel + .tab-panel {
   font-weight: 500;
   color: var(--ink3);
   white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease-out, color 0.15s ease-out;
 }
+.tab-btn:hover,
 .tabs-box.tabs-line .tab-btn:hover { color: var(--ink); }
+.tab-btn.active,
 .tabs-box.tabs-line .tab-btn.active {
   background: transparent;
   color: var(--ink);
   font-weight: 650;
   border-bottom-color: var(--accent);
 }
+.tab-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.tab-panel,
 .tabs-box.tabs-line .tab-panel {
+  display: block;
   padding: 0;
+}
+html.js-ready .tab-panel:not(.active) {
+  display: none;
+}
+.tab-panel + .tab-panel {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 14px;
+}
+html.js-ready .tab-panel + .tab-panel {
+  border-top: none;
+  margin-top: 0;
+  padding-top: 0;
+}
+.tab-panel.active {
+  display: block;
+  animation: hdk-fade-in 0.16s ease-out;
+}
+@keyframes hdk-fade-in {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
+}
+
+/* Optional boxed variant (.tabs-box.tabs-boxed) */
+.tabs-box.tabs-boxed {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.tabs-box.tabs-boxed .tab-bar {
+  padding: 10px 14px;
+  background: var(--subtle);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 0;
+}
+.tabs-box.tabs-boxed .tabs {
+  gap: 6px;
+  background: var(--surface);
+  padding: 3px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--line);
+}
+.tabs-box.tabs-boxed .tab-btn {
+  padding: 6px 12px;
+  margin-bottom: 0;
+  border-bottom: none;
+  border-radius: var(--radius-badge);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink2);
+}
+.tabs-box.tabs-boxed .tab-btn.active {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+.tabs-box.tabs-boxed .tab-panel {
+  padding: 16px;
 }
 
 @media print {

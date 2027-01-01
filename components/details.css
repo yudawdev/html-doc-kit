@@ -1,8 +1,8 @@
 /*
 @component details
-@summary 原生折叠明细块（收纳长日志、次要配置或完整附录，零 JS 开销）
+@summary Native collapsible details disclosure block (keeps long logs, secondary configs, and appendices out of the initial view with zero JS)
 @triggers .details-box, <details
-@example <details class="details-box"><summary>展开详细说明</summary><div class="details-body">附录正文</div></details>
+@example <details class="details-box"><summary>Expand supporting notes</summary><div class="details-body">Appendix details.</div></details>
 */
 details.details-box {
   background: var(--surface);

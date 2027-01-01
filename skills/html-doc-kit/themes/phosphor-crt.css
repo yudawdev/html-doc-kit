@@ -93,7 +93,11 @@
   outline: 1px solid var(--line);
   outline-offset: 3px;
   border-radius: 0;
+  padding: 30px 32px 26px;
   box-shadow: none;
+}
+@media (max-width: 640px) {
+  [data-theme-preset="phosphor-crt"] .hero { padding: 22px 20px 20px; }
 }
 [data-theme-preset="phosphor-crt"] .hero::before { display: none; }
 

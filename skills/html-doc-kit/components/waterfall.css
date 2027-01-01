@@ -5,15 +5,24 @@
 @example <div class="waterfall-box" data-waterfall data-wf-unit="ms"><div class="wf-list"><div class="wf-row active" data-wf-start="0" data-wf-dur="14" data-wf-tone="blue" data-wf-proto="UDP/53" data-wf-sub="OS Resolver" data-wf-desc="Queries recursive DNS for edge IP."><div class="wf-label"><strong>DNS Lookup</strong><span>UDP/53</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">14 ms</div></div></div><div class="wf-detail" data-wf-detail></div></div>
 */
 .waterfall-box {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  padding: 18px 0;
+  box-shadow: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.95fr);
+  gap: 20px;
+  align-items: stretch;
+}
+.waterfall-box.waterfall-boxed {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 20px 22px;
   box-shadow: var(--card-shine), var(--shadow);
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.95fr);
-  gap: 20px;
-  align-items: stretch;
 }
 .wf-list {
   display: flex;
@@ -36,7 +45,7 @@
 }
 .wf-row.active {
   background: var(--accent-soft);
-  border-color: var(--accent);
+  border-color: transparent;
 }
 .wf-row:focus-visible {
   outline: 2px solid var(--accent);
@@ -87,14 +96,15 @@
 .wf-row.active .wf-dur { color: var(--accent-ink); }
 
 .wf-detail {
-  background: var(--subtle);
-  border: 1px solid var(--line);
-  border-radius: calc(var(--radius) * 0.85);
-  padding: 18px 20px;
+  background: transparent;
+  border: none;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  padding: 2px 0 2px 22px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
+  gap: 16px;
 }
 .wf-det-tag {
   font-family: var(--mono);
@@ -112,38 +122,46 @@
 }
 .wf-det-desc {
   margin: 0;
-  font-size: 13px;
+  font-size: 13.5px;
   color: var(--ink2);
-  line-height: 1.55;
+  line-height: 1.6;
 }
 .wf-det-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
+  gap: 12px 16px;
+  margin: 0;
+  padding-top: 4px;
 }
 .wf-det-kv {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-badge);
-  padding: 8px 10px;
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 10px 0 2px;
 }
-.wf-det-kv span {
+.wf-det-kv span,
+.wf-det-kv dt {
   display: block;
   font-family: var(--mono);
   font-size: 9.5px;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: var(--ink3);
+  margin: 0 0 2px;
 }
-.wf-det-kv strong {
+.wf-det-kv strong,
+.wf-det-kv dd {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
   color: var(--ink);
+  margin: 0;
 }
 
 @media (max-width: 900px) {
-  .waterfall-box { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .waterfall-box { grid-template-columns: minmax(0, 1fr); padding: 14px 0; gap: 16px; }
+  .waterfall-box.waterfall-boxed { padding: 16px; }
+  .wf-detail { border-left: none; border-top: 1px solid var(--line); padding: 16px 0 0; }
   .wf-row { grid-template-columns: 112px minmax(0, 1fr) 48px; gap: 8px; padding: 9px 10px; }
 }

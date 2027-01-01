@@ -57,6 +57,11 @@ description: >
      - **#7 No layout shift**: Always reserve explicit `width` + `height` attributes or inline `aspect-ratio` on `<img>`.
      - **#8 Make the full row clickable**: Add `data-row-links` on navigation `.table-wrap`/`<table>` (or `data-href` on `<tr>`) so `core.js` enables full-row click + `Enter` navigation without hijacking links, buttons, `code`, or text selection.
      - **#9 Place key totals next to actions**: Keep summary counts, costs, or verdict metrics adjacent to the decision/action area that depends on them.
+     - **#10 No emoji headings**: Keep `<h1>`–`<h4>`, `.eyebrow`, `.card-title`, `.ed-row-title`, and `.callout-title` free of decorative emojis (`🚀`, `✨`, `💡`, etc.).
+     - **#11 Numeric KPIs only**: Put real numeric figures inside `.kpi-num` slots (never text slogans); place non-numeric concepts inside `.ed-rows` or prose.
+     - **#12 No nested cards**: Never nest `.card` inside `.card` or `.callout` (or `.callout` inside `.callout`); flatten with `.ed-rows` or sibling sections.
+     - **#13 Single `<h1>` hierarchy**: Keep exactly one `<h1>` per page and use `<h2>` / `<h3>` for section hierarchy (prefer `<h3 class="ed-row-title">` inside `.ed-rows`).
+     - **#14 Editorial reading first**: Avoid stacking `> 6` static `.card` boxes in `doc` pages without `.ed-rows` or `.table-wrap`; omit redundant `.ed-hd` bars when `.sec-hd` immediately precedes a single-column `.ed-rows`.
 
 3. **Compile & pass Layer 1 Static Quality Gates**
    ```bash
@@ -65,21 +70,23 @@ description: >
      --out <slug>.html \
      --strict --qa
    ```
-   - **Hard errors (fail build)**: `<style>`, `<script>`, full document wrapper tags, unknown template/accent/component.
-   - **Static density & hygiene linter** (enforced as hard errors with `--strict`):
+   - Supports `--check --json` for structured diagnostics with exact `[L<line>:<col>]` positions (ideal for automated agent self-repair loops).
+   - **Hard errors (fail build even without `--strict`)**: DOM `<style>`, `<script>`, full document wrapper tags (`<!DOCTYPE>`/`<html>`/`<head>`/`<body>`), inline event handlers (`onclick=`, `onerror=`, etc.), unsafe URL schemes (`javascript:` / `vbscript:` on links/forms/iframes), and unknown template/accent/component. (Comments and escaped examples inside `<pre>` are ignored.)
+   - **Static density & hygiene linter** (promoted to hard errors with `--strict`):
      - Flags external asset URLs (`http://` / `https://` images, iframes, styles) to preserve 100% offline self-containment.
-     - Flags hardcoded hex colors or undefined CSS tokens inside inline `<svg>` (use `var(--*)` from `tokens.css` for light/dark parity).
+     - Flags hardcoded hex colors or undefined CSS tokens inside inline `<svg>` (checks `tokens.css`, `components/*.css`, and `themes/*.css`).
      - Flags unknown/unregistered CSS classes (catches phantom classes like `.ed-tag` if undefined), duplicate `<nav data-auto-toc>`, malformed `data-facets` (space instead of comma), invalid `data-chart-items` JSON, deprecated `.inspector` steppers, and cross-section KPI repetition.
      - Flags dense `<p>`/`<li>`/`.ed-row-body` (> 150 ink units: Latin=1, CJK=2), dense `<td>` (> 110 ink units), dense `.card` (> 340 ink units), bloated `<details open>` (> 400 chars), missing `alt` on `<img>`, and long `<h2>` without `data-toc-title`.
-     - **Anti-AI-Slop checks**: flags inline colored `border-left`/`border-inline-start` stripes (`#1`), nested dialog/modal containers (`#3`), KPI bloat (`> 4` `.kpi` per `.kpi-row` or `> 2` `.kpi-row` per page, `#5`), table badge spam where `>= 3` rows have `>= 75%` colored status badges (`#6`), and `<img>` missing `width`+`height` or `aspect-ratio` (`#7`).
+     - **Anti-AI-Slop checks (`#1`–`#14`)**: inline colored `border-left`/`border-inline-start` stripes (`#1`), nested dialog/modal containers (`#3`), KPI bloat (`> 4` `.kpi` per `.kpi-row` or `> 2` `.kpi-row` per page, `#5`), table badge spam (`>= 3` rows, `>= 75%` colored status badges, `#6`), `<img>` missing `width`+`height` or `aspect-ratio` (`#7`), decorative emoji in headings (`#10`), non-numeric `.kpi-num` (`#11`), nested `.card`/`.callout` boxes (`#12`), multiple `<h1>` headings (`#13`), and static card-grid sprawl in `doc` pages (`#14`).
 
 4. **Inspect Layer 2 Visual QA Contact Sheet (`--qa`)**
-   - Passing `--qa` launches headless Chromium via `scripts/qa_page.mjs` and verifies:
+   - Passing `--qa` launches headless Chromium via `scripts/qa_page.mjs` (resolving Playwright from cwd parent `node_modules`, `NODE_PATH`, or global npm root, and falling back to system Chrome/Chromium when bundled browsers are absent) and verifies:
      - Zero uncaught `pageerror` / `console.error`.
-     - Zero horizontal overflow at Desktop `1440px` and Mobile `390px`.
-     - Light ↔ Dark toggle updates `data-theme` and computed background color.
+     - Zero horizontal overflow at Desktop `1440px` and Mobile `390px` across **both Light and Dark modes**, plus inside non-default tabs and collapsed `<details>` panels.
+     - Light ↔ Dark toggle updates `data-theme` and computed background color, with compile-time `data-theme` + synchronous `<head>` script preventing flash of wrong theme (FOWT).
+     - WCAG contrast checks on `.sec-num` and `.wf-bar` vs `.wf-track` in Light and Dark modes.
      - Interactive click integrity across every preset, facet, tab, and waterfall row (no wiped button labels).
-   - Outputs a 2×2 labelled Contact Sheet PNG (`/tmp/html-doc-qa/<slug>-qa.png`: Desktop Light, Desktop Mid Scroll, Desktop Dark, Mobile Light).
+   - Outputs a 2×2 labelled Contact Sheet PNG (`/tmp/html-doc-qa/<slug>-qa.png`: Desktop Light, Desktop Mid Scroll, Desktop Dark, and Mobile in the page's default mode).
    - **Inspect the PNG before delivery** to confirm visual balance, legible dark-mode contrast, and zero clipping.
 
 ## Batch Rebuild

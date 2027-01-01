@@ -23,7 +23,7 @@ AI coding agents are great at structuring technical content, but terrible at mai
 | :--- | :--- | :--- | :--- |
 | **Raw AI HTML** | Design lottery — purple gradients, bloated cards, wall-of-text prose | Frequently overflows on mobile; broken or missing dark mode | Unpredictable one-off HTML |
 | **Static Templates** | Fixed layout, hard to adapt to RFCs, postmortems, or interactive maps | Manual CSS edits quickly break responsiveness | Rigid boilerplate |
-| **HTML Doc Kit** | **Deterministic compiler** — 2 templates, **10 studio themes**, **16 active components**, strict lint | **2-layer QA gate** — static lint + 4-panel headless visual & functional E2E audit | **Self-contained ~86–101 KB single-file HTML** |
+| **HTML Doc Kit** | **Deterministic compiler** — 2 templates, **10 studio themes**, **16 active components**, strict lint | **2-layer QA gate** — DOM lint (`[L:col]` / `--json`) + 4-panel visual, contrast & E2E audit | **Self-contained ~34–93 KB single-file HTML** |
 
 ---
 
@@ -76,7 +76,7 @@ python3 scripts/build_page.py \
   --strict --qa
 ```
 
-Every compiled `.html` file inlines only the component CSS detected in its fragment plus the shared zero-dependency `core.js` runtime—no external CDN requests, no build toolchains, works offline in any browser.
+Every compiled `.html` file tree-shakes and inlines only the component CSS and modular `core.js` features detected in its fragment—no external CDN requests, no build toolchains, works offline in any browser with zero flash of wrong theme (FOWT).
 
 ---
 
@@ -97,7 +97,7 @@ Every theme defines a distinct **material, typography, and layout rhythm** (neve
 | 09 | `risograph-zine` | `light` | Uncoated print stock, cobalt & coral dual ink, hard offset shadows | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/risograph-zine.html) |
 | 10 | `kyoto-washi` | `light` | Washi paper & sumi ink, vermilion seal, kintsugi gold dark mode | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/kyoto-washi.html) |
 
-*(Omit `--theme` to use the minimal `default` editorial baseline with `--accent indigo | emerald | slate`.)*
+*(Omit `--theme` to use the frameless `default` editorial baseline with `--accent cobalt | indigo | emerald | slate`.)*
 
 ---
 
@@ -105,15 +105,15 @@ Every theme defines a distinct **material, typography, and layout rhythm** (neve
 
 HTML Doc Kit enforces quality through a **2-layer gate**:
 
-1. **Layer 1 — Static Lint (`--check` / `--strict`)**: Blocks inline `<style>` / `<script>`, full HTML shells, unknown components/themes, walls of text & bloated table cells (using visual ink units: Latin=1, CJK=2), bloated cards, external CDN assets, raw AI purple hex codes, deprecated click-through `.inspector` steppers (preferring flat `.ed-rows`), and stereotypical AI UI slop (decorative inline `border-left` stripes, nested modals, bloated KPI strips, all-row colored status badge spam, and `<img>` tags without reserved dimensions).
-2. **Layer 2 — Headless Visual & Interactive QA (`--qa`)**: Renders the compiled page across **Desktop (1440px) × Mobile (390px) × Light/Dark**, clicks every preset/facet/tab/inspector/waterfall control to assert zero JS errors, zero wiped labels, zero unexpected scroll jumps, and mobile active-item visibility, asserts horizontal overflow stays within subpixel tolerance (`≤2px`, `0px` across all showcase pages), and stitches a 4-panel Contact Sheet for instant human sign-off (`[data-row-links]` click/keyboard/protocol-guard E2E is verified by `tests/run_fixtures.py --with-qa`).
+1. **Layer 1 — DOM-Accurate Static Lint (`--check` / `--strict` / `--json`)**: Emits `[L<line>:<col>]` diagnostics (and structured JSON via `--check --json`), ignoring comments and escaped `<pre>` code. Hard-blocks inline `<style>`/`<script>`, full HTML shells, `on*` handlers, and `javascript:`/`vbscript:` link schemes; enforces visual ink-unit density limits (Latin=1, CJK=2), offline self-containment, theme-aware `<svg>` tokens, deprecated `.inspector` bans, and Anti-AI-Slop rules `#1–#14` (colored left borders, nested modals, KPI bloat, badge spam, missing `<img>` dims, emoji headings, non-numeric KPIs, nested cards, multiple `<h1>` tags, and static `doc` card sprawl).
+2. **Layer 2 — Headless Visual & Interactive QA (`--qa`)**: Renders the compiled page across **Desktop (1440px) × Mobile (390px) × Light/Dark**, checks WCAG contrast on `.sec-num` and `.wf-bar`, checks overflow inside non-default tabs and collapsed `<details>` panels, clicks every preset/facet/tab/inspector/waterfall control to assert zero JS errors and zero wiped labels, asserts horizontal overflow stays within subpixel tolerance (`≤2px`, `0px` across all showcase pages), and stitches a 4-panel Contact Sheet (with the mobile frame rendered in the page's default mode).
 
 | Regression Fixture — Caught by QA (`FAIL`) | Compiled Equivalent — Verified (`PASS`) |
 | :---: | :---: |
 | ![QA Fail Before](./assets/qa-fail-before.png) | ![QA Pass After](./assets/qa-pass-after.png) |
 | **FAIL (fixture `10-mobile-overflow-slop.html`):** `+413px` mobile overflow & broken dark toggle | **PASS (compiled `10-mobile-overflow-fixed`):** `0px` mobile overflow & verified Light/Dark |
 
-Run the built-in regression suite (11 failure fixtures + anti-slop edge cases + showcase strict checks + catalog drift check):
+Run the built-in regression suite (failure fixtures + de-slop/security/parser/tree-shaking tests + showcase strict checks + catalog/skill drift checks):
 
 ```bash
 python3 tests/run_fixtures.py
@@ -129,10 +129,10 @@ All flagship pages and all 10 themed variants in `docs-site/` are compiled direc
 
 | Document | Compiled File | Size | Theme & Component Highlights |
 | :--- | :--- | :---: | :--- |
-| **Showcase Hub & 10-Theme Index** | [index.html](https://yudawdev.github.io/html-doc-kit/) | 87.4 KB | `obsidian-signal` · Frameless `ed-rows`, clickable 10-theme matrix & `tabs-line` quickstart |
-| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](https://yudawdev.github.io/html-doc-kit/open-source-ai-stack.html) | 101.0 KB | `map` + `ceramic-bento` · Presets, multi-facet filters, side-by-side compare tray |
-| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](https://yudawdev.github.io/html-doc-kit/coding-agent-anatomy.html) | 92.7 KB | `doc` + `editorial-paper` · Flat `ed-rows` ledger, guardrails `matrix`, incremental token chart |
-| **What Happens When You Type google.com?** | [how-the-web-works.html](https://yudawdev.github.io/html-doc-kit/how-the-web-works.html) | 86.7 KB | `doc` + `obsidian-signal` · Interactive **`waterfall`**, flat `ed-rows`, warm-vs-cold takeaways |
+| **Showcase Hub & 10-Theme Index** | [index.html](https://yudawdev.github.io/html-doc-kit/) | 56.1 KB | `obsidian-signal` · Frameless `ed-rows`, clickable 10-theme matrix & `tabs-line` quickstart |
+| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](https://yudawdev.github.io/html-doc-kit/open-source-ai-stack.html) | 92.6 KB | `map` + `ceramic-bento` · Presets, multi-facet filters, side-by-side compare tray |
+| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](https://yudawdev.github.io/html-doc-kit/coding-agent-anatomy.html) | 78.6 KB | `doc` + `editorial-paper` · Flat `ed-rows` ledger, guardrails `matrix`, incremental token chart |
+| **What Happens When You Type google.com?** | [how-the-web-works.html](https://yudawdev.github.io/html-doc-kit/how-the-web-works.html) | 52.8 KB | `doc` + `obsidian-signal` · Interactive **`waterfall`**, flat `ed-rows`, warm-vs-cold takeaways |
 
 <details>
 <summary>View 4-panel visual QA sheets for all three flagships</summary>

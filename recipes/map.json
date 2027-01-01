@@ -1,48 +1,48 @@
 {
   "id": "map",
   "kind": "template",
-  "title": "map — 宽屏速查地图骨架",
-  "summary": "max-width 1320px，内置顶部实时关键词过滤条、计数徽标、侧边自动目录与亮暗主题同步。",
+  "title": "map — Wide-Screen Reference Map Shell",
+  "summary": "max-width 1320px with sticky top search bar, live item counter, sidebar auto-TOC, and light/dark sync.",
   "keep": [
-    "顶栏 [data-filter-input] 搜索框、[data-filter-count] 计数器与 [data-theme-toggle] 挂载点",
-    "侧边 [data-auto-toc] 目录与 960px 单栏响应式断点",
-    "tokens.css 语义色与 [data-theme=\"dark\"] 亮暗主题同步（含输入框 focus ring）",
-    "与 filter-bar / catalog / compare-tray 联动的 data-filter-item 隐藏空章节机制"
+    "Topbar [data-filter-input] search box, [data-filter-count] counter, and [data-theme-toggle] button",
+    "Sidebar [data-auto-toc] navigation and 960px mobile single-column breakpoint",
+    "tokens.css semantic palette and [data-theme=\"dark\"] sync including search focus ring",
+    "Empty-section auto-hide linkage with filter-bar, catalog, and compare-tray"
   ],
   "change": [
-    "片段顶部元数据注释：title / template: map / accent (indigo|emerald|slate)",
-    "主体插槽 {{body}}：为每个可检索条目加 data-filter-item（多组用逗号分隔 data-facets=\"k:v1|v2,k2:v3\" 与 data-pick-id / data-pick-fit）",
-    "搭配 filter-bar（场景预设 + 分面筛选）与 catalog / table[data-row-links]（卡/表双视图或整行可点目录）组织高密条目"
+    "Leading metadata comment: title / template: map / accent (cobalt|indigo|emerald|slate)",
+    "Main slot {{body}}: annotate searchable entries with data-filter-item, comma-separated data-facets=\"k:v1|v2,k2:v3\", and data-pick-id / data-pick-fit",
+    "Pair filter-bar with catalog or table[data-row-links] for high-density directories"
   ],
   "check": [
-    "运行 build_page.py --in <frag> --out <html> --strict --qa 验证零 Anti-AI-Slop 告警、1440px & 390px 零横向溢出、0 JS 报错",
-    "在顶部搜索框输入关键词，验证 [data-filter-count] 实时更新且空章节自动隐藏",
-    "切换 Light ↔ Dark 主题确认搜索框边框、占位符、侧栏与卡片对比度正常"
+    "Run build_page.py --in <frag> --out <html> --strict --qa to confirm zero Anti-AI-Slop warnings, 0px overflow at 1440px and 390px, and 0 JS errors",
+    "Type in top search input and verify [data-filter-count] updates live and empty sections hide",
+    "Toggle Light and Dark themes to verify search box borders, placeholder text, sidebar, and cards remain legible"
   ],
   "entry_points": [
     {
-      "label": "宽屏网格与 960px 响应式断点",
+      "label": "Wide-screen grid & 960px breakpoint",
       "file": "templates/map.html",
       "pattern": ".tpl-map-layout {",
-      "note": "keep：维持 216px 侧栏 + 1fr 宽屏主体骨架"
+      "note": "keep: preserves 216px sidebar + 1fr main skeleton"
     },
     {
-      "label": "顶部实时搜索框与计数器",
+      "label": "Top live search input & counter",
       "file": "templates/map.html",
       "pattern": "data-filter-input",
-      "note": "keep：与 core.js 过滤引擎绑定"
+      "note": "keep: bound to core.js filter engine"
     },
     {
-      "label": "正文插槽 {{body}}",
+      "label": "Body slot {{body}}",
       "file": "templates/map.html",
       "pattern": "{{body}}",
-      "note": "change：放入 filter-bar + 带 data-filter-item 的章节与 catalog"
+      "note": "change: insert filter-bar + data-filter-item sections and catalog"
     },
     {
-      "label": "关键词 + 分面 + 预设联动引擎",
+      "label": "Search + facet + preset engine",
       "file": "core.js",
       "pattern": "var filterInput = document.querySelector(\"[data-filter-input]\")",
-      "note": "keep：勿破坏 data-filter-item / data-facets 约定"
+      "note": "keep: preserve data-filter-item / data-facets contract"
     }
   ]
 }

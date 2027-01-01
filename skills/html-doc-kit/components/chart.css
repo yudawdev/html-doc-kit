@@ -1,8 +1,8 @@
 /*
 @component chart
-@summary 零依赖轻量 SVG 统计图表（支持柱状图 data-chart="bar"、横向条形图 "hbar"、环形圆饼图 "donut"，自动适配亮暗主题并支持点击联动筛选）
+@summary Zero-dependency lightweight SVG charts (supports vertical "bar", horizontal "hbar", and "donut" with light/dark sync and click-to-filter linkage)
 @triggers .chart-card, data-chart
-@example <div class="chart-card" data-chart="bar" data-chart-title="分类统计" data-chart-unit="项" data-chart-items='[{"label":"A","value":7},{"label":"B","value":4}]'></div>
+@example <div class="chart-card" data-chart="bar" data-chart-title="Category Breakdown" data-chart-unit="items" data-chart-items='[{"label":"A","value":7},{"label":"B","value":4}]'></div>
 */
 .chart-row {
   margin-bottom: 18px;

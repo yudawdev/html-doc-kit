@@ -103,18 +103,36 @@
   border: 1px solid var(--line);
   box-shadow: var(--card-shine), var(--shadow);
 }
+[data-theme-preset="liquid-glass"] .waterfall-box {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+}
+@media (max-width: 900px) {
+  [data-theme-preset="liquid-glass"] .waterfall-box { padding: 16px; }
+}
 
 [data-theme-preset="liquid-glass"] .hero {
   border-radius: 28px;
+  padding: 30px 32px 26px;
   background: var(--surface);
 }
 [data-theme-preset="liquid-glass"] .hero::before { display: none; }
+[data-theme-preset="liquid-glass"] .hero h1 {
+  color: var(--ink);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
 [data-theme-preset="liquid-glass"] .hero h1 em {
-  font-style: normal;
-  background: linear-gradient(120deg, var(--accent), #2dd4bf);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  font-style: italic;
+  font-family: var(--serif);
+  font-weight: 400;
+  color: var(--accent-ink);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+@media (max-width: 640px) {
+  [data-theme-preset="liquid-glass"] .hero { padding: 22px 20px 20px; }
 }
 
 [data-theme-preset="liquid-glass"] .tpl-doc-top,

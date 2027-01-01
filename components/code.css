@@ -1,6 +1,6 @@
 /*
 @component code
-@summary 深色代码块（.code-box 自动由 core.js 注入语言栏与一键复制按钮）
+@summary Dark syntax-neutral code block (.code-box auto-injects language bar and one-click copy button via core.js)
 @triggers .code-box, .code-wrap
 @example <div class="code-box" data-lang="bash"><pre class="code-wrap">echo "hello"</pre></div>
 */
@@ -30,6 +30,8 @@
   background: transparent;
   color: var(--code-fg);
   font-size: 11.5px;
+  min-width: 58px;
+  text-align: center;
   padding: 3px 9px;
   border-radius: var(--radius-badge);
   cursor: pointer;
@@ -49,6 +51,6 @@
 }
 .code-box .code-wrap { border-radius: 0; }
 .code-muted { color: var(--code-muted); }
-.code-hi { color: #a5b4fc; }
+.code-hi { color: #7dd3fc; }
 .code-ok { color: #34d399; }
 .code-warn { color: #fbbf24; }

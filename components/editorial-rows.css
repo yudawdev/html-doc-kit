@@ -45,6 +45,9 @@
   display: flex;
   flex-direction: column;
 }
+.ed-col > .ed-rows:first-child {
+  border-top: 1px solid var(--line);
+}
 .ed-row {
   padding: 14px 0;
   border-bottom: 1px solid var(--line);
@@ -71,6 +74,7 @@
 .ed-row-title {
   flex: 1 1 180px;
   min-width: 0;
+  margin: 0;
   font-size: 15px;
   font-weight: 650;
   color: var(--ink);

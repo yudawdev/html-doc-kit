@@ -33,11 +33,12 @@ All component and template changes must follow the evolution contract in [`docs/
 
 1. **Check necessity first**: Avoid single-use components. Prefer extending an existing semantic primitive or token.
 2. **Respect token hygiene**: Use design tokens from `tokens.css`—never hardcode raw colors that break Light/Dark contrast.
-3. **Sync the catalog**: After adding or updating any component, template, or recipe, regenerate the agent catalog:
+3. **Sync the catalog and skill bundle**: After adding or updating any component, template, theme, recipe, or runtime script, regenerate the agent catalog and mirror the self-contained skill bundle:
    ```bash
    python3 scripts/build_page.py --gen-catalog
+   python3 scripts/sync_skill.py
    ```
-   `tests/run_fixtures.py` enforces a `catalog-drift` check and will fail if `skills/html-doc-kit/CATALOG.md` is out of sync.
+   `tests/run_fixtures.py` enforces both `catalog-drift` and `skill-bundle-drift` checks and will fail if `skills/html-doc-kit/` is out of sync.
 
 ---
 
@@ -46,7 +47,8 @@ All component and template changes must follow the evolution contract in [`docs/
 Before opening a pull request, run the full verification suite:
 
 ```bash
-# Run all static lint fixtures, showcase builds, catalog-drift check, and 4-panel visual QA
+# Run all static lint fixtures, showcase builds, catalog/skill-drift checks, and visual QA
+python3 scripts/sync_skill.py
 python3 tests/run_fixtures.py --with-qa
 ```
 

@@ -1,6 +1,6 @@
 {
   "name": "html-doc-kit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Deterministic HTML document compiler & 2-layer visual QA gate for AI coding agents. Compile semantic fragments into self-contained single-file HTML with zero slop CSS.",
   "author": {
     "name": "HTML Doc Kit Contributors"

@@ -16,19 +16,10 @@
 .card:hover {
   border-color: var(--line-strong);
 }
-.card[data-tone="bad"] {
-  border-color: var(--line);
-  border-top: 2px solid var(--red);
-  background: var(--surface);
-}
-.card[data-tone="good"] {
-  border-color: var(--line);
-  border-top: 2px solid var(--green);
-  background: var(--surface);
-}
+.card[data-tone="bad"],
+.card[data-tone="good"],
 .card[data-tone="warn"] {
   border-color: var(--line);
-  border-top: 2px solid var(--amber);
   background: var(--surface);
 }
 .card-hd {
@@ -44,6 +35,22 @@
   font-weight: 700;
   letter-spacing: -0.015em;
 }
+.card[data-tone] .card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.card[data-tone] .card-title::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--ink3);
+}
+.card[data-tone="good"] .card-title::before { background: var(--green); }
+.card[data-tone="warn"] .card-title::before { background: var(--amber); }
+.card[data-tone="bad"] .card-title::before { background: var(--red); }
 .clean-list {
   margin: 0;
   padding: 0;

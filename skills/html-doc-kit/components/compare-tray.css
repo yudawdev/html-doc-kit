@@ -1,8 +1,8 @@
 /*
 @component compare-tray
-@summary 底部悬浮候选对比托盘与半双向 Agent 指令回传条（勾选 data-pick-id 条目后自动浮现，支持并排对比弹窗与一键复制结构化 Prompt）
+@summary Floating bottom candidate comparison tray & prompt copy-back bar (appears when data-pick-id items are selected, with side-by-side modal and one-click structured prompt copy)
 @triggers .compare-tray, data-compare-tray
-@example <div class="compare-tray" data-compare-tray data-prompt-prefix="我选定了以下候选项，请给出接入方案："><div class="compare-tray-in"><div class="compare-chips" data-compare-chips></div><div class="compare-actions"><button class="btn" type="button" data-compare-open>并排对比</button><button class="btn btn-primary" type="button" data-compare-copy>复制给 Agent</button><button class="filter-reset-btn" type="button" data-compare-clear>清空</button></div></div></div>
+@example <div class="compare-tray" data-compare-tray data-prompt-prefix="Compare these selected options and recommend an integration plan:"><div class="compare-tray-in"><div class="compare-chips" data-compare-chips></div><div class="compare-actions"><button class="btn" type="button" data-compare-open>Compare</button><button class="btn btn-primary" type="button" data-compare-copy>Copy Prompt</button><button class="filter-reset-btn" type="button" data-compare-clear>Clear</button></div></div></div>
 */
 .compare-tray {
   position: fixed;
@@ -15,7 +15,9 @@
   z-index: 40;
   width: min(860px, calc(100vw - 28px));
   background: var(--surface);
-  border: 1px solid var(--accent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.16);
   padding: 10px 14px;

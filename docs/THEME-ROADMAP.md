@@ -59,4 +59,4 @@
 1. Pick 1–3 slugs from this backlog based on real dogfooding demand.
 2. Build a side-by-side preview on an identical fragment and review Light/Dark + 390px Mobile.
 3. Add `themes/<slug>.css` with `@theme` / `@summary` / `@default_mode` / `@best_for` headers.
-4. Run `python3 scripts/build_page.py --gen-catalog` and `python3 tests/run_fixtures.py --with-qa`.
+4. Run `python3 scripts/build_page.py --gen-catalog`, `python3 scripts/sync_skill.py`, and `python3 tests/run_fixtures.py --with-qa`.

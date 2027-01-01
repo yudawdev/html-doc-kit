@@ -4,6 +4,27 @@ All notable changes to **HTML Doc Kit** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2027-01-01
+
+### Modular Runtime Tree-Shaking, Security & FOWT Fixes, and Editorial De-AI-Slop Overhaul
+
+- **Bug, Security & QA Fixes**:
+  - Fixed external workspace Playwright resolution in `scripts/qa_page.mjs` and `tests/run_showcase_e2e.mjs` by walking parent directories from `process.cwd()` before checking `NODE_PATH` and global `npm root -g`, plus smart fallback to system Chrome/Chromium when Playwright's bundled binary is absent.
+  - Eliminated Flash of Wrong Theme (FOWT) on dark-default themes via compile-time `data-theme` on `<html>` and a minimal synchronous `<head>` theme bootstrap script; added `<meta name="color-scheme">`, auto-extracted `<meta name="description">`, Open Graph tags, and `data-no-toc` auto-collapse for TOC-less docs.
+  - Moved `<style>`, `<script>`, `<!DOCTYPE>`/`<html>`/`<head>`/`<body>`, inline `style=` counting, and component trigger detection into `FragmentAuditParser` so HTML comments and escaped `<pre>` samples never produce false positives or phantom injections.
+  - Hard-blocked inline event handlers (`on*`) and unsafe URL schemes (`javascript:` / `vbscript:`) on `<a>`, `<iframe>`, `<form>`, `<object>`, and `<embed>`; reused shared `safeNavUrl()` inside `compare-tray` modal rendering.
+  - Fixed `load_known_css_tokens()` to scan `themes/*.css`, added Japanese (`ja`) and Korean (`ko`) detection in `resolve_lang()`, added `[L<line>:<col>]` locations across all linter diagnostics, and added `--check --json` output with stable `rule_id`, per-rule `locations`, and flattened per-location `occurrences` for single-pass agent self-repair.
+  - Expanded Layer 2 `scripts/qa_page.mjs` with Desktop Dark overflow checks, hidden tab and collapsed `<details>` overflow checks on Desktop & Mobile, WCAG contrast checks (`.sec-num`, `.wf-bar`), and default-mode mobile Contact Sheet captures.
+- **Modular `core.js` Tree-Shaking & Accessibility**:
+  - Split optional features behind `@module ... @end-module` boundaries in `core.js` and assembled only required modules per page in `build_page.py`, cutting compiled doc sizes dramatically (e.g., `how-the-web-works.html` `86.9 KB` → `52.8 KB`, `index.html` `87.5 KB` → `56.1 KB`, starter `doc` `< 45 KB`).
+  - Upgraded `[data-tabs]` to full WAI-ARIA `tablist`/`tab`/`tabpanel` linkage with `ArrowLeft`/`ArrowRight`/`Home`/`End` keyboard navigation.
+- **`web-app-development` De-AI-Slop UI & Component Overhaul**:
+  - Replaced default purple/indigo accents (`#4f46e5` / `#818cf8`) with Oxford Cobalt Blue (`#1d4ed8` / `#60a5fa`, keeping `indigo` as a non-purple alias), switched `coding-agent-anatomy.frag.html` to `accent: cobalt`, upgraded cross-platform `--sans`/`--serif` stacks, added automatic vertical block spacing, and added light-paper `@media print` styling.
+  - Converted default `.hero` into a frameless editorial masthead (removed SaaS card box, dot-grid, laser glow line, biscuit-pill `.eyebrow` dot, and gradient-clipped `<h1>`), removed dot-grid and glowing eyebrow dot from `obsidian-signal`, removed gradient text fills from `liquid-glass`, and restored explicit framed hero padding on `blueprint-cad`, `phosphor-crt`, `risograph-zine`, and `liquid-glass`.
+  - Replaced cartoon OS emojis (`☀️`/`🌙`) with monochrome geometric theme indicators (`◑`/`◐`), replaced duplicate topbar eyebrow with `{{topbar_title}}` (supporting optional `short_title` frontmatter, defaulting to `title`), converted default `.waterfall-box` to frameless editorial top/bottom hairlines (with `.waterfall-boxed` opt-in and preserved framed padding on `blueprint-cad`, `ceramic-bento`, `liquid-glass`, `risograph-zine`, and `swiss-grid`), flattened 3-layer nested boxes in `waterfall` (`<dl>/<dt>/<dd>` hairline grid), made underline tabs the default in `tabs.css`, flattened `.step-row` in `flow.css`, neutralized full colored borders in `callout.css`/`compare-tray.css`, and replaced corner-clipping `border-top` stripes in `card.css` with subtle semantic title dots.
+  - Added Anti-AI-Slop linter rules `#10–#14` (emoji headings, non-numeric KPIs, nested cards/callouts, multiple `<h1>`, and static `doc` card sprawl), removed filler `.kpi-row` from `--init`, cleaned redundant `.ed-hd` bars and upgraded `.ed-row-title` to semantic `<h3>` in showcase examples.
+  - Unified `skills/html-doc-kit/CATALOG.md`, component/template headers, and `recipes/*.json` into clean English, bumped `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json` to `0.3.0`, and documented `python3 scripts/sync_skill.py` in `CONTRIBUTING.md`, `docs/EVOLUTION-SOP.md`, and `docs/THEME-ROADMAP.md`.
+
 ## [0.2.0] - 2026-12-29
 
 ### Editorial Reading Paradigm, Unified Geometry, Real E2E & Gated Deploy

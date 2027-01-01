@@ -25,13 +25,13 @@
 }
 .sec-num {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--accent-ink);
-  background: var(--accent-soft);
-  border: 1px solid var(--line);
-  padding: 2px 8px;
-  border-radius: var(--radius-badge);
+  background: transparent;
+  border: none;
+  padding: 0;
+  border-radius: 0;
 }
 .sec-note {
   font-family: var(--mono);

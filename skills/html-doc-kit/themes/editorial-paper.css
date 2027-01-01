@@ -151,8 +151,11 @@
 [data-theme-preset="editorial-paper"] .tabs-box:not(.tabs-line),
 [data-theme-preset="editorial-paper"] details.details-box,
 [data-theme-preset="editorial-paper"] .table-wrap:not(.matrix),
-[data-theme-preset="editorial-paper"] .catalog-item,
-[data-theme-preset="editorial-paper"] .waterfall-box {
+[data-theme-preset="editorial-paper"] .catalog-item {
   border-radius: 2px;
+  box-shadow: none;
+}
+[data-theme-preset="editorial-paper"] .waterfall-box {
+  border-radius: 0;
   box-shadow: none;
 }

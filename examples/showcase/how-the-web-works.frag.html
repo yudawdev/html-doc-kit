@@ -33,11 +33,10 @@ eyebrow: BROWSER INTERNALS · 02
 <section id="s2" data-toc-title="Critical path">
 <div class="sec-hd"><h2><span class="sec-num">02</span>Critical path breakdown</h2><span class="sec-note">3 phases · readable without clicking</span></div>
 <div class="ed-col">
-<div class="ed-hd"><span class="ed-kicker">WHERE LATENCY HIDES · 3 PHASES</span><span class="ed-sub">Socket to GPU commit</span></div>
 <div class="ed-rows">
-<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">01</span><div class="ed-row-title">Network Setup &amp; Fetch</div><span class="ed-tag">0–42 ms · ALPN h3</span></div><div class="ed-row-body">DNS, QUIC 1-RTT, and HTML transfer consume 75% of the cold budget. Racing TCP in parallel avoids paying two serial handshakes.</div></div>
-<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">02</span><div class="ed-row-title">Critical Rendering Path</div><span class="ed-tag">42–54 ms · 8 ms CSSOM / 4 ms raster</span></div><div class="ed-row-body">Early HTML still leaves the viewport blank if a render-blocking stylesheet arrives late—fix CSS delivery before tuning JavaScript.</div></div>
-<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">03</span><div class="ed-row-title">GPU Compositing</div><span class="ed-tag">54–56 ms · 2 ms commit</span></div><div class="ed-row-body">A transform on an already rasterized layer skips layout and paint; a width change usually does not—check the frame trace.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">01</span><h3 class="ed-row-title">Network Setup &amp; Fetch</h3><span class="ed-tag">0–42 ms · ALPN h3</span></div><div class="ed-row-body">DNS, QUIC 1-RTT, and HTML transfer consume 75% of the cold budget. Racing TCP in parallel avoids paying two serial handshakes.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">02</span><h3 class="ed-row-title">Critical Rendering Path</h3><span class="ed-tag">42–54 ms · 8 ms CSSOM / 4 ms raster</span></div><div class="ed-row-body">Early HTML still leaves the viewport blank if a render-blocking stylesheet arrives late—fix CSS delivery before tuning JavaScript.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">03</span><h3 class="ed-row-title">GPU Compositing</h3><span class="ed-tag">54–56 ms · 2 ms commit</span></div><div class="ed-row-body">A transform on an already rasterized layer skips layout and paint; a width change usually does not—check the frame trace.</div></div>
 </div>
 </div>
 </section>

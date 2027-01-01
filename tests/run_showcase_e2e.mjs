@@ -12,12 +12,20 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 function loadPlaywright() {
-  const candidates = ['playwright', path.resolve('node_modules/playwright')];
+  const candidates = [];
+  let dir = process.cwd();
+  while (true) {
+    candidates.push(path.join(dir, 'node_modules', 'playwright'));
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
   if (process.env.NODE_PATH) {
     for (const p of process.env.NODE_PATH.split(path.delimiter).filter(Boolean)) {
       candidates.push(path.join(p, 'playwright'));
     }
   }
+  candidates.push('playwright');
   try {
     const g = execSync('npm root -g', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
     if (g) candidates.push(path.join(g, 'playwright'));
@@ -26,6 +34,25 @@ function loadPlaywright() {
     try { return require(c); } catch {}
   }
   throw new Error('Playwright not found');
+}
+
+function resolveBrowserLaunchOptions(chromium) {
+  let bundledOk = false;
+  try {
+    const bundled = chromium.executablePath();
+    bundledOk = Boolean(bundled && fs.existsSync(bundled));
+  } catch {
+    bundledOk = false;
+  }
+  if (bundledOk) return { headless: true };
+  const exe = [
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/Applications/Chromium.app/Contents/MacOS/Chromium',
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+  ].find((p) => fs.existsSync(p));
+  return exe ? { headless: true, executablePath: exe } : { headless: true };
 }
 
 const { chromium } = loadPlaywright();
@@ -59,7 +86,7 @@ function contrastRatio(c1, c2) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch(resolveBrowserLaunchOptions(chromium));
 
 try {
   // 1. AI Stack Functional E2E (facets, presets, compare tray & modal, pluralization)
@@ -244,7 +271,7 @@ try {
 
           const overflow = document.documentElement.scrollWidth - window.innerWidth;
           // Adjacent bordered block collision (< 8px gap, including negative overlap)
-          const boxSel = '.card, .chart-card, .table-wrap:not(.matrix), .waterfall-box, .kpi-row, details.details-box, .callout, .code-box, .tabs-box:not(.tabs-line)';
+          const boxSel = '.card, .chart-card, .table-wrap:not(.matrix), .waterfall-box, .kpi-row, details.details-box, .callout, .code-box, .tabs-box.tabs-boxed';
           const collisions = [];
           document.querySelectorAll(boxSel).forEach((el) => {
             const prev = el.previousElementSibling;

@@ -60,13 +60,15 @@
 }
 
 [data-theme-preset="obsidian-signal"] body {
-  background-image:
-    radial-gradient(ellipse 68% 42% at 50% -6%, var(--hero-glow), transparent 68%),
-    radial-gradient(var(--hero-dot) 1px, transparent 1px);
-  background-size: 100% 560px, 28px 28px;
-  background-repeat: no-repeat, repeat;
+  background-image: radial-gradient(ellipse 68% 36% at 50% -6%, var(--hero-glow), transparent 68%);
+  background-size: 100% 520px;
+  background-repeat: no-repeat;
 }
 
+[data-theme-preset="obsidian-signal"] .hero {
+  border-bottom: 1px solid var(--line-strong);
+  padding: 10px 0 26px;
+}
 [data-theme-preset="obsidian-signal"] .hero h1 {
   font-size: clamp(30px, 4vw, 46px);
   letter-spacing: -0.04em;
@@ -79,12 +81,8 @@
   font-size: 1.15em;
   letter-spacing: -0.01em;
   padding-inline: 0.04em 0.08em;
-  -webkit-text-fill-color: var(--accent);
-  color: var(--accent);
-}
-
-[data-theme-preset="obsidian-signal"] .eyebrow::before {
-  box-shadow: 0 0 8px var(--accent);
+  -webkit-text-fill-color: var(--accent-ink);
+  color: var(--accent-ink);
 }
 
 [data-theme-preset="obsidian-signal"][data-theme="dark"] .card:hover,

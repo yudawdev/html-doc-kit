@@ -431,6 +431,26 @@ def check_runtime_qa(suite: SuiteRunner) -> None:
                 f"rc={proc_sc.returncode}\n{sc_out}",
             )
 
+        # 8. External workspace cwd Playwright lookup (no NODE_PATH)
+        import os
+        ext_dir = Path("/tmp/pw-runner")
+        if (ext_dir / "node_modules" / "playwright").is_dir():
+            ext_png = tmp_dir / "ext-cwd-qa.png"
+            clean_env = {k: v for k, v in os.environ.items() if k != "NODE_PATH"}
+            proc_ext = subprocess.run(
+                [node, str(QA_SCRIPT), str(fixed_html), "--out", str(ext_png)],
+                cwd=ext_dir,
+                env=clean_env,
+                capture_output=True,
+                text=True,
+            )
+            ext_out = proc_ext.stdout + "\n" + proc_ext.stderr
+            suite.record(
+                "qa-cwd-resolve: qa_page.mjs resolves cwd node_modules/playwright without NODE_PATH",
+                proc_ext.returncode == 0 and ext_png.is_file(),
+                f"rc={proc_ext.returncode}\n{ext_out}",
+            )
+
 
 def check_anti_slop_edge_cases(suite: SuiteRunner) -> None:
     with tempfile.TemporaryDirectory(prefix="html-doc-kit-edge-") as tmp:
@@ -686,6 +706,183 @@ def check_init_and_lang(suite: SuiteRunner) -> None:
         )
 
 
+def check_v03_security_deslop_and_modularity(suite: SuiteRunner) -> None:
+    import json
+    with tempfile.TemporaryDirectory(prefix="html-doc-kit-v03-") as tmp:
+        td = Path(tmp)
+
+        # 1) New Anti-AI-Slop rules #10 - #14
+        slop_new = td / "slop-10-14.frag.html"
+        cards_7 = "".join(f'<div class="card"><p>Static card {i}.</p></div>' for i in range(7))
+        slop_new.write_text(
+            "<!--\ntitle: Slop 10-14\ntemplate: doc\nlang: en\n-->\n"
+            "<header class=\"hero\"><h1>First Title</h1>"
+            "<div class=\"kpi-row\"><div class=\"kpi\"><div class=\"kpi-num\">Auto Sync</div><div class=\"kpi-lbl\">Fake</div></div></div></header>\n"
+            "<section id=\"s1\" data-toc-title=\"One\"><h2>🚀 Launch</h2><h1>Duplicate H1</h1>"
+            f"<div class=\"card\"><div class=\"card\"><p>Nested card.</p></div></div>{cards_7}</section>\n",
+            encoding="utf-8",
+        )
+        p_slop = run_build("--in", str(slop_new), "--check")
+        so = p_slop.stdout + "\n" + p_slop.stderr
+        suite.record(
+            "deslop-rules: catches #10 emoji, #11 non-numeric KPI, #12 nested card, #13 multi-h1, #14 card sprawl",
+            (
+                p_slop.returncode == 0
+                and "Decorative emoji in heading (#10" in so
+                and "Non-numeric KPI value (#11" in so
+                and "Over-nested card box (#12" in so
+                and "Multiple <h1> headings (#13" in so
+                and "Card grid sprawl (#14" in so
+            ),
+            so,
+        )
+
+        # 2) Security hard-fails even without --strict (onclick & javascript: href)
+        xss_frag = td / "xss.frag.html"
+        xss_frag.write_text(
+            "<!--\ntitle: XSS Test\ntemplate: doc\nlang: en\n-->\n"
+            "<header class=\"hero\"><h1>XSS Test</h1></header>\n"
+            "<section id=\"s1\" data-toc-title=\"S\"><button class=\"btn\" onclick=\"alert(1)\">Click</button>"
+            "<a href=\"javascript:alert(1)\">Bad link</a></section>\n",
+            encoding="utf-8",
+        )
+        p_xss = run_build("--in", str(xss_frag), "--check")
+        xo = p_xss.stdout + "\n" + p_xss.stderr
+        suite.record(
+            "security-hard-fail: blocks onclick= and <a href='javascript:...'> without --strict",
+            (
+                p_xss.returncode != 0
+                and "Forbidden inline event handler 'onclick='" in xo
+                and "Forbidden unsafe URL protocol in <a href=...>" in xo
+            ),
+            xo,
+        )
+
+        # 3) DOM parser false-positive immunity (comments & escaped <pre> code)
+        fp_frag = td / "dom-precision.frag.html"
+        fp_frag.write_text(
+            "<!--\ntitle: DOM Precision\ntemplate: doc\nlang: en\n-->\n"
+            "<!-- do not use <script> or <html> -->\n"
+            "<header class=\"hero\"><h1>DOM Precision</h1></header>\n"
+            "<section id=\"s1\" data-toc-title=\"Code\"><h2>Code Sample</h2>"
+            "<div class=\"code-box\" data-lang=\"html\"><pre class=\"code-wrap\">&lt;div class=\"waterfall-box\" data-waterfall&gt;</pre></div></section>\n",
+            encoding="utf-8",
+        )
+        p_fp = run_build("--in", str(fp_frag), "--check", "--strict")
+        fpo = p_fp.stdout + "\n" + p_fp.stderr
+        suite.record(
+            "dom-precision: ignores <script>/<html> in comments and escaped waterfall in <pre>",
+            p_fp.returncode == 0 and "waterfall" not in fpo,
+            fpo,
+        )
+
+        # 4) Japanese kana detection -> lang=ja (not zh-CN)
+        ja_frag = td / "ja-doc.frag.html"
+        ja_frag.write_text(
+            "<!--\ntitle: システム設計ガイド\ntemplate: doc\n-->\n"
+            "<header class=\"hero\"><h1>システム設計ガイド</h1></header>\n"
+            "<section id=\"s1\" data-toc-title=\"概要\"><h2>概要</h2>"
+            "<p>このドキュメントはシステム設計とパフォーマンス最適化を説明します。</p></section>\n",
+            encoding="utf-8",
+        )
+        p_ja = run_build("--in", str(ja_frag), "--check", "--strict")
+        jao = p_ja.stdout + "\n" + p_ja.stderr
+        suite.record(
+            "lang-detect: Japanese doc resolves lang=ja (not zh-CN)",
+            p_ja.returncode == 0 and "lang=ja" in jao,
+            jao,
+        )
+
+        # 5) Line:Col diagnostics + --check --json structured output
+        p_json = run_build("--in", str(slop_new), "--check", "--json")
+        json_ok = False
+        try:
+            payload = json.loads(p_json.stdout)
+            diags = payload.get("diagnostics") or []
+            json_ok = (
+                p_json.returncode == 0
+                and isinstance(diags, list)
+                and len(diags) >= 5
+                and any(isinstance(d.get("line"), int) and d["line"] > 0 and isinstance(d.get("col"), int) and d["col"] > 0 for d in diags)
+            )
+        except Exception as exc:
+            json_ok = False
+            p_json_err = f"{exc}\nstdout={p_json.stdout}\nstderr={p_json.stderr}"
+        else:
+            p_json_err = p_json.stdout
+        suite.record(
+            "json-diagnostics: --check --json emits line:col diagnostics",
+            json_ok,
+            p_json_err,
+        )
+
+        # 6) Modular core.js tree-shaking on starter doc (< 45 KB, omits compare-modal & chart-donut-wrap)
+        mini_frag = td / "mini-starter.frag.html"
+        mini_html = td / "mini-starter.html"
+        assert run_build("--init", str(mini_frag), "--template", "doc", "--lang", "en").returncode == 0
+        p_mini = run_build("--in", str(mini_frag), "--out", str(mini_html), "--strict")
+        mini_size = mini_html.stat().st_size if mini_html.is_file() else 999999
+        mini_txt = mini_html.read_text(encoding="utf-8") if mini_html.is_file() else ""
+        suite.record(
+            "modular-runtime: starter doc compiles <45 KB without compare-modal or chart-donut-wrap",
+            p_mini.returncode == 0 and mini_size < 45 * 1024 and "compare-modal" not in mini_txt and "chart-donut-wrap" not in mini_txt,
+            f"rc={p_mini.returncode}, size={mini_size} bytes ({mini_size/1024:.1f} KB)",
+        )
+
+        # 7) Multi-occurrence rule_id + per-location occurrences in --check --json
+        multi_frag = td / "multi-occ.frag.html"
+        multi_frag.write_text(
+            "<!--\ntitle: Multi Occ\ntemplate: doc\nlang: en\n-->\n"
+            "<header class=\"hero\"><h1>✨ First Spark</h1></header>\n"
+            "<section id=\"s1\" data-toc-title=\"One\"><h2>🚀 Second Launch</h2><p>Short text.</p></section>\n",
+            encoding="utf-8",
+        )
+        p_mo = run_build("--in", str(multi_frag), "--check", "--json")
+        mo_ok = False
+        mo_err = p_mo.stdout
+        try:
+            mp = json.loads(p_mo.stdout)
+            diags = mp.get("diagnostics") or []
+            occs = mp.get("occurrences") or []
+            u10_occs = [o for o in occs if o.get("rule_id") == "UNSLOP_10"]
+            distinct_lines = {o.get("line") for o in u10_occs if isinstance(o.get("line"), int)}
+            mo_ok = (
+                p_mo.returncode == 0
+                and len(diags) >= 1
+                and all(bool(d.get("rule_id")) for d in diags)
+                and len(u10_occs) == 2
+                and len(distinct_lines) == 2
+            )
+        except Exception as exc:
+            mo_err = f"{exc}\n{p_mo.stdout}\n{p_mo.stderr}"
+        suite.record(
+            "json-occurrences: multi-occurrence UNSLOP_10 emits distinct line:col entries and rule_id",
+            mo_ok,
+            mo_err,
+        )
+
+        # 8) Optional short_title updates topbar without altering <title>
+        st_frag = td / "short-title.frag.html"
+        st_html = td / "short-title.html"
+        st_frag.write_text(
+            "<!--\ntitle: Very Long Architecture Document Title For SEO\nshort_title: Short Bar\ntemplate: doc\nlang: en\n-->\n"
+            "<header class=\"hero\"><h1>Very Long Architecture Document Title For SEO</h1></header>\n"
+            "<section id=\"s1\" data-toc-title=\"One\"><h2>Overview</h2><p>Compact body.</p></section>\n",
+            encoding="utf-8",
+        )
+        p_st = run_build("--in", str(st_frag), "--out", str(st_html), "--strict")
+        st_txt = st_html.read_text(encoding="utf-8") if st_html.is_file() else ""
+        suite.record(
+            "short-title: topbar renders short_title while <title> preserves full title",
+            (
+                p_st.returncode == 0
+                and "<title>Very Long Architecture Document Title For SEO</title>" in st_txt
+                and '<span class="tpl-doc-brand">Short Bar</span>' in st_txt
+            ),
+            f"rc={p_st.returncode}",
+        )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run html-doc-kit fixture regression tests.")
     parser.add_argument(
@@ -701,6 +898,7 @@ def main() -> int:
     check_clean_fragments(suite)
     check_anti_slop_edge_cases(suite)
     check_init_and_lang(suite)
+    check_v03_security_deslop_and_modularity(suite)
     check_catalog_drift(suite)
     check_skill_bundle_drift(suite)
     if args.with_qa:

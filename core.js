@@ -6,6 +6,7 @@
 (function () {
   "use strict";
 
+  /* @module copy */
   /* Helper: safe clipboard copy with fallback */
   function copyText(text, onDone) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -35,6 +36,22 @@
       if (onDone) onDone(false);
     }
   }
+  /* @end-module */
+
+  /* Helper: validate navigation URLs against unsafe schemes */
+  function safeNavUrl(rawHref) {
+    var href = (rawHref || "").trim();
+    if (!href) return null;
+    try {
+      var parsed = new URL(href, window.location.href);
+      var proto = parsed.protocol;
+      if (proto !== "http:" && proto !== "https:" && proto !== "file:") return null;
+      if (proto === "file:" && window.location.protocol !== "file:") return null;
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
 
   /* 1. Sync light/dark theme via localStorage (key configurable via data-theme-key) */
   var root = document.documentElement;
@@ -42,8 +59,8 @@
   var THEME_KEY = root.getAttribute("data-theme-key") || "html_doc_theme";
   var isZh = /^zh\b/i.test(root.getAttribute("lang") || "");
   var T = isZh ? {
-    light: "☀️ 浅色",
-    dark: "🌙 深色",
+    light: "◑ 浅色",
+    dark: "◐ 深色",
     copy: "复制",
     copied: "已复制",
     copyCodeAria: "复制代码",
@@ -71,14 +88,14 @@
     metaClose: "）",
     tableScrollHint: "↔ 左右滑动查看完整列"
   } : {
-    light: "☀️ Light",
-    dark: "🌙 Dark",
+    light: "◑ Light",
+    dark: "◐ Dark",
     copy: "Copy",
     copied: "Copied",
     copyCodeAria: "Copy code",
     promptPrefix: "I selected the following candidates. Please recommend an integration plan based on my use case:",
     compareTitle: "Side-by-Side Comparison",
-    compareTitleCount: function (n) { return "Side-by-Side Comparison (" + n + ")"; },
+    compareTitleCount: function (n) { return "Side-by-Side Comparison (" + n + " items)"; },
     close: "Close",
     copyPromptModal: "Copy selection prompt",
     copyPromptTray: "Copy prompt",
@@ -114,7 +131,7 @@
 
   var initial = null;
   try { initial = localStorage.getItem(THEME_KEY); } catch (e) {}
-  if (!initial) {
+  if (initial !== "dark" && initial !== "light") {
     var defMode = root.getAttribute("data-default-mode");
     if (defMode === "dark" || defMode === "light") {
       initial = defMode;
@@ -134,9 +151,10 @@
   });
 
   window.addEventListener("storage", function (e) {
-    if (e.key === THEME_KEY && e.newValue) applyTheme(e.newValue);
+    if (e.key === THEME_KEY && (e.newValue === "dark" || e.newValue === "light")) applyTheme(e.newValue);
   });
 
+  /* @module code */
   /* 2. Auto-inject copy buttons on .code-box blocks */
   document.querySelectorAll(".code-box").forEach(function (box) {
     var pre = box.querySelector("pre");
@@ -167,29 +185,69 @@
     });
     bar.appendChild(btn);
   });
+  /* @end-module */
 
-  /* 3. Multi-group tab switcher ([data-tabs]) */
-  document.querySelectorAll("[data-tabs]").forEach(function (group) {
-    var btns = group.querySelectorAll(".tab-btn[data-tab]");
-    var panels = group.querySelectorAll(".tab-panel[data-panel]");
-    btns.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var target = btn.getAttribute("data-tab");
-        btns.forEach(function (b) {
-          var on = b === btn;
-          b.classList.toggle("active", on);
-          b.setAttribute("aria-selected", String(on));
-        });
-        panels.forEach(function (p) {
-          p.classList.toggle("active", p.getAttribute("data-panel") === target);
-        });
+  /* @module tabs */
+  /* 3. Multi-group WAI-ARIA tab switcher ([data-tabs]) with keyboard arrows */
+  document.querySelectorAll("[data-tabs]").forEach(function (group, gIdx) {
+    var tablist = group.querySelector(".tabs");
+    if (tablist && !tablist.getAttribute("role")) tablist.setAttribute("role", "tablist");
+    var btns = Array.prototype.slice.call(group.querySelectorAll(".tab-btn[data-tab]"));
+    var panels = Array.prototype.slice.call(group.querySelectorAll(".tab-panel[data-panel]"));
+
+    btns.forEach(function (btn, bIdx) {
+      var key = (btn.getAttribute("data-tab") || ("t" + bIdx)).replace(/[^a-zA-Z0-9_-]/g, "-");
+      var btnId = btn.id || ("hdk-tab-" + gIdx + "-" + key);
+      var panelId = "hdk-panel-" + gIdx + "-" + key;
+      btn.id = btnId;
+      btn.setAttribute("role", "tab");
+      var panel = panels.find(function (p) { return p.getAttribute("data-panel") === btn.getAttribute("data-tab"); });
+      if (panel) {
+        if (!panel.id) panel.id = panelId;
+        btn.setAttribute("aria-controls", panel.id);
+        panel.setAttribute("role", "tabpanel");
+        panel.setAttribute("aria-labelledby", btnId);
+      }
+      var isActive = btn.classList.contains("active");
+      btn.setAttribute("aria-selected", String(isActive));
+      btn.setAttribute("tabindex", isActive ? "0" : "-1");
+    });
+
+    function activate(btn, moveFocus) {
+      var target = btn.getAttribute("data-tab");
+      btns.forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-selected", String(on));
+        b.setAttribute("tabindex", on ? "0" : "-1");
+      });
+      panels.forEach(function (p) {
+        p.classList.toggle("active", p.getAttribute("data-panel") === target);
+      });
+      if (moveFocus) btn.focus();
+    }
+
+    btns.forEach(function (btn, idx) {
+      btn.addEventListener("click", function () { activate(btn, false); });
+      btn.addEventListener("keydown", function (e) {
+        var nextIdx = -1;
+        if (e.key === "ArrowRight") nextIdx = (idx + 1) % btns.length;
+        else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + btns.length) % btns.length;
+        else if (e.key === "Home") nextIdx = 0;
+        else if (e.key === "End") nextIdx = btns.length - 1;
+        if (nextIdx >= 0) {
+          e.preventDefault();
+          activate(btns[nextIdx], true);
+        }
       });
     });
   });
+  /* @end-module */
 
   /* 4. Live search + multi-facet + scenario preset filter */
   var filterBridge = null;
   var filterListeners = [];
+  /* @module filter */
   var filterInput = document.querySelector("[data-filter-input]");
   var facetGroups = Array.prototype.slice.call(document.querySelectorAll("[data-facet-group]"));
   var presetBar = document.querySelector("[data-preset-bar]");
@@ -388,10 +446,17 @@
     };
   }
 
+  /* @end-module */
+
   /* 5. Auto-populate TOC links ([data-auto-toc]) + Scroll-Spy + Reading Progress */
   var tocs = Array.prototype.slice.call(document.querySelectorAll("[data-auto-toc]"));
-  var tocSections = Array.prototype.slice.call(document.querySelectorAll("section[id]"));
+  var tocSections = Array.prototype.slice.call(document.querySelectorAll("section[id]")).filter(function (s) {
+    return Boolean(s.querySelector("h2"));
+  });
   var tocLinkMap = {};
+  if (tocs.length > 0 && tocSections.length === 0) {
+    root.setAttribute("data-no-toc", "true");
+  }
   if (tocs.length > 0 && tocSections.length > 0) {
     tocs.forEach(function (toc) {
       var itemClass = toc.getAttribute("data-toc-item-class") || "nav-pill";
@@ -492,6 +557,7 @@
     updateProgress();
   }
 
+  /* @module catalog */
   /* 6. Dual view switcher ([data-view-toggle] -> .catalog-grid[data-view]) */
   var viewBtns = Array.prototype.slice.call(document.querySelectorAll("[data-view-toggle]"));
   if (viewBtns.length > 0) {
@@ -508,7 +574,9 @@
       });
     });
   }
+  /* @end-module */
 
+  /* @module compare-tray */
   /* 7. Candidate picker, side-by-side compare modal & Agent prompt copy-back */
   var tray = document.querySelector("[data-compare-tray]");
   var pickNodes = Array.prototype.slice.call(document.querySelectorAll("[data-pick-id]"));
@@ -645,11 +713,13 @@
           label: T.rowLink,
           render: function (it) {
             if (!it.url) return document.createTextNode("—");
+            var safe = safeNavUrl(it.url);
+            if (!safe) return document.createTextNode(it.url);
             var a = document.createElement("a");
-            a.href = it.url;
+            a.href = safe.href;
             a.target = "_blank";
             a.rel = "noopener noreferrer";
-            a.textContent = it.url.replace(/^https?:\/\/github\.com\//, "");
+            a.textContent = safe.href.replace(/^https?:\/\/github\.com\//, "");
             return a;
           }
         }
@@ -774,7 +844,9 @@
 
     syncTray();
   }
+  /* @end-module */
 
+  /* @module chart */
   /* 8. Lightweight zero-dependency SVG charts ([data-chart="bar|hbar|donut"]) */
   var chartCards = Array.prototype.slice.call(document.querySelectorAll("[data-chart]"));
   if (chartCards.length > 0) {
@@ -1145,6 +1217,9 @@
     });
   }
 
+  /* @end-module */
+
+  /* @module inspector */
   /* 9. Master-Detail Stage / Track Inspector ([data-inspector]) */
   document.querySelectorAll("[data-inspector]").forEach(function (box) {
     var navBtns = Array.prototype.slice.call(box.querySelectorAll(".inspector-btn[data-step]"));
@@ -1194,6 +1269,9 @@
     show(currentIdx, false);
   });
 
+  /* @end-module */
+
+  /* @module waterfall */
   /* 9. Interactive Waterfall Timeline ([data-waterfall]) */
   document.querySelectorAll("[data-waterfall]").forEach(function (box) {
     var rows = Array.prototype.slice.call(box.querySelectorAll(".wf-row"));
@@ -1252,7 +1330,7 @@
       top.appendChild(p);
       detailEl.appendChild(top);
 
-      var grid = document.createElement("div");
+      var grid = document.createElement("dl");
       grid.className = "wf-det-grid";
       var kvs = [
         [isZh ? "时间窗" : "Window", s + " → " + (s + d) + " " + unit],
@@ -1263,12 +1341,12 @@
       kvs.forEach(function (pair) {
         var cell = document.createElement("div");
         cell.className = "wf-det-kv";
-        var sp = document.createElement("span");
-        sp.textContent = pair[0];
-        var st = document.createElement("strong");
-        st.textContent = pair[1];
-        cell.appendChild(sp);
-        cell.appendChild(st);
+        var dt = document.createElement("dt");
+        dt.textContent = pair[0];
+        var dd = document.createElement("dd");
+        dd.textContent = pair[1];
+        cell.appendChild(dt);
+        cell.appendChild(dd);
         grid.appendChild(cell);
       });
       detailEl.appendChild(grid);
@@ -1285,7 +1363,9 @@
       });
     });
   });
+  /* @end-module */
 
+  /* @module table */
   /* 10. Wide table scroll affordance (.table-wrap) */
   var tableWraps = Array.prototype.slice.call(document.querySelectorAll(".table-wrap"));
   if (tableWraps.length > 0) {
@@ -1340,16 +1420,8 @@
       }
     }
     var href = dataHref || (primaryLink ? (primaryLink.getAttribute("href") || "").trim() : "");
-    if (!href) return;
-    var parsedUrl = null;
-    try {
-      parsedUrl = new URL(href, window.location.href);
-    } catch (e) {
-      return;
-    }
-    var proto = parsedUrl.protocol;
-    if (proto !== "http:" && proto !== "https:" && proto !== "file:") return;
-    if (proto === "file:" && window.location.protocol !== "file:") return;
+    var parsedUrl = safeNavUrl(href);
+    if (!parsedUrl) return;
 
     var openBlank = (tr.getAttribute("data-target") || (primaryLink ? primaryLink.getAttribute("target") : "")) === "_blank";
     tr.classList.add("is-row-link");
@@ -1384,4 +1456,5 @@
       }
     });
   });
+  /* @end-module */
 })();

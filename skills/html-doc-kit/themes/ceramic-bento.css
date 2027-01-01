@@ -31,7 +31,7 @@
   --chart-1: #0071e3;
   --chart-2: #047857;
   --chart-3: #b45309;
-  --chart-4: #5856d6;
+  --chart-4: #0d9488;
 
   --card-shine: inset 0 1px 0 rgba(255, 255, 255, 0.95);
   --shadow: 0 2px 6px rgba(0, 0, 0, 0.03), 0 14px 34px rgba(0, 0, 0, 0.045);
@@ -64,7 +64,7 @@
   --chart-1: #2997ff;
   --chart-2: #34d399;
   --chart-3: #fbbf24;
-  --chart-4: #a78bfa;
+  --chart-4: #2dd4bf;
 
   --card-shine: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --shadow: 0 4px 14px rgba(0, 0, 0, 0.35), 0 18px 44px rgba(0, 0, 0, 0.4);
@@ -103,6 +103,15 @@
 [data-theme-preset="ceramic-bento"] .catalog-item,
 [data-theme-preset="ceramic-bento"] .waterfall-box {
   border-radius: 22px;
+}
+[data-theme-preset="ceramic-bento"] .waterfall-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 20px 22px;
+  box-shadow: var(--card-shine), var(--shadow);
+}
+@media (max-width: 900px) {
+  [data-theme-preset="ceramic-bento"] .waterfall-box { padding: 16px; }
 }
 [data-theme-preset="ceramic-bento"] .card:hover,
 [data-theme-preset="ceramic-bento"] .catalog-item:hover {

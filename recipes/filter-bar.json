@@ -1,36 +1,36 @@
 {
   "id": "filter-bar",
   "kind": "component",
-  "title": "filter-bar — 多维分面筛选与场景预设条",
-  "summary": "组合场景预设条（data-preset-bar）+ 多维分面芯片（data-facet-group）+ 视图切换，与 map 搜索框联动。",
+  "title": "filter-bar — Multi-Facet Filter & Preset Strip",
+  "summary": "Combines scenario preset tabs (data-preset-bar), multi-facet chips (data-facet-group), and view switcher linked with map search.",
   "keep": [
-    ".filter-bar 容器与 [data-preset-bar] / [data-facet-group] / [data-facet-value] 交互协议",
-    "默认全选按钮（data-preset=\"all\" / data-facet-value=\"all\"）的 .active 初始态",
-    "自动隐藏空章节与重置筛选状态机（core.js 内置）",
-    "tokens.css 按钮边框、悬停态与 --accent 激活色"
+    ".filter-bar container and [data-preset-bar] / [data-facet-group] / [data-facet-value] interaction protocol",
+    "Initial .active state on default all buttons (data-preset=\"all\" / data-facet-value=\"all\")",
+    "Empty-section auto-hide and filter reset state machine in core.js",
+    "tokens.css borders, hover states, and --accent active styling"
   ],
   "change": [
-    "场景预设按钮：data-preset、data-preset-ids=\"id1,id2\" 与 data-preset-note 推荐语",
-    "分面分组名 data-facet-group=\"<group>\" 与各芯片 data-facet-value=\"<val>\"（须与条目 data-facets 匹配）",
-    "分组中文标签 .facet-label 与按钮展示文案"
+    "Preset buttons: data-preset, data-preset-ids=\"id1,id2\", and data-preset-note guidance",
+    "Facet group names data-facet-group=\"<group>\" and chip values data-facet-value=\"<val>\" matching item data-facets",
+    "Display labels (.facet-label and chip text)"
   ],
   "check": [
-    "点击每个预设按钮与分面芯片，确认条目数量正确收敛、空章节自动隐藏、点『全部』可完整还原",
-    "与 map 顶部搜索框组合筛选，确认 AND 交集生效且无报错",
-    "390px 移动端确认芯片自动 flex-wrap 换行不横向溢出，Light ↔ Dark 激活态对比度清晰"
+    "Click every preset and facet chip to confirm counts converge, empty sections hide, and Reset/All restores all items",
+    "Combine with map search input to verify AND intersection with zero errors",
+    "Verify 390px mobile wrapping (zero overflow) and Light/Dark contrast on active chips"
   ],
   "entry_points": [
     {
-      "label": "筛选条与预设按钮样式",
+      "label": "Filter bar & preset styling",
       "file": "components/filter-bar.css",
       "pattern": ".filter-bar {",
-      "note": "keep：flex-wrap 保证窄屏多芯片自动折行"
+      "note": "keep: flex-wrap keeps chips tidy on narrow screens"
     },
     {
-      "label": "分面与预设联动引擎",
+      "label": "Facet & preset linkage engine",
       "file": "core.js",
       "pattern": "var facetGroups = Array.prototype.slice.call(document.querySelectorAll(\"[data-facet-group]\"))",
-      "note": "keep：data-facet-group 键值自动转小写匹配 data-facets"
+      "note": "keep: data-facet-group keys match lowercased data-facets"
     }
   ]
 }

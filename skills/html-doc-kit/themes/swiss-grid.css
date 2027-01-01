@@ -147,6 +147,13 @@
   border-radius: 0px;
   box-shadow: none;
 }
+[data-theme-preset="swiss-grid"] .waterfall-box {
+  background: var(--surface);
+  padding: 20px 22px;
+}
+@media (max-width: 900px) {
+  [data-theme-preset="swiss-grid"] .waterfall-box { padding: 16px; }
+}
 [data-theme-preset="swiss-grid"] .table-wrap.matrix {
   border-top: 2px solid var(--line);
   border-bottom: 2px solid var(--line);

@@ -21,6 +21,13 @@ import path from 'node:path';
 function loadPlaywright() {
   const require = createRequire(import.meta.url);
   const candidates = [];
+  let dir = process.cwd();
+  while (true) {
+    candidates.push(path.join(dir, 'node_modules', 'playwright'));
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
   if (process.env.NODE_PATH) {
     for (const p of process.env.NODE_PATH.split(path.delimiter)) {
       if (p) candidates.push(path.join(p, 'playwright'));
@@ -40,7 +47,7 @@ function loadPlaywright() {
       // try next
     }
   }
-  console.error('[QA-FAIL] playwright not found (tried local & global npm root).');
+  console.error('[QA-FAIL] playwright not found (tried cwd parent node_modules, NODE_PATH, local & global npm root).');
   process.exit(2);
 }
 
@@ -50,8 +57,36 @@ function findChromeExecutable() {
     '/Applications/Chromium.app/Contents/MacOS/Chromium',
     '/usr/bin/google-chrome',
     '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
   ];
   return paths.find((p) => fs.existsSync(p));
+}
+
+function resolveBrowserLaunchOptions(chromium) {
+  let bundledOk = false;
+  try {
+    const bundled = chromium.executablePath();
+    bundledOk = Boolean(bundled && fs.existsSync(bundled));
+  } catch {
+    bundledOk = false;
+  }
+  if (bundledOk) return { headless: true };
+  const executablePath = findChromeExecutable();
+  return executablePath ? { headless: true, executablePath } : { headless: true };
+}
+
+function relLum(r, g, b) {
+  const f = (v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+
+function contrastRatio(c1, c2) {
+  const l1 = relLum(c1[0], c1[1], c1[2]);
+  const l2 = relLum(c2[0], c2[1], c2[2]);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
 function parseArgs(argv) {
@@ -94,6 +129,7 @@ async function measurePage(page) {
     const maxCardHeight = cards.reduce((m, el) => Math.max(m, Math.round(el.getBoundingClientRect().height)), 0);
     return {
       theme: de.getAttribute('data-theme') || 'unset',
+      defaultMode: de.getAttribute('data-default-mode') || 'auto',
       bg,
       innerWidth: window.innerWidth,
       scrollWidth: de.scrollWidth,
@@ -103,6 +139,55 @@ async function measurePage(page) {
       maxCardHeight,
     };
   });
+}
+
+async function collectContrastIssues(page, modeLabel, errors, warnings) {
+  const samples = await page.evaluate(() => {
+    function parseRgb(str) {
+      const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?\)/.exec(str || '');
+      if (!m) return null;
+      return [+m[1], +m[2], +m[3], m[4] === undefined ? 1 : +m[4]];
+    }
+    function effectiveBg(el) {
+      let cur = el;
+      while (cur && cur.nodeType === 1) {
+        const rgb = parseRgb(getComputedStyle(cur).backgroundColor);
+        if (rgb && rgb[3] > 0.85) return rgb;
+        cur = cur.parentElement;
+      }
+      return parseRgb(getComputedStyle(document.body).backgroundColor) || [255, 255, 255, 1];
+    }
+    const out = [];
+    const secNum = document.querySelector('.sec-num');
+    if (secNum && secNum.offsetParent !== null) {
+      const fg = parseRgb(getComputedStyle(secNum).color);
+      const bg = effectiveBg(secNum);
+      if (fg && bg) out.push({ kind: 'sec-num', what: '.sec-num', fg, bg });
+    }
+    document.querySelectorAll('.wf-row').forEach((row) => {
+      if (row.offsetParent === null) return;
+      const bar = row.querySelector('.wf-bar');
+      const track = row.querySelector('.wf-track');
+      if (bar && track) {
+        const fg = parseRgb(getComputedStyle(bar).backgroundColor);
+        const bg = effectiveBg(track);
+        if (fg && bg) out.push({ kind: 'wf-bar', what: `.wf-bar[${row.getAttribute('data-wf-tone') || 'accent'}]`, fg, bg });
+      }
+    });
+    return out;
+  });
+  for (const s of samples) {
+    const ratio = contrastRatio(s.fg, s.bg);
+    if (s.kind === 'sec-num') {
+      if (ratio < 3.5) {
+        errors.push(`WCAG contrast error [${modeLabel}] ${s.what}: ${ratio.toFixed(2)}:1 (<3.5:1)`);
+      } else if (ratio < 4.5) {
+        warnings.push(`WCAG contrast warning [${modeLabel}] ${s.what}: ${ratio.toFixed(2)}:1 (<4.5:1)`);
+      }
+    } else if (s.kind === 'wf-bar' && ratio < 2.5) {
+      errors.push(`WCAG contrast error [${modeLabel}] ${s.what}: ${ratio.toFixed(2)}:1 (<2.5:1)`);
+    }
+  }
 }
 
 const args = parseArgs(process.argv.slice(2));
@@ -123,11 +208,7 @@ fs.mkdirSync(path.dirname(outPng), { recursive: true });
 
 const { chromium } = loadPlaywright();
 const { server, url, themeKey } = await startStaticServer(htmlPath);
-const executablePath = findChromeExecutable();
-const browser = await chromium.launch({
-  headless: true,
-  ...(executablePath ? { executablePath } : {}),
-});
+const browser = await chromium.launch(resolveBrowserLaunchOptions(chromium));
 
 const errors = [];
 const warnings = [];
@@ -159,8 +240,9 @@ try {
   if (lightMetrics.maxCardHeight > 460) {
     warnings.push(`Tallest visible .card is ${lightMetrics.maxCardHeight}px (>460px); consider splitting or collapsing details.`);
   }
+  await collectContrastIssues(dPage, 'desktop-light', errors, warnings);
 
-  // Interactive integrity check: click every preset/facet/tab/inspector/waterfall button and verify no button loses its label
+  // Interactive integrity check: click every preset/facet/tab/inspector/waterfall button, verify no button loses its label, and check hidden tab/details overflow
   const interactiveErrors = await dPage.evaluate(() => {
     const errs = [];
     const controls = Array.from(document.querySelectorAll('[data-preset], [data-facet-value], [data-tab], .inspector-btn[data-step], .wf-row'));
@@ -170,6 +252,12 @@ try {
     }
     for (const item of before) {
       item.el.click();
+      if (item.el.hasAttribute('data-tab')) {
+        const ov = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+        if (ov > 2) {
+          errs.push(`Desktop tab "${item.text}" horizontal overflow: +${ov}px`);
+        }
+      }
       for (const chk of before) {
         const after = (chk.el.textContent || '').trim();
         if (chk.text && !after) {
@@ -177,6 +265,16 @@ try {
         }
       }
     }
+    // Check temporarily opened <details> panels for horizontal overflow
+    document.querySelectorAll('details.details-box').forEach((det, idx) => {
+      const wasOpen = det.open;
+      if (!wasOpen) det.open = true;
+      const ov = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      if (ov > 2) {
+        errs.push(`Desktop <details> #${idx} horizontal overflow: +${ov}px`);
+      }
+      if (!wasOpen) det.open = false;
+    });
     // Reset to first preset/facet/tab/inspector so screenshots capture clean default state
     const firstPreset = document.querySelector('[data-preset="all"]');
     if (firstPreset) firstPreset.click();
@@ -202,7 +300,7 @@ try {
         errs.push(`Chart #${idx} failed to render (error=${c.getAttribute('data-chart-error') || 'empty'})`);
       }
     });
-    const boxSel = '.card, .chart-card, .table-wrap:not(.matrix), .waterfall-box, details.details-box, .callout, .code-box, .tabs-box:not(.tabs-line)';
+    const boxSel = '.card, .chart-card, .table-wrap:not(.matrix), .waterfall-box, details.details-box, .callout, .code-box, .tabs-box.tabs-boxed';
     document.querySelectorAll(boxSel).forEach((el) => {
       const prev = el.previousElementSibling;
       if (!prev || !prev.matches(boxSel)) return;
@@ -246,12 +344,16 @@ try {
   if (darkMetrics.theme !== 'dark' || darkMetrics.bg === lightMetrics.bg) {
     errors.push(`Dark theme switch failed (theme=${darkMetrics.theme}, bg=${darkMetrics.bg})`);
   }
+  if (darkMetrics.overflowPx > 2) {
+    errors.push(`Desktop 1440px Dark horizontal overflow: +${darkMetrics.overflowPx}px`);
+  }
+  await collectContrastIssues(dPage, 'desktop-dark', errors, warnings);
   frames.push({
     label: `3. Desktop Dark · 1440px (data-theme=${darkMetrics.theme} · bg ${darkMetrics.bg})`,
     buf: await dPage.screenshot({ type: 'png' }),
   });
 
-  // 2. Mobile 390px Light
+  // 2. Mobile 390px Light & Dark overflow + hidden panel overflow
   const mCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   const mPage = await mCtx.newPage();
   mPage.on('pageerror', (e) => errors.push(`mobile pageerror: ${e.message}`));
@@ -268,17 +370,42 @@ try {
   if (mobileInitScrollY > 4) {
     errors.push(`Mobile initial load caused unexpected vertical scroll jump: ${mobileInitScrollY}px`);
   }
-  // Check Mobile Dark overflow as well, then restore Light for screenshot
+  const mobileHiddenOverflow = await mPage.evaluate(() => {
+    const errs = [];
+    document.querySelectorAll('[data-tabs]').forEach((box, bIdx) => {
+      const tabs = Array.from(box.querySelectorAll('[data-tab]'));
+      tabs.forEach((btn) => {
+        btn.click();
+        const ov = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+        if (ov > 2) errs.push(`Mobile 390px tab #${bIdx} "${(btn.textContent || '').trim()}" overflow: +${ov}px`);
+      });
+      if (tabs[0]) tabs[0].click();
+    });
+    document.querySelectorAll('details.details-box').forEach((det, idx) => {
+      const wasOpen = det.open;
+      if (!wasOpen) det.open = true;
+      const ov = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      if (ov > 2) errs.push(`Mobile 390px <details> #${idx} overflow: +${ov}px`);
+      if (!wasOpen) det.open = false;
+    });
+    return errs;
+  });
+  for (const mho of mobileHiddenOverflow) errors.push(mho);
+
+  // Check Mobile Dark overflow as well, then capture 4th frame in page's default mode
+  let mobileDarkMetrics = null;
   const mToggle = await mPage.$('[data-theme-toggle]');
   if (mToggle) {
     await mToggle.click();
     await mPage.waitForTimeout(120);
-    const mobileDarkMetrics = await measurePage(mPage);
+    mobileDarkMetrics = await measurePage(mPage);
     if (mobileDarkMetrics.overflowPx > 2) {
       errors.push(`Mobile 390px Dark horizontal overflow: +${mobileDarkMetrics.overflowPx}px`);
     }
-    await mToggle.click();
-    await mPage.waitForTimeout(120);
+    if (mobileMetrics.defaultMode !== 'dark') {
+      await mToggle.click();
+      await mPage.waitForTimeout(120);
+    }
   }
   const mobileInspErrors = await mPage.evaluate(() => {
     const errs = [];
@@ -317,8 +444,10 @@ try {
     return errs;
   });
   for (const me of mobileInspErrors) errors.push(me);
+  const mobileShotDark = mobileMetrics.defaultMode === 'dark' && Boolean(mToggle);
+  const mobileShotOv = mobileShotDark && mobileDarkMetrics ? mobileDarkMetrics.overflowPx : mobileMetrics.overflowPx;
   frames.push({
-    label: `4. Mobile Light · 390px (overflow ${mobileMetrics.overflowPx}px)`,
+    label: `4. Mobile ${mobileShotDark ? 'Dark' : 'Light'} · 390px (overflow ${mobileShotOv}px)`,
     buf: await mPage.screenshot({ type: 'png' }),
     mobile: true,
   });
