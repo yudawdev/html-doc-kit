@@ -1,0 +1,604 @@
+<!--
+name: deck
+summary: Tactile 16:10 single-file magazine slide deck (keyboard ←/→/Space navigation, G storyboard overview grid, filmstrip scrubber, presenter notes drawer, and PDF print handout)
+best_for: Architecture reviews, executive briefings, design critiques, release keynotes, workshop slides
+-->
+<!DOCTYPE html>
+<html lang="{{lang}}" data-theme="{{initial_theme}}" data-accent="{{accent}}" data-theme-key="{{theme_key}}" data-theme-preset="{{theme_preset}}" data-default-mode="{{default_mode}}" data-deck-view="stage"{{no_toc_attr}}>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="{{meta_description}}" />
+<meta property="og:title" content="{{title}}" />
+<meta property="og:description" content="{{meta_description}}" />
+<meta property="og:type" content="article" />
+<title>{{title}}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c1210'/%3E%3Crect x='6' y='8' width='20' height='16' rx='2.5' fill='none' stroke='%236ee7c8' stroke-width='2.2'/%3E%3Cpath d='M11 14h10M11 18h6' stroke='%236ee7c8' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+<script>(function(){var r=document.documentElement;r.classList.add("js-ready");var k=r.getAttribute("data-theme-key")||"html_doc_theme",t=null;try{t=localStorage.getItem(k)}catch(e){}if(t!=="dark"&&t!=="light"){var d=r.getAttribute("data-default-mode");t=(d==="dark"||d==="light")?d:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}r.setAttribute("data-theme",t)})();</script>
+<style>
+{{css}}
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.tpl-deck-top {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  height: 48px;
+  background: var(--topbar-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.tpl-deck-progress {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tpl-deck-top-in {
+  max-width: 1240px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tpl-deck-lead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+.tpl-deck-brand {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ink2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tpl-deck-chap {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  background: var(--accent-soft);
+  padding: 2px 8px;
+  border-radius: min(var(--radius), 4px);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.tpl-deck-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.tpl-deck-top-in .btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+  border-color: var(--line);
+  background: transparent;
+  box-shadow: none;
+  font-size: 11.5px;
+  padding: 4px 9px;
+  height: 29px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.tpl-deck-top-in .btn:hover,
+.tpl-deck-top-in .btn[aria-pressed="true"] {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.tpl-deck-kbd {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  background: var(--subtle);
+  color: var(--ink3);
+}
+
+/* Center Stage & Magazine Slide Plates */
+.tpl-deck-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px 24px 24px;
+  width: 100%;
+  overflow-x: clip;
+}
+.tpl-deck-stage {
+  max-width: 1100px;
+  width: 100%;
+  margin: 0 auto;
+}
+.tpl-deck-stage > section[id] {
+  position: relative;
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: min(var(--radius), 12px);
+  box-shadow: 0 18px 48px rgba(15, 16, 20, 0.09);
+  padding: clamp(28px, 3.8vw, 48px) clamp(22px, 4.8vw, 58px) clamp(40px, 4.5vw, 52px);
+  min-height: min(580px, calc(100vh - 156px));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+html[data-theme="dark"] .tpl-deck-stage > section[id] {
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.055);
+}
+/* Theme-authentic presentation plate crowns */
+html[data-theme-preset="swiss-grid"] .tpl-deck-stage > section[id] {
+  border: 1.5px solid var(--ink);
+  border-top: 4px solid var(--accent);
+  border-radius: 0;
+}
+html[data-theme-preset="kyoto-washi"] .tpl-deck-stage > section[id] {
+  border: var(--sheet-border);
+  border-radius: 2px;
+  box-shadow: var(--sheet-shadow);
+}
+html[data-theme-preset="kyoto-washi"] .tpl-deck-stage .hero::after {
+  display: none;
+}
+html[data-theme-preset="kyoto-washi"] .tpl-deck-stage > section[id]:first-child::after {
+  content: "印";
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-family: "Noto Serif CJK SC", "Songti SC", var(--serif);
+  font-size: 11px;
+  line-height: 1;
+  opacity: 0.76;
+  pointer-events: none;
+}
+@media (max-width: 720px) {
+  html[data-theme-preset="kyoto-washi"] .tpl-deck-stage > section[id]:first-child::after {
+    display: none;
+  }
+}
+html[data-theme-preset="ft-salmon"] .tpl-deck-stage > section[id] {
+  border-top: 3px solid var(--accent);
+}
+html[data-theme-preset="blueprint-cad"] .tpl-deck-stage > section[id] {
+  border: 1px solid var(--line-strong);
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+html[data-theme-preset="risograph-zine"] .tpl-deck-stage > section[id] {
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--accent);
+}
+html[data-theme-preset="monochrome-vogue"] .tpl-deck-stage > section[id] {
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+}
+html[data-theme-preset="thermal-receipt"] .tpl-deck-stage > section[id] {
+  max-width: 820px;
+  margin-left: auto;
+  margin-right: auto;
+  border: 1px dashed var(--line-strong);
+  border-radius: 0;
+}
+
+/* Progressive JS single-slide mode */
+html.js-ready:not([data-deck-view="grid"]) .tpl-deck-stage > section[id]:not(.is-active) {
+  display: none;
+}
+html.js-ready:not([data-deck-view="grid"]) .tpl-deck-stage > section[id].is-dir-next {
+  animation: tplDeckNext 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html.js-ready:not([data-deck-view="grid"]) .tpl-deck-stage > section[id].is-dir-prev {
+  animation: tplDeckPrev 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes tplDeckNext {
+  from { opacity: 0.35; transform: translateX(16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes tplDeckPrev {
+  from { opacity: 0.35; transform: translateX(-16px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Slide typography & cover-slide balance */
+.tpl-deck-stage > section[id] > .hero {
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+}
+.tpl-deck-stage > section[id] > .hero + * {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.tpl-deck-stage > section[id] > .hero h1 {
+  font-size: clamp(30px, 4.4vw, 52px);
+  line-height: 1.05;
+}
+.tpl-deck-stage > section[id] > .sec-hd {
+  margin-bottom: 20px;
+}
+.tpl-deck-stamp {
+  position: absolute;
+  left: clamp(22px, 4.8vw, 58px);
+  right: clamp(22px, 4.8vw, 58px);
+  bottom: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  opacity: 0.72;
+  pointer-events: none;
+}
+.slide-notes {
+  display: none;
+}
+
+/* Storyboard Contact-Sheet Grid Mode (G key) */
+html[data-deck-view="grid"] .tpl-deck-wrap {
+  align-items: flex-start;
+  padding-top: 24px;
+  padding-bottom: 36px;
+}
+html[data-deck-view="grid"] .tpl-deck-stage {
+  max-width: 1240px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+html[data-deck-view="grid"] .tpl-deck-stage > section[id] {
+  min-height: 310px;
+  padding: 24px 26px 36px;
+  cursor: pointer;
+  justify-content: flex-start;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, box-shadow 0.18s ease;
+}
+html[data-deck-view="grid"] .tpl-deck-stage > section[id]:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+html[data-deck-view="grid"] .tpl-deck-stage > section[id].is-active {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+html[data-deck-view="grid"] .tpl-deck-stage > section[id] > .hero h1 {
+  font-size: clamp(22px, 2.4vw, 30px);
+}
+
+/* Presenter Notes Drawer */
+.tpl-deck-notes {
+  max-width: 1100px;
+  width: calc(100% - 48px);
+  margin: 0 auto 12px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: min(var(--radius), 8px);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink2);
+}
+.tpl-deck-notes[hidden] {
+  display: none !important;
+}
+.tpl-deck-notes-hd {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  margin-bottom: 4px;
+}
+
+/* Bottom Tactile Transport Dock */
+.tpl-deck-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 40;
+  background: var(--topbar-bg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-top: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.tpl-deck-dock-in {
+  max-width: 1240px;
+  min-height: 50px;
+  margin: 0 auto;
+  padding: 6px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.tpl-deck-transport {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.tpl-deck-nav {
+  width: 30px;
+  height: 28px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: min(var(--radius), 5px);
+  font-family: var(--mono);
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+.tpl-deck-nav:hover:not(:disabled) {
+  border-color: var(--line-strong);
+  background: var(--subtle);
+}
+.tpl-deck-nav:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.tpl-deck-nav:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.tpl-deck-count {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink2);
+  min-width: 52px;
+  text-align: center;
+}
+.tpl-deck-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tpl-deck-strip::-webkit-scrollbar {
+  display: none;
+}
+.tpl-deck-tick {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink3);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  padding: 4px 9px;
+  border-radius: min(var(--radius), 4px);
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tpl-deck-tick:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
+  background: var(--subtle);
+}
+.tpl-deck-tick.is-active {
+  color: var(--ink);
+  font-weight: 700;
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.tpl-deck-tick-num {
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+.tpl-deck-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.tpl-deck-hint {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.tpl-deck-notes-btn {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink2);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: min(var(--radius), 5px);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.tpl-deck-notes-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: var(--accent-soft);
+}
+.tpl-deck-notes-btn[hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tpl-deck-stage > section[id].is-dir-next,
+  .tpl-deck-stage > section[id].is-dir-prev,
+  .tpl-deck-progress {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 900px) {
+  html[data-deck-view="grid"] .tpl-deck-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tpl-deck-hint,
+  .tpl-deck-kbd,
+  .tpl-deck-fs-btn {
+    display: none !important;
+  }
+  .tpl-deck-tick-lbl {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .tpl-deck-top-in {
+    padding: 0 12px;
+    gap: 6px;
+  }
+  .tpl-deck-chap,
+  .tpl-deck-btn-lbl {
+    display: none;
+  }
+  .tpl-deck-wrap {
+    padding: 12px 12px 16px;
+    align-items: flex-start;
+  }
+  .tpl-deck-stage > section[id] {
+    min-height: 420px;
+    padding: 22px 18px 36px;
+  }
+  .tpl-deck-stamp {
+    left: 18px;
+    right: 18px;
+    bottom: 10px;
+    font-size: 8.5px;
+  }
+  .tpl-deck-dock-in {
+    padding: 6px 12px;
+    gap: 8px;
+  }
+  .tpl-deck-tick {
+    padding: 4px 6px;
+    font-size: 10px;
+  }
+  .tpl-deck-notes {
+    width: calc(100% - 24px);
+  }
+}
+
+@media print {
+  .tpl-deck-top,
+  .tpl-deck-dock,
+  .tpl-deck-notes {
+    display: none !important;
+  }
+  .tpl-deck-wrap {
+    padding: 0;
+    display: block;
+  }
+  .tpl-deck-stage {
+    max-width: none;
+    display: block !important;
+  }
+  .tpl-deck-stage > section[id] {
+    display: flex !important;
+    min-height: 0;
+    margin-bottom: 24px;
+    page-break-after: always;
+    break-after: page;
+    box-shadow: none !important;
+  }
+}
+{{theme_css}}
+</style>
+</head>
+<body>
+  <header class="tpl-deck-top">
+    <div class="tpl-deck-top-in">
+      <div class="tpl-deck-lead">
+        <span class="tpl-deck-brand">{{topbar_title}}</span>
+        <span class="tpl-deck-chap" data-deck-chapter>01</span>
+      </div>
+      <div class="tpl-deck-actions">
+        <button class="btn" type="button" data-deck-grid-toggle aria-pressed="false" aria-label="Toggle storyboard overview grid"><span>▦</span><span class="tpl-deck-btn-lbl">Grid</span><kbd class="tpl-deck-kbd">G</kbd></button>
+        <button class="btn tpl-deck-fs-btn" type="button" data-deck-fs-toggle aria-label="Toggle fullscreen presentation">⛶</button>
+        {{theme_switcher_html}}<button class="btn" type="button" data-theme-toggle aria-pressed="{{theme_aria_pressed}}" aria-label="{{theme_toggle_aria}}">{{theme_label}}</button>
+      </div>
+    </div>
+    <div class="tpl-deck-progress" data-deck-progress></div>
+  </header>
+  <div class="tpl-deck-wrap">
+    <main class="tpl-deck-stage" data-deck-stage data-deck-eyebrow="{{eyebrow_meta}}">
+      {{body}}
+    </main>
+  </div>
+  <aside class="tpl-deck-notes" data-deck-notes hidden>
+    <div class="tpl-deck-notes-hd">Presenter Notes</div>
+    <div data-deck-notes-body></div>
+  </aside>
+  <footer class="tpl-deck-dock">
+    <div class="tpl-deck-dock-in">
+      <div class="tpl-deck-transport">
+        <button class="tpl-deck-nav" type="button" data-deck-prev aria-label="Previous slide">←</button>
+        <span class="tpl-deck-count" data-deck-count>01 / 01</span>
+        <button class="tpl-deck-nav" type="button" data-deck-next aria-label="Next slide">→</button>
+      </div>
+      <div class="tpl-deck-strip" data-deck-strip role="tablist" aria-label="Slide filmstrip"></div>
+      <div class="tpl-deck-meta">
+        <button class="tpl-deck-notes-btn" type="button" data-deck-notes-toggle aria-pressed="false" hidden>Notes <kbd class="tpl-deck-kbd">N</kbd></button>
+        <span class="tpl-deck-hint">← → Space · G Grid</span>
+      </div>
+    </div>
+  </footer>
+<script>
+{{js}}
+</script>
+</body>
+</html>

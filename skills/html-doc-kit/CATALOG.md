@@ -9,8 +9,8 @@
 <!--
 title: Page Title
 short_title: Optional compact topbar label (defaults to title)
-template: doc | map
-theme: default | blueprint-cad | ceramic-bento | editorial-paper | ft-salmon | kyoto-washi | liquid-glass | obsidian-signal | phosphor-crt | risograph-zine | swiss-grid
+template: deck | doc | map
+theme: default | blueprint-cad | ceramic-bento | editorial-paper | ft-salmon | kyoto-washi | liquid-glass | monochrome-vogue | nasa-telemetry | obsidian-signal | phosphor-crt | risograph-zine | swiss-grid | thermal-receipt
 accent: cobalt | indigo | emerald | slate   # default: cobalt (used with theme: default)
 lang: en | zh-CN                  # optional, auto-detected if omitted
 theme_key: html_doc_theme         # optional localStorage key for theme sync
@@ -19,29 +19,33 @@ uses: Optional comma-separated component overrides (auto-detected by default)
 -->
 ```
 
-## 1b. Visual Themes (`themes/*.css`, 10 studio themes + default)
+## 1b. Visual Themes (`themes/*.css`, 13 studio themes + default)
 
 | Theme (`theme:`) | Default Mode | Visual Identity | Best For |
 |---|---|---|---|
-| `blueprint-cad` | `dark` | Prussian blueprint navy with dual-scale millimeter CAD grid, crosshair registration marks, technical drafting typography (Aerospace CAD) | System architecture RFCs, network/protocol diagrams, infrastructure specs, engineering teardowns |
-| `ceramic-bento` | `light` | Pillowy alabaster pearl & titanium matte surfaces, 22px Apple-spec rounded tiles, multi-layer soft shadows, precision cobalt accent | Product launches, hardware/app reviews, quarterly retros, clean portfolio sheets |
-| `editorial-paper` | `light` | Warm archival cotton paper, serif display headlines with vermilion italic emphasis, double-rule mastheads (Stripe Press x NYT Graphics) | Long-form monographs, research reports, architectural essays, executive briefs |
-| `ft-salmon` | `light` | Iconic Financial Times salmon paper, claret & oxford teal financial semantics, authoritative serif headlines, crisp ledger tables | Trading journals, market analysis, financial teardowns, business model memos |
-| `kyoto-washi` | `light` | Japanese washi paper & sumi ink minimalism with hanko vermilion seal and kintsugi gold lacquer dark mode (Muji x Kyoto Print) | Annual reviews, deep retrospectives, design philosophy notes, calm narrative briefs |
-| `liquid-glass` | `dark` | Atmospheric diffused aurora canvas with 28px frosted refractive glass slabs and double-specular white edges (Apple iOS 26 / visionOS) | Product launches, interactive showcases, executive summaries, design-forward docs |
-| `obsidian-signal` | `dark` | Pitch obsidian graphite, luminous mint spotlight, italic serif display accent word, precision dark studio (Linear x Raycast x Mint Noir) | Developer docs, RFCs, system teardowns, AI engineering showcases |
-| `phosphor-crt` | `dark` | Retro amber phosphor engineering console with subtle CRT scanlines, monospace precision, and green-bar fanfold light mode (Bloomberg x Hacker News) | CLI tools, debugging postmortems, kernel/network logs, hacker-audience essays |
-| `risograph-zine` | `light` | Uncoated print stock, dual-ink cobalt blue & fluorescent coral risograph contrast, tactile offset hard shadows, halftone dots | Creative manifestos, indie maker essays, curated tool zines, expressive X posts |
-| `swiss-grid` | `light` | Exposed 2px structural gridlines, zero rounded softness, heavy grotesque numerals, international safety orange (Teenage Engineering x Braun) | Hardware/protocol specs, benchmarks, checklists, high-contrast X/GitHub showcases |
+| `blueprint-cad` | `dark` | Architectural cyanotype drafting sheet, whisper-fine millimeter coordinate paper, Space Mono headings & crisp DM Sans technical prose | System architecture RFCs, network/protocol diagrams, infrastructure specs, engineering teardowns |
+| `ceramic-bento` | `light` | Alabaster pearl & titanium matte surfaces, 20px industrial-design Bento modules, DM Sans & Newsreader italic precision (Apple Industrial Design) | Product launches, hardware/app reviews, ecosystems maps, clean portfolio sheets |
+| `editorial-paper` | `light` | Archival cotton monograph sheet on warm linen canvas, Newsreader literary serif & DM Sans prose, understated vermilion rule (Stripe Press x Kinfolk) | Long-form monographs, research reports, architectural essays, executive briefs |
+| `ft-salmon` | `light` | Continuous Financial Times weekend broadsheet on warm bisque desk, Newsreader headlines & DM Sans prose, claret & oxford-slate ledger tones | Trading journals, market analysis, financial teardowns, business model memos |
+| `kyoto-washi` | `light` | Continuous handmade Echizen washi stationery sheet on warm stone, Newsreader & Mincho serenity, quiet artist seal, kintsugi dark mode (Midori MD x Kyoto) | Annual reviews, deep retrospectives, design philosophy notes, calm narrative briefs |
+| `liquid-glass` | `dark` | Translucent frosted glass folio over calm twilight gradient, hairline specular rim, DM Sans & Newsreader italic (Spatial Studio) | Product launches, interactive showcases, executive summaries, design-forward docs |
+| `monochrome-vogue` | `light` | Pure gallery monochrome folio sheet, sculptural Instrument Serif masthead, DM Sans prose, pure ink tonal bars, N° catalogue index (Acne Paper x Galerie) | Design critiques, brand monographs, luxury product dossiers, executive lookbooks |
+| `nasa-telemetry` | `dark` | Calm aerospace instrument dossier, subtle millimeter top scale, Space Grotesk & DM Sans prose with Space Mono telemetry numerals | Observability dashboards, benchmark reports, incident timelines, distributed systems specs |
+| `obsidian-signal` | `dark` | Matte anodized obsidian studio, soft zenith illumination, DM Sans & Newsreader italic poise, restrained jade-mint signal (Linear x Raycast) | Developer docs, RFCs, system teardowns, AI engineering showcases |
+| `phosphor-crt` | `dark` | Warm amber phosphor terminal sheet & green-bar archival printout in light mode, authentic Space Mono typography, calm monochrome bars | CLI tools, debugging postmortems, kernel/network logs, systems essays |
+| `risograph-zine` | `light` | Independent art-book risograph sheet on uncoated cream stock, cobalt & coral dual-ink restraint, Space Grotesk & Newsreader (Indie Art Press) | Creative manifestos, indie maker essays, curated tool zines, design notes |
+| `swiss-grid` | `light` | Continuous Braun & Teenage Engineering specification sheet, crisp 1.5px architectural frame, Space Grotesk & DM Sans, international orange signal | Hardware/protocol specs, benchmarks, checklists, high-contrast engineering sheets |
+| `thermal-receipt` | `light` | Continuous tactile receipt paper slip on warm kraft desk, top & bottom serrated cut edges, Space Mono & DM Sans ledger precision (Postalco x Boutique Roaster) | Build logs, cost breakdowns, changelogs, release receipts, audit ledgers |
 
-## 2. Page Templates (2 available)
+## 2. Page Templates (3 available)
 
 | Template (`template:`) | Layout Summary | Best For |
 |---|---|---|
+| `deck` | Tactile 16:10 single-file magazine slide deck (keyboard ←/→/Space navigation, G storyboard overview grid, filmstrip scrubber, presenter notes drawer, and PDF print handout) | Architecture reviews, executive briefings, design critiques, release keynotes, workshop slides |
 | `doc` | Two-column editorial technical document shell (max-width 1180px, sticky section TOC with Scroll-Spy, reading progress bar, and light/dark toggle) | Technical specs, RFCs, postmortems, architecture walkthroughs, runbooks |
 | `map` | Wide-screen interactive reference map shell (max-width 1320px, live search filter bar, sticky section TOC, and light/dark toggle) | Tool catalogs, system topology maps, command references, multi-item comparisons |
 
-## 3. Pluggable Components (16 active, auto-injected on demand)
+## 3. Pluggable Components (19 active, auto-injected on demand)
 
 | Component | Purpose | Trigger Selectors / Attributes |
 |---|---|---|
@@ -52,15 +56,18 @@ uses: Optional comma-separated component overrides (auto-detected by default)
 | `code` | Dark syntax-neutral code block (.code-box auto-injects language bar and one-click copy button via core.js) | `.code-box`, `.code-wrap` |
 | `compare-tray` | Floating bottom candidate comparison tray & prompt copy-back bar (appears when data-pick-id items are selected, with side-by-side modal and one-click structured prompt copy) | `.compare-tray`, `data-compare-tray` |
 | `details` | Native collapsible details disclosure block (keeps long logs, secondary configs, and appendices out of the initial view with zero JS) | `.details-box`, `<details` |
-| `editorial-rows` | Frameless editorial rows & asymmetric split layout for scannable long-form reading (title on its own line, airy body below, shared hairline rules; zero card-box clutter) | `.ed-rows`, `.ed-col`, `.ed-split`, `.ed-quote` |
+| `editorial-rows` | Frameless editorial rows, asymmetric split layout, magazine drop-caps (.dropcap), pull-quotes (.ed-pull), and margin notes (.ed-aside) | `.ed-rows`, `.ed-col`, `.ed-split`, `.ed-quote`, `.ed-pull`, `.ed-aside`, `.dropcap` |
 | `filter-bar` | Editorial frameless preset tabs + multi-facet filter strip & view switcher | `.filter-bar`, `data-facet-group`, `data-preset-bar` |
 | `flow` | Sequential flow & step components: horizontal node chain (.flow-row), frameless numbered editorial steps (.step-row), and responsive SVG diagram container (.diagram-card) | `.flow-row`, `.step-row`, `.diagram-card` |
 | `hero` | Frameless editorial masthead (tracked monospace kicker, solid display headline, optional serif italic emphasis, crisp bottom rule, and optional hairline KPI strip) | `.hero`, `.eyebrow` |
 | `kpi` | 2~4 column tabular-nums metric strip (hairline editorial columns inside .hero, elevated tiles when .standalone, or stat-anchored editorial strip when .editorial) | `.kpi-row`, `.kpi` |
+| `ledger` | Tactile dotted-leader receipt calculator (.receipt-ledger) with animated number morphing and stepped hardware parameter simulator (.tactile-dial) with live threshold gauges | `.receipt-ledger`, `.tactile-dial`, `data-ledger`, `data-dial` |
 | `section` | Numbered editorial section heading (mono index + H2 title + subtle divider + right note) | `.sec-hd`, `.sec-num` |
+| `specimen` | Interactive studio lookbook & live paper-swatch specimen stage (curatorial collection filter, gliding swatch drawer, live physical sheet preview with playable micro-instrument, and one-click page sync) | `.specimen-box`, `data-specimen` |
+| `spread` | Asymmetric literary book spread with interactive linked marginalia (.ed-spread / .ed-sidenote), modular 12-column architectural poster grid (.ed-poster / .ed-cell), and colophon strip (.ed-colophon) | `.ed-spread`, `.ed-sidenote`, `.ed-note-ref`, `.ed-poster`, `.ed-cell`, `.ed-colophon` |
 | `table` | Horizontally scrollable editorial comparison table (with wide-table scroll cue) & frameless relationship matrix (.table-wrap.matrix for role/permission/comparison grids) | `.table-wrap` |
 | `tabs` | Frameless underline multi-view switcher (default for homogeneous views like language slices or before/after comparisons; add .tabs-boxed for an optional boxed container; no-JS & print expand all panels) | `.tabs-box`, `data-tabs` |
-| `waterfall` | Interactive timing/budget waterfall chart with clickable rows and live stage detail panel (zero hand-written JS) | `.waterfall-box`, `data-waterfall` |
+| `waterfall` | Tactile chronometer & timing waterfall instrument with Cold/Warm trace morphing, slow-motion playhead sweep, gliding selection backdrop, and proportional stage meter | `.waterfall-box`, `data-waterfall` |
 
 > **Legacy compatibility only (1 deprecated)**: `inspector` — blocked by `--strict` for new pages; migrate to flat `.ed-rows` or `.table-wrap.matrix`.
 
@@ -103,7 +110,7 @@ uses: Optional comma-separated component overrides (auto-detected by default)
 
 ### `editorial-rows`
 ```html
-<div class="ed-col"><div class="ed-hd"><span class="ed-kicker">KEY POINTS</span><span class="ed-sub">3 items</span></div><div class="ed-rows"><div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">01</span><div class="ed-row-title">Lead with clarity</div></div><div class="ed-row-body">Explain the concrete mechanism in plain language before adding caveats.</div></div></div></div>
+<div class="ed-col"><div class="ed-hd"><span class="ed-kicker">KEY POINTS</span><span class="ed-sub">3 items</span></div><div class="ed-rows"><div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">01</span><h3 class="ed-row-title">Lead with clarity</h3></div><div class="ed-row-body">Explain the concrete mechanism in plain language before adding caveats.</div></div></div></div>
 ```
 
 ### `filter-bar`
@@ -126,9 +133,24 @@ uses: Optional comma-separated component overrides (auto-detected by default)
 <div class="kpi-row"><div class="kpi"><div class="kpi-num accent">98%</div><div class="kpi-lbl">Key Metric Label</div></div></div>
 ```
 
+### `ledger`
+```html
+<div class="receipt-ledger" data-ledger data-ledger-currency="$"><div class="ledger-modes" data-ledger-modes><button class="ledger-mode-btn active" type="button" data-ledger-mult="1" data-ledger-note="Single run">1x Run</button><button class="ledger-mode-btn" type="button" data-ledger-mult="10" data-ledger-note="Batch x10">10x Batch</button></div><div class="ledger-items"><div class="ledger-line" data-ledger-base="0.12"><span class="ledger-item-name">Context Tokens</span><span class="ledger-dots" aria-hidden="true"></span><span class="ledger-amt">$0.12</span></div></div><div class="ledger-total-row"><span class="ledger-total-lbl" data-ledger-note-out>Single run</span><strong class="ledger-total-val" data-ledger-total>$0.12</strong></div></div>
+```
+
 ### `section`
 ```html
 <section id="s1"><div class="sec-hd"><h2><span class="sec-num">01</span>Section Title</h2><span class="sec-note">Short note</span></div></section>
+```
+
+### `specimen`
+```html
+<div class="specimen-box" data-specimen><div class="specimen-rail" role="tablist"><button class="specimen-swatch active" type="button" role="tab" data-specimen-theme="editorial-paper" data-specimen-mode="light" data-specimen-family="print" data-specimen-stock="Archival Cotton 120g" data-specimen-fonts="Instrument Serif · Newsreader" data-specimen-layout="Monograph Spread" data-specimen-headline="Quiet craft, <em>tactile</em> form." data-specimen-note="Warm cotton folio sheet with literary serif typography and terracotta ink." data-specimen-href="./themes/editorial-paper.html"><span class="specimen-chip" data-chip-tone="editorial-paper"></span><span class="specimen-meta"><strong>editorial-paper</strong><span>Print · Light</span></span></button></div><div class="specimen-stage" data-specimen-stage></div></div>
+```
+
+### `spread`
+```html
+<div class="ed-spread"><div class="ed-prose"><p>Primary narrative beat.<button class="ed-note-ref" type="button" data-note-ref="n1">01</button></p></div><aside class="ed-margin"><div class="ed-sidenote" data-note="n1"><span class="ed-sidenote-num">NOTE 01</span>Linked margin note.</div></aside></div>
 ```
 
 ### `table`
@@ -153,13 +175,14 @@ uses: Optional comma-separated component overrides (auto-detected by default)
 - Auto TOC: built into `doc` and `map` templates automatically (`core.js` indexes all `section[id] h2`; do not add a duplicate `<nav data-auto-toc>` in fragments)
 - Filtering & comparison: add `data-filter-item` for search, comma-separated `data-facets="k:v1|v2,k2:v3"` for multi-facet filter bars, and `data-pick-id` + `data-pick-fit` + `[data-pick-toggle]` for the comparison tray
 
-## 6. Recipe Migration Contracts (4 available, with live line numbers)
+## 6. Recipe Migration Contracts (5 available, with live line numbers)
 
 > Before modifying a template or interactive component, run `python3 scripts/build_page.py --recipe <id>` for full `keep / change / check` invariants and exact entry-point line numbers.
 
 | ID | Kind | KEEP (Invariants) | CHANGE (Safe Slots) | CHECK (Verification) |
 |---|---|---|---|---|
 | `catalog` | `component` | .catalog-grid[data-view="grid"] and .catalog-item 2-column responsive grid with shared border/shadow tokens; Filtering and comparison hook attributes: data-filter-item, data-facets, data-pick-id / data-pick-label / [data-pick-toggle] | Each .catalog-item's .catalog-name, .dot-badge category, one-sentence .catalog-desc, and .catalog-link; data-facets="k:v1\|v2" keys matching filter-bar data-facet-group / data-facet-value | Toggle grid and list views (data-view="grid" vs "list") and confirm crisp alignment; Click + Compare and confirm .is-picked highlight and compare-tray reveal |
+| `deck` | `template` | Each top-level <section id='sN' data-toc-title='Short'> inside [data-deck-stage] represents one slide; Keep [data-deck-prev], [data-deck-next], [data-deck-strip], [data-deck-grid-toggle], and [data-theme-toggle] hooks intact | Slide count, order, and interior semantic components (.hero, .ed-poster, .receipt-ledger, .tactile-dial, .chart-card, .flow-row, .tabs-line); Optional <aside class='slide-notes'> inside any slide for presenter notes (toggled via N key) | Every slide passes 0px horizontal overflow on Desktop 1440px and Mobile 390px via --strict --qa; ArrowRight/ArrowLeft, filmstrip ticks, and G storyboard grid overview switch slides and re-sync interactive gliders cleanly |
 | `doc` | `template` | tokens.css variable contract (--bg / --surface / --ink / --accent / --line) and [data-theme="dark"] switching; Topbar [data-theme-toggle], [data-read-progress], and sidebar [data-auto-toc] / data-toc-item-class mount points | Leading metadata comment: title / template: doc / accent (cobalt\|indigo\|emerald\|slate) / eyebrow; Main slot {{body}}: compose <header class="hero"> + <section id="..." data-toc-title="Short Label"> blocks | Run build_page.py --in <frag> --out <html> --strict --qa and verify zero Anti-AI-Slop warnings (#1-#14), 0 JS errors, and 0px horizontal overflow at 1440px and 390px; Toggle Light and Dark themes to verify topbar, active TOC link, and inline SVG var(--*) contrast |
 | `filter-bar` | `component` | .filter-bar container and [data-preset-bar] / [data-facet-group] / [data-facet-value] interaction protocol; Initial .active state on default all buttons (data-preset="all" / data-facet-value="all") | Preset buttons: data-preset, data-preset-ids="id1,id2", and data-preset-note guidance; Facet group names data-facet-group="<group>" and chip values data-facet-value="<val>" matching item data-facets | Click every preset and facet chip to confirm counts converge, empty sections hide, and Reset/All restores all items; Combine with map search input to verify AND intersection with zero errors |
 | `map` | `template` | Topbar [data-filter-input] search box, [data-filter-count] counter, and [data-theme-toggle] button; Sidebar [data-auto-toc] navigation and 960px mobile single-column breakpoint | Leading metadata comment: title / template: map / accent (cobalt\|indigo\|emerald\|slate); Main slot {{body}}: annotate searchable entries with data-filter-item, comma-separated data-facets="k:v1\|v2,k2:v3", and data-pick-id / data-pick-fit | Run build_page.py --in <frag> --out <html> --strict --qa to confirm zero Anti-AI-Slop warnings, 0px overflow at 1440px and 390px, and 0 JS errors; Type in top search input and verify [data-filter-count] updates live and empty sections hide |

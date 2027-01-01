@@ -157,7 +157,10 @@
   /* @module theme-switcher */
   var presetSelects = document.querySelectorAll("[data-theme-preset-select]");
   if (presetSelects.length) {
-    function applyPreset(slug) {
+    var palettes = Array.prototype.slice.call(document.querySelectorAll("[data-theme-palette]"));
+    var prefersReduced = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    function commitPreset(slug) {
       var mode = "auto";
       var matched = false;
       presetSelects.forEach(function (sel) {
@@ -170,21 +173,132 @@
           }
         }
       });
-      if (!matched) return;
+      if (!matched) return false;
+      var THEME_LAYOUTS = {
+        "editorial-paper": "monograph", "kyoto-washi": "monograph", "ft-salmon": "monograph",
+        "monochrome-vogue": "monograph", "risograph-zine": "monograph",
+        "swiss-grid": "poster", "blueprint-cad": "poster", "nasa-telemetry": "poster",
+        "thermal-receipt": "slip", "phosphor-crt": "slip"
+      };
       root.setAttribute("data-theme-preset", slug);
       root.setAttribute("data-default-mode", mode);
+      if (root.getAttribute("data-layout-auto") === "true") {
+        root.setAttribute("data-layout", THEME_LAYOUTS[slug] || "folio");
+      }
       if (mode === "dark" || mode === "light") {
         applyTheme(mode);
       }
+      palettes.forEach(function (pal) {
+        var labelEl = pal.querySelector("[data-pill-label]");
+        if (labelEl) labelEl.textContent = slug;
+        var swEl = pal.querySelector("[data-pill-swatch]");
+        var opts = pal.querySelectorAll("[data-theme-opt]");
+        opts.forEach(function (opt) {
+          var on = opt.getAttribute("data-theme-opt") === slug;
+          opt.classList.toggle("is-active", on);
+          opt.setAttribute("aria-selected", String(on));
+          if (on && swEl) {
+            var bg = opt.getAttribute("data-sw-bg");
+            var ac = opt.getAttribute("data-sw-ac");
+            if (bg) swEl.style.setProperty("--sw-bg", bg);
+            if (ac) swEl.style.setProperty("--sw-ac", ac);
+          }
+        });
+      });
+      return true;
     }
+
+    function applyPreset(slug, animate) {
+      if (animate && !prefersReduced && typeof document.startViewTransition === "function") {
+        document.startViewTransition(function () { commitPreset(slug); });
+      } else {
+        commitPreset(slug);
+      }
+    }
+
+    function closeAllPalettes(restoreFocus) {
+      palettes.forEach(function (pal) {
+        var pill = pal.querySelector("[data-theme-pill]");
+        var menu = pal.querySelector("[data-theme-menu]");
+        if (menu && !menu.hidden) {
+          menu.hidden = true;
+          if (pill) {
+            pill.setAttribute("aria-expanded", "false");
+            if (restoreFocus) pill.focus();
+          }
+        }
+      });
+    }
+
+    function togglePalette(pal) {
+      var pill = pal.querySelector("[data-theme-pill]");
+      var menu = pal.querySelector("[data-theme-menu]");
+      if (!pill || !menu) return;
+      var willOpen = menu.hidden;
+      closeAllPalettes(false);
+      if (willOpen) {
+        menu.hidden = false;
+        pill.setAttribute("aria-expanded", "true");
+        var activeOpt = menu.querySelector("[data-theme-opt].is-active") || menu.querySelector("[data-theme-opt]");
+        if (activeOpt && typeof activeOpt.scrollIntoView === "function") {
+          activeOpt.scrollIntoView({ block: "nearest" });
+        }
+      }
+    }
+
     try {
       var qTheme = new URLSearchParams(window.location.search).get("theme");
-      if (qTheme) applyPreset(qTheme);
+      if (qTheme) applyPreset(qTheme, false);
     } catch (e) {}
+
     presetSelects.forEach(function (sel) {
       sel.addEventListener("change", function () {
-        applyPreset(this.value);
+        applyPreset(this.value, false);
       });
+    });
+
+    palettes.forEach(function (pal) {
+      var pill = pal.querySelector("[data-theme-pill]");
+      if (pill) {
+        pill.addEventListener("click", function (e) {
+          e.stopPropagation();
+          togglePalette(pal);
+        });
+      }
+      pal.querySelectorAll("[data-theme-opt]").forEach(function (opt) {
+        opt.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var slug = opt.getAttribute("data-theme-opt");
+          closeAllPalettes(false);
+          if (slug) applyPreset(slug, true);
+        });
+      });
+    });
+
+    document.addEventListener("click", function (e) {
+      var inside = palettes.some(function (pal) { return pal.contains(e.target); });
+      if (!inside) closeAllPalettes(false);
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        var anyOpen = palettes.some(function (pal) {
+          var m = pal.querySelector("[data-theme-menu]");
+          return Boolean(m && !m.hidden);
+        });
+        if (anyOpen) {
+          e.preventDefault();
+          closeAllPalettes(true);
+        }
+        return;
+      }
+      if ((e.key === "t" || e.key === "T") && !e.metaKey && !e.ctrlKey && !e.altKey && palettes.length) {
+        var t = e.target;
+        var tag = t && t.tagName ? t.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select" || (t && t.isContentEditable)) return;
+        e.preventDefault();
+        togglePalette(palettes[0]);
+      }
     });
   }
   /* @end-module */
@@ -214,8 +328,12 @@
       var text = pre.innerText || pre.textContent || "";
       copyText(text, function (ok) {
         if (!ok) return;
-        btn.textContent = T.copied;
-        setTimeout(function () { btn.textContent = T.copy; }, 1400);
+        btn.textContent = "✓ " + T.copied;
+        btn.classList.add("is-copied");
+        setTimeout(function () {
+          btn.textContent = T.copy;
+          btn.classList.remove("is-copied");
+        }, 1400);
       });
     });
     bar.appendChild(btn);
@@ -223,12 +341,28 @@
   /* @end-module */
 
   /* @module tabs */
-  /* 3. Multi-group WAI-ARIA tab switcher ([data-tabs]) with keyboard arrows */
+  /* 3. Multi-group WAI-ARIA tab switcher ([data-tabs]) with gliding ink bar & keyboard arrows */
   document.querySelectorAll("[data-tabs]").forEach(function (group, gIdx) {
     var tablist = group.querySelector(".tabs");
     if (tablist && !tablist.getAttribute("role")) tablist.setAttribute("role", "tablist");
     var btns = Array.prototype.slice.call(group.querySelectorAll(".tab-btn[data-tab]"));
     var panels = Array.prototype.slice.call(group.querySelectorAll(".tab-panel[data-panel]"));
+    var glide = null;
+    if (tablist && !group.classList.contains("tabs-boxed")) {
+      glide = document.createElement("span");
+      glide.className = "tab-ink-glide";
+      glide.setAttribute("aria-hidden", "true");
+      tablist.appendChild(glide);
+    }
+
+    function syncGlide() {
+      if (!glide || !tablist) return;
+      var act = btns.find(function (b) { return b.classList.contains("active"); }) || btns[0];
+      if (!act || act.offsetWidth <= 0) return;
+      glide.style.width = act.offsetWidth + "px";
+      glide.style.transform = "translateX(" + act.offsetLeft + "px)";
+      tablist.classList.add("has-glide");
+    }
 
     btns.forEach(function (btn, bIdx) {
       var key = (btn.getAttribute("data-tab") || ("t" + bIdx)).replace(/[^a-zA-Z0-9_-]/g, "-");
@@ -259,6 +393,7 @@
       panels.forEach(function (p) {
         p.classList.toggle("active", p.getAttribute("data-panel") === target);
       });
+      syncGlide();
       if (moveFocus) btn.focus();
     }
 
@@ -276,6 +411,9 @@
         }
       });
     });
+
+    syncGlide();
+    window.addEventListener("resize", syncGlide, { passive: true });
   });
   /* @end-module */
 
@@ -327,11 +465,29 @@
       };
     });
 
-    function runFilter() {
+    var presetGlide = null;
+    if (presetBar) {
+      presetGlide = document.createElement("span");
+      presetGlide.className = "preset-ink-glide";
+      presetGlide.setAttribute("aria-hidden", "true");
+      presetBar.appendChild(presetGlide);
+    }
+
+    function syncPresetGlide() {
+      if (!presetBar || !presetGlide) return;
+      var act = presetBar.querySelector(".preset-btn.active") || presetBar.querySelector(".preset-btn");
+      if (!act || act.offsetWidth <= 0) return;
+      presetGlide.style.width = act.offsetWidth + "px";
+      presetGlide.style.transform = "translateX(" + act.offsetLeft + "px)";
+      presetBar.classList.add("has-glide");
+    }
+
+    function runFilter(animateCards) {
       var q = filterInput ? (filterInput.value || "").trim().toLowerCase() : "";
       var shown = 0;
 
       itemMeta.forEach(function (m) {
+        var wasHidden = m.el.classList.contains("is-hidden");
         var match = true;
         if (q && m.hay.indexOf(q) === -1) match = false;
 
@@ -350,7 +506,18 @@
 
         m.el.classList.toggle("is-hidden", !match);
         m.el.classList.toggle("is-recommended", Boolean(match && activePresetIds));
-        if (match) shown += 1;
+        if (match) {
+          if (animateCards === true && (wasHidden || activePresetIds || Object.keys(activeFacets).length > 0)) {
+            m.el.classList.remove("is-settling");
+            void m.el.offsetWidth;
+            m.el.style.animationDelay = Math.min(shown * 22, 150) + "ms";
+            m.el.classList.add("is-settling");
+          }
+          shown += 1;
+        } else {
+          m.el.classList.remove("is-settling");
+          m.el.style.animationDelay = "";
+        }
       });
 
       /* Hide sections whose filterable items are all filtered out */
@@ -368,6 +535,7 @@
 
       if (countEl) countEl.textContent = shown + " / " + filterItems.length;
       if (emptyEl) emptyEl.classList.toggle("is-visible", shown === 0);
+      syncPresetGlide();
       filterListeners.forEach(function (fn) { fn(activeFacets); });
     }
 
@@ -397,10 +565,11 @@
         presetNoteEl.textContent = "";
         presetNoteEl.classList.remove("is-visible");
       }
+      syncPresetGlide();
     }
 
     if (filterInput) {
-      filterInput.addEventListener("input", runFilter);
+      filterInput.addEventListener("input", function () { runFilter(false); });
     }
 
     facetGroups.forEach(function (groupEl) {
@@ -415,7 +584,7 @@
           }
           clearPresetUI();
           syncFacetUI();
-          runFilter();
+          runFilter(true);
         });
       });
     });
@@ -430,7 +599,7 @@
 
           if (preset === "all" || alreadyActive) {
             clearPresetUI();
-            runFilter();
+            runFilter(true);
             return;
           }
 
@@ -446,9 +615,10 @@
             presetNoteEl.textContent = note;
             presetNoteEl.classList.toggle("is-visible", Boolean(note));
           }
-          runFilter();
+          runFilter(true);
         });
       });
+      window.addEventListener("resize", syncPresetGlide, { passive: true });
     }
 
     resetBtns.forEach(function (btn) {
@@ -457,12 +627,12 @@
         activeFacets = {};
         clearPresetUI();
         syncFacetUI();
-        runFilter();
+        runFilter(true);
       });
     });
 
     syncFacetUI();
-    runFilter();
+    runFilter(false);
 
     filterBridge = {
       toggleFacet: function (group, value) {
@@ -476,7 +646,7 @@
         }
         clearPresetUI();
         syncFacetUI();
-        runFilter();
+        runFilter(true);
       }
     };
   }
@@ -489,12 +659,20 @@
     return Boolean(s.querySelector("h2"));
   });
   var tocLinkMap = {};
+  var tocGlides = [];
   if (tocs.length > 0 && tocSections.length === 0) {
     root.setAttribute("data-no-toc", "true");
   }
   if (tocs.length > 0 && tocSections.length > 0) {
     tocs.forEach(function (toc) {
       var itemClass = toc.getAttribute("data-toc-item-class") || "nav-pill";
+      if (toc.classList.contains("tpl-doc-toc")) {
+        var tg = document.createElement("span");
+        tg.className = "toc-glide";
+        tg.setAttribute("aria-hidden", "true");
+        toc.appendChild(tg);
+        tocGlides.push({ toc: toc, glide: tg });
+      }
       tocSections.forEach(function (sec) {
         var h2 = sec.querySelector("h2");
         if (!h2) return;
@@ -528,15 +706,27 @@
       });
     });
 
+    function syncTocGlides() {
+      tocGlides.forEach(function (pair) {
+        var act = pair.toc.querySelector(".tpl-doc-toc-link.is-active");
+        if (!act || act.offsetHeight <= 0) return;
+        pair.glide.style.height = Math.max(12, act.offsetHeight - 10) + "px";
+        pair.glide.style.transform = "translateY(" + (act.offsetTop + 5) + "px)";
+        pair.toc.classList.add("has-toc-glide");
+      });
+    }
+
     function setActiveToc(id) {
       Object.keys(tocLinkMap).forEach(function (k) {
         tocLinkMap[k].forEach(function (a) {
           a.classList.toggle("is-active", k === id);
         });
       });
+      syncTocGlides();
     }
 
     setActiveToc(tocSections[0].id);
+    window.addEventListener("resize", syncTocGlides, { passive: true });
 
     Object.keys(tocLinkMap).forEach(function (secId) {
       tocLinkMap[secId].forEach(function (a) {
@@ -896,6 +1086,8 @@
     ];
     var TONE_COLOR = {
       accent: "var(--accent)",
+      ink: "var(--ink)",
+      ink2: "var(--ink2)",
       blue: "var(--blue)",
       green: "var(--green)",
       amber: "var(--amber)",
@@ -953,7 +1145,7 @@
       return niceStep * 4;
     }
 
-    chartCards.forEach(function (card) {
+    chartCards.forEach(function (card, chartIdx) {
       var type = (card.getAttribute("data-chart") || "bar").toLowerCase();
       var title = card.getAttribute("data-chart-title") || "";
       var sub = card.getAttribute("data-chart-sub") || "";
@@ -1050,15 +1242,16 @@
         }
 
         var slotW = plotW / items.length;
-        var barW = Math.max(14, Math.min(28, Math.round(slotW * 0.36)));
+        var barW = Math.max(14, Math.min(28, Math.round(slotW * 0.38)));
 
         items.forEach(function (it, idx) {
           var val = Number(it.value) || 0;
+          var isPeak = items.length > 1 && val === maxVal && maxVal > 0;
           var bh = topTick > 0 ? Math.max(val > 0 ? 4 : 0, (val / topTick) * plotH) : 0;
           var cx = padL + slotW * idx + slotW / 2;
           var bx = cx - barW / 2;
           var by = padT + plotH - bh;
-          var color = pickColor(it, idx, singleTone || "accent");
+          var color = isPeak ? "var(--accent)" : pickColor(it, idx, singleTone || "ink2");
           var pct = total > 0 ? Math.round((val / total) * 100) : 0;
 
           var rect = svgEl("rect", {
@@ -1067,8 +1260,9 @@
             y: by,
             width: barW,
             height: bh,
-            rx: 5,
-            fill: color
+            rx: 1.5,
+            fill: color,
+            "fill-opacity": isPeak ? 0.92 : 0.45
           });
           rect.addEventListener("mouseenter", function () {
             stage.classList.add("has-hover");
@@ -1083,6 +1277,18 @@
           });
           wireClick(rect, it);
           svg.appendChild(rect);
+
+          if (bh > 2) {
+            svg.appendChild(svgEl("line", {
+              x1: bx,
+              y1: by + 1,
+              x2: bx + barW,
+              y2: by + 1,
+              stroke: color,
+              "stroke-width": 2,
+              "pointer-events": "none"
+            }));
+          }
 
           var vTxt = svgEl("text", { class: "chart-val-text", x: cx, y: by - 6, "text-anchor": "middle" });
           vTxt.textContent = formatNum(val);
@@ -1103,7 +1309,7 @@
 
         var size = 168;
         var r = 60;
-        var strokeW = 20;
+        var strokeW = 16;
         var C = 2 * Math.PI * r;
         var dSvg = svgEl("svg", { class: "chart-svg", viewBox: "0 0 " + size + " " + size, role: "img", "aria-label": title || T.donutChart });
 
@@ -1213,31 +1419,90 @@
       } else if (type === "hbar") {
         var hList = document.createElement("div");
         hList.className = "chart-hbar-list";
+        var hRowMap = {};
         items.forEach(function (it, idx) {
           var val = Number(it.value) || 0;
+          var isPeak = items.length > 1 && val === maxVal && maxVal > 0;
           var pct = maxVal > 0 ? Math.round((val / maxVal) * 100) : 0;
-          var color = pickColor(it, idx, singleTone || "accent");
+          var sharePct = total > 0 ? Math.round((val / total) * 100) : 0;
+          var color = isPeak ? "var(--accent)" : pickColor(it, idx, singleTone || "ink");
           var hRow = document.createElement("div");
           hRow.className = "chart-hbar-row";
+          hRow.setAttribute("data-hbar-key", String(it.label || "").trim().toLowerCase());
           var nEl = document.createElement("span");
           nEl.className = "chart-hbar-name";
+          if (isPeak) nEl.style.color = "var(--ink)";
+          if (isPeak) nEl.style.fontWeight = "600";
           nEl.textContent = it.label;
           nEl.title = it.label;
           var trk = document.createElement("div");
           trk.className = "chart-hbar-track";
           var fill = svgEl("svg", { class: "chart-hbar-fill", width: "100%", height: "100%", "aria-hidden": "true" });
           fill.style.display = "block";
-          fill.appendChild(svgEl("rect", { width: pct + "%", height: "100%", rx: 5, fill: color }));
+          fill.appendChild(svgEl("rect", {
+            width: pct + "%",
+            height: "100%",
+            fill: color,
+            "fill-opacity": isPeak ? 0.9 : 0.34
+          }));
+          if (pct > 1) {
+            fill.appendChild(svgEl("line", {
+              x1: pct + "%",
+              y1: 0,
+              x2: pct + "%",
+              y2: "100%",
+              stroke: color,
+              "stroke-width": 2.4
+            }));
+          }
           trk.appendChild(fill);
           var numEl = document.createElement("span");
           numEl.className = "chart-hbar-num";
           numEl.textContent = formatUnitVal(val, unit);
+          if (items.length > 1 && total > 0) {
+            var shEl = document.createElement("span");
+            shEl.className = "chart-hbar-share";
+            shEl.textContent = sharePct + "%";
+            numEl.appendChild(shEl);
+          }
           hRow.appendChild(nEl);
           hRow.appendChild(trk);
           hRow.appendChild(numEl);
+
+          var keyLow = String(it.label || "").trim().toLowerCase();
+          hRowMap[keyLow] = hRow;
+
+          function setFocus(on) {
+            hList.classList.toggle("has-focus", on);
+            hRow.classList.toggle("is-focused", on);
+            document.querySelectorAll("[data-chart-focus]").forEach(function (refEl) {
+              var k = (refEl.getAttribute("data-chart-focus") || "").trim().toLowerCase();
+              if (k === keyLow) refEl.classList.toggle("is-chart-linked", on);
+            });
+          }
+
+          hRow.addEventListener("mouseenter", function () { setFocus(true); });
+          hRow.addEventListener("mouseleave", function () { setFocus(false); });
           wireClick(hRow, it);
           hList.appendChild(hRow);
         });
+
+        document.querySelectorAll("[data-chart-focus]").forEach(function (refEl) {
+          var k = (refEl.getAttribute("data-chart-focus") || "").trim().toLowerCase();
+          var targetRow = hRowMap[k];
+          if (!targetRow) return;
+          refEl.addEventListener("mouseenter", function () {
+            hList.classList.add("has-focus");
+            targetRow.classList.add("is-focused");
+            refEl.classList.add("is-chart-linked");
+          });
+          refEl.addEventListener("mouseleave", function () {
+            hList.classList.remove("has-focus");
+            targetRow.classList.remove("is-focused");
+            refEl.classList.remove("is-chart-linked");
+          });
+        });
+
         stage.appendChild(hList);
       }
 
@@ -1307,53 +1572,251 @@
   /* @end-module */
 
   /* @module waterfall */
-  /* 9. Interactive Waterfall Timeline ([data-waterfall]) */
+  /* 9. Tactile Chronometer & Waterfall Instrument ([data-waterfall]) */
   document.querySelectorAll("[data-waterfall]").forEach(function (box) {
+    var listEl = box.querySelector(".wf-list");
     var rows = Array.prototype.slice.call(box.querySelectorAll(".wf-row"));
     var detailEl = box.querySelector("[data-wf-detail]");
-    if (!rows.length) return;
+    if (!listEl || !rows.length) return;
     var unit = box.getAttribute("data-wf-unit") || "ms";
-    var total = rows.reduce(function (mx, r) {
-      var s = Number(r.getAttribute("data-wf-start") || 0);
-      var d = Number(r.getAttribute("data-wf-dur") || 0);
-      return Math.max(mx, s + d);
-    }, 1);
+    var hasAlt = rows.some(function (r) {
+      return r.hasAttribute("data-wf-alt-dur") || r.hasAttribute("data-wf-warm-dur");
+    });
+    var curMode = "primary";
+    var activeIdx = rows.findIndex(function (r) { return r.classList.contains("active"); });
+    if (activeIdx < 0) activeIdx = 0;
+    var sweepRaf = 0;
 
+    /* Precompute primary & alternate (warm) stage schedules */
+    var primaryStages = [];
+    var primaryTotal = 0;
     rows.forEach(function (r) {
       var s = Number(r.getAttribute("data-wf-start") || 0);
       var d = Number(r.getAttribute("data-wf-dur") || 0);
-      var bar = r.querySelector(".wf-bar");
-      if (bar) {
-        bar.style.left = ((s / total) * 100).toFixed(2) + "%";
-        bar.style.width = Math.max(4, (d / total) * 100).toFixed(2) + "%";
+      primaryStages.push({ start: s, dur: d });
+      if (s + d > primaryTotal) primaryTotal = s + d;
+    });
+    if (primaryTotal <= 0) primaryTotal = 1;
+
+    var altStages = [];
+    var altCursor = 0;
+    rows.forEach(function (r, idx) {
+      var rawAlt = r.getAttribute("data-wf-alt-dur");
+      if (rawAlt === null) rawAlt = r.getAttribute("data-wf-warm-dur");
+      var d = rawAlt !== null ? Math.max(0, Number(rawAlt) || 0) : primaryStages[idx].dur;
+      var explicitStart = r.getAttribute("data-wf-alt-start");
+      var s = explicitStart !== null ? (Number(explicitStart) || 0) : altCursor;
+      altStages.push({ start: s, dur: d });
+      altCursor = Math.max(altCursor, s + d);
+    });
+    var altTotal = Math.max(1, altCursor);
+
+    /* Inject top instrument toolbar */
+    var toolbar = document.createElement("div");
+    toolbar.className = "wf-toolbar";
+    var tbLeft = document.createElement("div");
+    tbLeft.className = "wf-toolbar-left";
+
+    var modeGlide = null;
+    var modeBtns = [];
+    if (hasAlt) {
+      var modesBox = document.createElement("div");
+      modesBox.className = "wf-modes";
+      modeGlide = document.createElement("span");
+      modeGlide.className = "wf-mode-glide";
+      modeGlide.setAttribute("aria-hidden", "true");
+      modesBox.appendChild(modeGlide);
+
+      var pLabel = box.getAttribute("data-wf-primary-label") || (isZh ? "冷启动 · Cold" : "Cold Cache");
+      var aLabel = box.getAttribute("data-wf-alt-label") || (isZh ? "连接复用 · Warm" : "Warm Reuse");
+
+      [
+        { key: "primary", label: pLabel },
+        { key: "alt", label: aLabel }
+      ].forEach(function (m) {
+        var mb = document.createElement("button");
+        mb.type = "button";
+        mb.className = "wf-mode-btn" + (m.key === curMode ? " is-active" : "");
+        mb.setAttribute("data-wf-mode", m.key);
+        mb.setAttribute("aria-pressed", String(m.key === curMode));
+        mb.textContent = m.label;
+        mb.addEventListener("click", function () {
+          if (curMode === m.key) return;
+          stopSweep();
+          setMode(m.key);
+        });
+        modesBox.appendChild(mb);
+        modeBtns.push(mb);
+      });
+      tbLeft.appendChild(modesBox);
+    }
+
+    var summaryEl = document.createElement("span");
+    summaryEl.className = "wf-summary-readout";
+    tbLeft.appendChild(summaryEl);
+
+    var ctrls = document.createElement("div");
+    ctrls.className = "wf-controls";
+    var playBtn = document.createElement("button");
+    playBtn.type = "button";
+    playBtn.className = "wf-ctrl-btn wf-play-btn";
+    playBtn.setAttribute("data-wf-play", "");
+    playBtn.textContent = isZh ? "▶ 脉冲回放" : "▶ Trace";
+    var prevStepBtn = document.createElement("button");
+    prevStepBtn.type = "button";
+    prevStepBtn.className = "wf-ctrl-btn wf-step-btn";
+    prevStepBtn.setAttribute("aria-label", isZh ? "上一阶段" : "Previous stage");
+    prevStepBtn.textContent = "‹";
+    var nextStepBtn = document.createElement("button");
+    nextStepBtn.type = "button";
+    nextStepBtn.className = "wf-ctrl-btn wf-step-btn";
+    nextStepBtn.setAttribute("aria-label", isZh ? "下一阶段" : "Next stage");
+    nextStepBtn.textContent = "›";
+    ctrls.appendChild(playBtn);
+    ctrls.appendChild(prevStepBtn);
+    ctrls.appendChild(nextStepBtn);
+
+    toolbar.appendChild(tbLeft);
+    toolbar.appendChild(ctrls);
+    box.insertBefore(toolbar, listEl);
+
+    /* Wrap .wf-list in .wf-stage-wrap with graduated time-axis ruler */
+    var stageWrap = document.createElement("div");
+    stageWrap.className = "wf-stage-wrap";
+    var rulerRow = document.createElement("div");
+    rulerRow.className = "wf-ruler-row";
+    var rCapL = document.createElement("span");
+    rCapL.className = "wf-ruler-cap";
+    rCapL.textContent = isZh ? "阶段" : "STAGE";
+    var ruler = document.createElement("div");
+    ruler.className = "wf-ruler";
+    var rulerTicks = [];
+    for (var ti = 0; ti <= 4; ti += 1) {
+      var tk = document.createElement("span");
+      tk.className = "wf-ruler-tick";
+      ruler.appendChild(tk);
+      rulerTicks.push(tk);
+    }
+    var rCapR = document.createElement("span");
+    rCapR.className = "wf-ruler-cap wf-ruler-cap-end";
+    rCapR.textContent = isZh ? "耗时" : "COST";
+    rulerRow.appendChild(rCapL);
+    rulerRow.appendChild(ruler);
+    rulerRow.appendChild(rCapR);
+
+    box.insertBefore(stageWrap, listEl);
+    stageWrap.appendChild(rulerRow);
+    stageWrap.appendChild(listEl);
+
+    /* Gliding row selection backdrop + per-track sweep playhead tick */
+    var rowGlide = document.createElement("div");
+    rowGlide.className = "wf-glide";
+    rowGlide.setAttribute("aria-hidden", "true");
+    listEl.insertBefore(rowGlide, listEl.firstChild);
+
+    var playheadTicks = [];
+    rows.forEach(function (r) {
+      var trk = r.querySelector(".wf-track");
+      if (trk) {
+        var ph = document.createElement("span");
+        ph.className = "wf-playhead-tick";
+        ph.setAttribute("aria-hidden", "true");
+        trk.appendChild(ph);
+        playheadTicks.push(ph);
       }
       r.setAttribute("tabindex", "0");
       r.setAttribute("role", "button");
     });
 
-    function selectRow(idx) {
-      rows.forEach(function (r, i) {
-        var on = i === idx;
-        r.classList.toggle("active", on);
-        r.setAttribute("aria-pressed", String(on));
+    function syncModeGlide() {
+      if (!modeGlide || !modeBtns.length) return;
+      var act = modeBtns.find(function (b) { return b.classList.contains("is-active"); }) || modeBtns[0];
+      if (!act || act.offsetWidth <= 0) return;
+      modeGlide.style.width = act.offsetWidth + "px";
+      modeGlide.style.transform = "translateX(" + (act.offsetLeft - 2) + "px)";
+    }
+
+    function syncRowGlide() {
+      var actRow = rows[activeIdx];
+      if (!actRow || actRow.offsetHeight <= 0) return;
+      rowGlide.style.height = actRow.offsetHeight + "px";
+      rowGlide.style.transform = "translateY(" + actRow.offsetTop + "px)";
+      listEl.classList.add("has-glide");
+    }
+
+    function currentSchedule() {
+      return curMode === "alt" ? { stages: altStages, total: altTotal } : { stages: primaryStages, total: primaryTotal };
+    }
+
+    function formatTick(v) {
+      return (Math.round(v * 10) / 10) + (v === 0 ? "" : " " + unit);
+    }
+
+    function renderTracks() {
+      var sched = currentSchedule();
+      /* Use primaryTotal as reference axis when morphing alt mode so bars visibly compress leftwards! */
+      var axisMax = hasAlt ? primaryTotal : sched.total;
+      rulerTicks.forEach(function (tk, i) {
+        var val = (axisMax * i) / 4;
+        tk.textContent = i === 0 ? ("0 " + unit) : (i === 4 ? (Math.round(axisMax) + " " + unit) : Math.round(val));
       });
+
+      while (summaryEl.firstChild) summaryEl.removeChild(summaryEl.firstChild);
+      var strongTot = document.createElement("strong");
+      strongTot.textContent = sched.total + " " + unit;
+      summaryEl.appendChild(strongTot);
+      if (curMode === "alt" && primaryTotal > 0 && sched.total < primaryTotal) {
+        var savedPct = Math.round(((primaryTotal - sched.total) / primaryTotal) * 100);
+        var deltaSpan = document.createElement("span");
+        deltaSpan.className = "wf-summary-delta";
+        deltaSpan.textContent = "−" + savedPct + "% (" + (isZh ? "省去 " : "saved ") + (primaryTotal - sched.total) + " " + unit + ")";
+        summaryEl.appendChild(deltaSpan);
+      } else {
+        var stCount = document.createElement("span");
+        stCount.textContent = "· " + rows.length + (isZh ? " 个阶段" : " stages");
+        summaryEl.appendChild(stCount);
+      }
+
+      rows.forEach(function (r, idx) {
+        var st = sched.stages[idx];
+        var bar = r.querySelector(".wf-bar");
+        var durEl = r.querySelector(".wf-dur");
+        var skipped = curMode === "alt" && st.dur <= 0;
+        r.classList.toggle("is-skipped", skipped);
+        if (bar) {
+          bar.style.left = ((st.start / axisMax) * 100).toFixed(2) + "%";
+          bar.style.width = skipped ? "2px" : Math.max(3.2, (st.dur / axisMax) * 100).toFixed(2) + "%";
+        }
+        if (durEl) {
+          durEl.textContent = st.dur + " " + unit;
+        }
+      });
+    }
+
+    function renderDetail(idx) {
       if (!detailEl) return;
+      var sched = currentSchedule();
       var r = rows[idx];
-      var s = Number(r.getAttribute("data-wf-start") || 0);
-      var d = Number(r.getAttribute("data-wf-dur") || 0);
-      var share = ((d / total) * 100).toFixed(1) + "%";
+      var st = sched.stages[idx];
+      var shareNum = sched.total > 0 ? ((st.dur / sched.total) * 100) : 0;
+      var share = shareNum.toFixed(1) + "%";
       var titleEl = r.querySelector(".wf-label strong");
       var title = titleEl ? titleEl.textContent.trim() : ("Stage " + (idx + 1));
       var proto = r.getAttribute("data-wf-proto") || "";
       var sub = r.getAttribute("data-wf-sub") || "";
-      var desc = r.getAttribute("data-wf-desc") || "";
+      var altDesc = r.getAttribute("data-wf-alt-desc");
+      var desc = (curMode === "alt" && altDesc) ? altDesc : (r.getAttribute("data-wf-desc") || "");
+      if (curMode === "alt" && st.dur <= 0 && !altDesc) {
+        desc = (isZh ? "连接与缓存已就绪，跳过该阶段（耗时 0 " + unit + "）。" : "Bypassed on warm reuse via cached DNS / persistent QUIC connection (0 " + unit + "). ") + desc;
+      }
 
       while (detailEl.firstChild) detailEl.removeChild(detailEl.firstChild);
 
       var top = document.createElement("div");
+      top.className = "wf-det-body";
       var tag = document.createElement("div");
       tag.className = "wf-det-tag";
-      tag.textContent = (isZh ? "阶段 " : "STAGE ") + String(idx + 1).padStart(2, "0") + " · " + share;
+      tag.textContent = (isZh ? "阶段 " : "STAGE ") + String(idx + 1).padStart(2, "0") + " · " + (st.dur <= 0 && curMode === "alt" ? (isZh ? "已复用" : "CACHED") : share);
       var h3 = document.createElement("h3");
       h3.className = "wf-det-title";
       h3.textContent = title;
@@ -1365,10 +1828,42 @@
       top.appendChild(p);
       detailEl.appendChild(top);
 
+      /* Proportional stage exposure meter */
+      var mWrap = document.createElement("div");
+      mWrap.className = "wf-meter-wrap";
+      var mHd = document.createElement("div");
+      mHd.className = "wf-meter-hd";
+      var mL = document.createElement("span");
+      mL.textContent = isZh ? "全链路耗时分布" : "BUDGET PROPORTION";
+      var mR = document.createElement("span");
+      mR.textContent = st.start + " → " + (st.start + st.dur) + " " + unit;
+      mHd.appendChild(mL);
+      mHd.appendChild(mR);
+      var meter = document.createElement("div");
+      meter.className = "wf-meter";
+      sched.stages.forEach(function (seg, sIdx) {
+        var segBtn = document.createElement("button");
+        segBtn.type = "button";
+        segBtn.className = "wf-meter-seg" + (sIdx === idx ? " is-active" : "");
+        var segTitleEl = rows[sIdx].querySelector(".wf-label strong");
+        var segName = segTitleEl ? segTitleEl.textContent.trim() : ("Stage " + (sIdx + 1));
+        segBtn.setAttribute("aria-label", segName + " (" + seg.dur + " " + unit + ")");
+        segBtn.title = segName + " · " + seg.dur + " " + unit;
+        segBtn.style.flexGrow = String(Math.max(0.35, seg.dur));
+        segBtn.addEventListener("click", function () {
+          stopSweep();
+          selectRow(sIdx, false);
+        });
+        meter.appendChild(segBtn);
+      });
+      mWrap.appendChild(mHd);
+      mWrap.appendChild(meter);
+      detailEl.appendChild(mWrap);
+
       var grid = document.createElement("dl");
       grid.className = "wf-det-grid";
       var kvs = [
-        [isZh ? "时间窗" : "Window", s + " → " + (s + d) + " " + unit],
+        [isZh ? "时间窗" : "Window", st.start + " → " + (st.start + st.dur) + " " + unit],
         [isZh ? "占比" : "Budget Share", share],
         [isZh ? "协议/层" : "Protocol", proto || "—"],
         [isZh ? "子系统" : "Subsystem", sub || "—"]
@@ -1387,16 +1882,503 @@
       detailEl.appendChild(grid);
     }
 
-    var initIdx = rows.findIndex(function (r) { return r.classList.contains("active"); });
-    if (initIdx < 0) initIdx = 0;
-    selectRow(initIdx);
+    function selectRow(idx, focusRow) {
+      activeIdx = (idx + rows.length) % rows.length;
+      rows.forEach(function (r, i) {
+        var on = i === activeIdx;
+        r.classList.toggle("active", on);
+        r.setAttribute("aria-pressed", String(on));
+      });
+      syncRowGlide();
+      renderDetail(activeIdx);
+      if (focusRow && rows[activeIdx]) rows[activeIdx].focus();
+    }
+
+    function setMode(nextMode) {
+      curMode = nextMode;
+      modeBtns.forEach(function (b) {
+        var on = b.getAttribute("data-wf-mode") === curMode;
+        b.classList.toggle("is-active", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      syncModeGlide();
+      renderTracks();
+      /* If switching to warm mode and current row is skipped (0ms), jump to first active stage */
+      if (curMode === "alt" && altStages[activeIdx] && altStages[activeIdx].dur <= 0) {
+        var firstLive = altStages.findIndex(function (s) { return s.dur > 0; });
+        if (firstLive >= 0) activeIdx = firstLive;
+      }
+      selectRow(activeIdx, false);
+    }
+
+    function stopSweep() {
+      if (sweepRaf) {
+        cancelAnimationFrame(sweepRaf);
+        sweepRaf = 0;
+      }
+      listEl.classList.remove("is-sweeping");
+      playBtn.classList.remove("is-playing");
+      playBtn.textContent = isZh ? "▶ 脉冲回放" : "▶ Trace";
+    }
+
+    function startSweep() {
+      if (sweepRaf) {
+        stopSweep();
+        return;
+      }
+      var sched = currentSchedule();
+      var axisMax = hasAlt ? primaryTotal : sched.total;
+      var endPct = (sched.total / axisMax) * 100;
+      var durationMs = 1550;
+      var t0 = performance.now();
+      listEl.classList.add("is-sweeping");
+      playBtn.classList.add("is-playing");
+      playBtn.textContent = isZh ? "■ 停止" : "■ Stop";
+
+      function frame(now) {
+        var p = Math.min(1, (now - t0) / durationMs);
+        var curTime = p * sched.total;
+        var pct = Math.min(100, (curTime / axisMax) * 100);
+        playheadTicks.forEach(function (ph) {
+          ph.style.left = pct.toFixed(2) + "%";
+        });
+        /* Activate matching stage under the playhead */
+        var hitIdx = activeIdx;
+        for (var i = 0; i < sched.stages.length; i += 1) {
+          var st = sched.stages[i];
+          if (st.dur > 0 && curTime >= st.start && curTime <= st.start + st.dur + 0.01) {
+            hitIdx = i;
+          }
+        }
+        if (hitIdx !== activeIdx) selectRow(hitIdx, false);
+        if (p < 1 && pct <= endPct + 0.5) {
+          sweepRaf = requestAnimationFrame(frame);
+        } else {
+          stopSweep();
+        }
+      }
+      sweepRaf = requestAnimationFrame(frame);
+    }
+
+    playBtn.addEventListener("click", startSweep);
+    prevStepBtn.addEventListener("click", function () { stopSweep(); selectRow(activeIdx - 1, false); });
+    nextStepBtn.addEventListener("click", function () { stopSweep(); selectRow(activeIdx + 1, false); });
 
     rows.forEach(function (r, idx) {
-      r.addEventListener("click", function () { selectRow(idx); });
+      r.addEventListener("click", function () { stopSweep(); selectRow(idx, false); });
       r.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectRow(idx); }
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          stopSweep();
+          selectRow(idx, false);
+        } else if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+          e.preventDefault();
+          stopSweep();
+          selectRow(idx + 1, true);
+        } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          stopSweep();
+          selectRow(idx - 1, true);
+        }
       });
     });
+
+    renderTracks();
+    selectRow(activeIdx, false);
+    syncModeGlide();
+    window.addEventListener("resize", function () {
+      syncModeGlide();
+      syncRowGlide();
+    }, { passive: true });
+  });
+  /* @end-module */
+
+  /* @module details */
+  /* 9b. Smooth spring accordion drawer for details.details-box */
+  if (!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+    document.querySelectorAll("details.details-box").forEach(function (det) {
+      var sum = det.querySelector("summary");
+      var body = det.querySelector(".details-body");
+      if (!sum || !body || typeof det.animate !== "function") return;
+      var anim = null;
+      sum.addEventListener("click", function (e) {
+        e.preventDefault();
+        if (anim) anim.cancel();
+        var startH = det.offsetHeight;
+        if (det.open) {
+          var endCloseH = sum.offsetHeight;
+          anim = det.animate(
+            [{ height: startH + "px" }, { height: endCloseH + "px" }],
+            { duration: 200, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+          );
+          anim.onfinish = function () { det.open = false; det.style.height = ""; anim = null; };
+          anim.oncancel = function () { det.style.height = ""; anim = null; };
+        } else {
+          det.open = true;
+          var endOpenH = det.offsetHeight;
+          anim = det.animate(
+            [{ height: startH + "px" }, { height: endOpenH + "px" }],
+            { duration: 220, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+          );
+          anim.onfinish = function () { det.style.height = ""; anim = null; };
+          anim.oncancel = function () { det.style.height = ""; anim = null; };
+        }
+      });
+    });
+  }
+  /* @end-module */
+
+  /* @module marginalia */
+  /* 9c. Interactive Bidirectional Marginalia / Sidenotes ([data-note-ref] <-> [data-note]) */
+  (function () {
+    var refs = Array.prototype.slice.call(document.querySelectorAll("[data-note-ref]"));
+    var notes = Array.prototype.slice.call(document.querySelectorAll("[data-note]"));
+    if (!refs.length && !notes.length) return;
+    var pinnedKey = null;
+
+    function highlightNote(key, on) {
+      refs.forEach(function (r) {
+        var match = r.getAttribute("data-note-ref") === key;
+        r.classList.toggle("is-active", Boolean(on && match));
+      });
+      notes.forEach(function (n) {
+        var match = n.getAttribute("data-note") === key;
+        n.classList.toggle("is-active", Boolean(on && match));
+      });
+    }
+
+    refs.forEach(function (r) {
+      var k = r.getAttribute("data-note-ref");
+      if (!k) return;
+      r.addEventListener("mouseenter", function () { highlightNote(k, true); });
+      r.addEventListener("mouseleave", function () { highlightNote(pinnedKey || k, Boolean(pinnedKey)); });
+      r.addEventListener("focus", function () { highlightNote(k, true); });
+      r.addEventListener("blur", function () { highlightNote(pinnedKey || k, Boolean(pinnedKey)); });
+      r.addEventListener("click", function () {
+        pinnedKey = pinnedKey === k ? null : k;
+        highlightNote(k, Boolean(pinnedKey));
+        if (pinnedKey && window.innerWidth <= 860) {
+          var targetNote = notes.find(function (n) { return n.getAttribute("data-note") === k; });
+          if (targetNote && typeof targetNote.scrollIntoView === "function") {
+            targetNote.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        }
+      });
+    });
+
+    notes.forEach(function (n) {
+      var k = n.getAttribute("data-note");
+      if (!k) return;
+      if (!n.hasAttribute("tabindex")) n.setAttribute("tabindex", "0");
+      n.addEventListener("mouseenter", function () { highlightNote(k, true); });
+      n.addEventListener("mouseleave", function () { highlightNote(pinnedKey || k, Boolean(pinnedKey)); });
+      n.addEventListener("click", function () {
+        pinnedKey = pinnedKey === k ? null : k;
+        highlightNote(k, Boolean(pinnedKey));
+      });
+    });
+  })();
+  /* @end-module */
+
+  /* @module specimen */
+  /* 9d. Live Studio Lookbook & Paper-Swatch Specimen Stage ([data-specimen]) */
+  document.querySelectorAll("[data-specimen]").forEach(function (box) {
+    var rail = box.querySelector(".specimen-rail");
+    var stage = box.querySelector("[data-specimen-stage]");
+    var swatches = Array.prototype.slice.call(box.querySelectorAll(".specimen-swatch[data-specimen-theme]"));
+    if (!rail || !stage || !swatches.length) return;
+
+    /* Wrap rail + stage inside .specimen-body if not already wrapped */
+    if (!rail.parentElement.classList.contains("specimen-body")) {
+      var bodyGrid = document.createElement("div");
+      bodyGrid.className = "specimen-body";
+      box.insertBefore(bodyGrid, rail);
+      bodyGrid.appendChild(rail);
+      bodyGrid.appendChild(stage);
+    }
+
+    /* Build curatorial family filter bar if swatches declare data-specimen-family */
+    var famSet = [];
+    swatches.forEach(function (sw) {
+      var f = (sw.getAttribute("data-specimen-family") || "").trim();
+      if (f && famSet.indexOf(f) === -1) famSet.push(f);
+    });
+    var FAM_LABELS = isZh ? {
+      all: "全部典藏 (" + swatches.length + ")",
+      print: "独立出版与书页",
+      stationery: "纸品文具与小志",
+      instrument: "精密仪器与暗房"
+    } : {
+      all: "All Editions (" + swatches.length + ")",
+      print: "Print & Monograph",
+      stationery: "Stationery & Zine",
+      instrument: "Instruments & Studio"
+    };
+
+    if (famSet.length > 1 && !box.querySelector(".specimen-top")) {
+      var topBar = document.createElement("div");
+      topBar.className = "specimen-top";
+      var famNav = document.createElement("div");
+      famNav.className = "specimen-families";
+      ["all"].concat(famSet).forEach(function (fk) {
+        var fb = document.createElement("button");
+        fb.type = "button";
+        fb.className = "specimen-fam-btn" + (fk === "all" ? " is-active" : "");
+        fb.setAttribute("data-fam-key", fk);
+        fb.textContent = FAM_LABELS[fk] || fk;
+        fb.addEventListener("click", function () {
+          famNav.querySelectorAll(".specimen-fam-btn").forEach(function (b) {
+            b.classList.toggle("is-active", b === fb);
+          });
+          var firstVisible = null;
+          swatches.forEach(function (sw) {
+            var match = fk === "all" || sw.getAttribute("data-specimen-family") === fk;
+            sw.classList.toggle("is-filtered-out", !match);
+            if (match && !firstVisible) firstVisible = sw;
+          });
+          var curAct = swatches[curIdx];
+          if (curAct && curAct.classList.contains("is-filtered-out") && firstVisible) {
+            selectSwatch(swatches.indexOf(firstVisible), false);
+          }
+        });
+        famNav.appendChild(fb);
+      });
+      var hint = document.createElement("span");
+      hint.className = "specimen-hint";
+      hint.textContent = isZh ? "点击纸样把玩材质与微交互 · ↑↓ 键切换" : "Click any swatch to inspect paper & tactile response · ↑↓ keys";
+      topBar.appendChild(famNav);
+      topBar.appendChild(hint);
+      box.insertBefore(topBar, box.firstChild);
+    }
+
+    /* Number swatches cleanly */
+    swatches.forEach(function (sw, idx) {
+      if (!sw.querySelector(".specimen-num")) {
+        var num = document.createElement("span");
+        num.className = "specimen-num";
+        num.textContent = String(idx + 1).padStart(2, "0");
+        sw.appendChild(num);
+      }
+    });
+
+    var curIdx = swatches.findIndex(function (s) { return s.classList.contains("active"); });
+    if (curIdx < 0) curIdx = 0;
+    var activeChannel = 1;
+
+    var CHANNELS = isZh ? [
+      { name: "字型呼吸度", pct: 74, val: "15px / 1.68", note: "离线子集化书籍衬线与几何正文字重" },
+      { name: "纸面克制感", pct: 92, val: "单色墨阶", note: "整张纸面承载内容，仅瓶颈处落一笔主墨" },
+      { name: "物理阻尼感", pct: 64, val: "220 ms", note: "弹簧曲线滑块与可推拉的时间轴游标" }
+    ] : [
+      { name: "Typography", pct: 76, val: "Offline WOFF2", note: "Full-page embedded book serif & geometric body pairing" },
+      { name: "Tonal Restraint", pct: 94, val: "1 Surgical Ink", note: "Continuous physical sheet with monochrome ink gradations" },
+      { name: "Spring Physics", pct: 68, val: "220 ms ease", note: "Gliding indicators, playhead scrubbers & tactile drawers" }
+    ];
+
+    function appendHeadlineWithItalic(el, raw) {
+      var parts = String(raw || "").split(/(<em>[^<]*<\/em>)/i);
+      parts.forEach(function (part) {
+        var m = /^<em>([^<]*)<\/em>$/i.exec(part);
+        if (m) {
+          var em = document.createElement("em");
+          em.textContent = m[1];
+          el.appendChild(em);
+        } else if (part) {
+          el.appendChild(document.createTextNode(part));
+        }
+      });
+    }
+
+    function applyThemeToWholePage(slug, mode) {
+      var optBtn = document.querySelector('.tpl-theme-menu [data-theme-opt="' + slug + '"]');
+      if (optBtn) {
+        optBtn.click();
+        return;
+      }
+      var sel = document.querySelector("[data-theme-preset-select]");
+      if (sel) {
+        sel.value = slug;
+        sel.dispatchEvent(new Event("change"));
+        return;
+      }
+      root.setAttribute("data-theme-preset", slug);
+      root.setAttribute("data-default-mode", mode);
+      applyTheme(mode);
+    }
+
+    function renderStage(idx) {
+      var sw = swatches[idx];
+      if (!sw) return;
+      var slug = sw.getAttribute("data-specimen-theme") || "editorial-paper";
+      var mode = sw.getAttribute("data-specimen-mode") || "light";
+      var stock = sw.getAttribute("data-specimen-stock") || "Studio Sheet";
+      var fonts = sw.getAttribute("data-specimen-fonts") || "DM Sans · Newsreader";
+      var layoutName = sw.getAttribute("data-specimen-layout") || "Editorial Spread";
+      var headline = sw.getAttribute("data-specimen-headline") || "Crafted like an <em>independent</em> object.";
+      var note = sw.getAttribute("data-specimen-note") || "";
+      var href = sw.getAttribute("data-specimen-href") || ("./themes/" + slug + ".html");
+
+      while (stage.firstChild) stage.removeChild(stage.firstChild);
+
+      var desk = document.createElement("div");
+      desk.className = "specimen-desk";
+      desk.setAttribute("data-theme-preset", slug);
+      desk.setAttribute("data-theme", mode);
+
+      var sheet = document.createElement("div");
+      sheet.className = "specimen-sheet";
+      sheet.setAttribute("data-theme-preset", slug);
+      sheet.setAttribute("data-theme", mode);
+
+      var colo = document.createElement("div");
+      colo.className = "specimen-colophon";
+      var coloL = document.createElement("span");
+      coloL.textContent = "N° " + String(idx + 1).padStart(2, "0") + " / " + String(swatches.length).padStart(2, "0") + " · " + stock;
+      colo.appendChild(coloL);
+      if (slug === "kyoto-washi") {
+        var seal = document.createElement("span");
+        seal.className = "specimen-seal";
+        seal.textContent = "印";
+        colo.appendChild(seal);
+      } else {
+        var coloR = document.createElement("span");
+        coloR.textContent = mode.toUpperCase() + " · " + layoutName;
+        colo.appendChild(coloR);
+      }
+      sheet.appendChild(colo);
+
+      var h3 = document.createElement("h3");
+      h3.className = "specimen-title";
+      appendHeadlineWithItalic(h3, headline);
+      sheet.appendChild(h3);
+
+      var p = document.createElement("p");
+      p.className = "specimen-note";
+      p.textContent = note;
+      sheet.appendChild(p);
+
+      /* Embedded playable 3-channel tactile micro-instrument */
+      var mini = document.createElement("div");
+      mini.className = "specimen-mini";
+      var readout = document.createElement("div");
+      readout.className = "specimen-mini-readout";
+
+      function syncReadout() {
+        while (readout.firstChild) readout.removeChild(readout.firstChild);
+        var ch = CHANNELS[activeChannel] || CHANNELS[0];
+        var rl = document.createElement("span");
+        rl.textContent = "▸ " + ch.note;
+        var rr = document.createElement("span");
+        rr.textContent = ch.val;
+        readout.appendChild(rl);
+        readout.appendChild(rr);
+      }
+
+      var miniRows = [];
+      CHANNELS.forEach(function (ch, cIdx) {
+        var mr = document.createElement("button");
+        mr.type = "button";
+        mr.className = "specimen-mini-row" + (cIdx === activeChannel ? " is-active" : "");
+        var mn = document.createElement("span");
+        mn.textContent = ch.name;
+        var mt = document.createElement("span");
+        mt.className = "specimen-mini-track";
+        var mf = document.createElement("span");
+        mf.className = "specimen-mini-fill";
+        mf.style.width = ch.pct + "%";
+        mt.appendChild(mf);
+        var mv = document.createElement("span");
+        mv.className = "specimen-mini-val";
+        mv.textContent = ch.pct + "%";
+        mr.appendChild(mn);
+        mr.appendChild(mt);
+        mr.appendChild(mv);
+        mr.addEventListener("click", function () {
+          activeChannel = cIdx;
+          miniRows.forEach(function (rEl, rI) {
+            rEl.classList.toggle("is-active", rI === activeChannel);
+          });
+          syncReadout();
+        });
+        mini.appendChild(mr);
+        miniRows.push(mr);
+      });
+      mini.appendChild(readout);
+      syncReadout();
+      sheet.appendChild(mini);
+
+      var specs = document.createElement("div");
+      specs.className = "specimen-specs";
+      [
+        [isZh ? "纸张与表面" : "Material Stock", stock],
+        [isZh ? "离线字型搭档" : "Offline Typefaces", fonts],
+        [isZh ? "版式骨骼" : "Spatial Skeleton", layoutName]
+      ].forEach(function (pair) {
+        var sc = document.createElement("div");
+        sc.className = "specimen-spec-cell";
+        var sLbl = document.createElement("span");
+        sLbl.textContent = pair[0];
+        var sVal = document.createElement("strong");
+        sVal.textContent = pair[1];
+        sc.appendChild(sLbl);
+        sc.appendChild(sVal);
+        specs.appendChild(sc);
+      });
+      sheet.appendChild(specs);
+
+      desk.appendChild(sheet);
+      stage.appendChild(desk);
+
+      var actions = document.createElement("div");
+      actions.className = "specimen-actions";
+      var syncBtn = document.createElement("button");
+      syncBtn.type = "button";
+      syncBtn.className = "specimen-sync-btn";
+      syncBtn.setAttribute("data-specimen-apply", slug);
+      syncBtn.textContent = isZh ? "◐ 将此材质应用至整页 (" + slug + ")" : "◐ Apply " + slug + " to entire page";
+      syncBtn.addEventListener("click", function () {
+        applyThemeToWholePage(slug, mode);
+      });
+
+      var safeHref = safeNavUrl(href);
+      var openA = document.createElement("a");
+      openA.className = "specimen-open-link";
+      openA.href = safeHref ? safeHref.href : ("./themes/" + slug + ".html");
+      openA.textContent = isZh ? "打开独立样张单页 ↗" : "Open dedicated edition ↗";
+
+      actions.appendChild(syncBtn);
+      actions.appendChild(openA);
+      stage.appendChild(actions);
+    }
+
+    function selectSwatch(idx, moveFocus) {
+      curIdx = (idx + swatches.length) % swatches.length;
+      swatches.forEach(function (s, i) {
+        var on = i === curIdx;
+        s.classList.toggle("active", on);
+        s.setAttribute("aria-selected", String(on));
+      });
+      renderStage(curIdx);
+      if (moveFocus && swatches[curIdx]) swatches[curIdx].focus();
+    }
+
+    swatches.forEach(function (sw, idx) {
+      sw.addEventListener("click", function () { selectSwatch(idx, false); });
+      sw.addEventListener("keydown", function (e) {
+        var step = 0;
+        if (e.key === "ArrowDown" || e.key === "ArrowRight") step = 1;
+        else if (e.key === "ArrowUp" || e.key === "ArrowLeft") step = -1;
+        if (step !== 0) {
+          e.preventDefault();
+          var visible = swatches.filter(function (s) { return !s.classList.contains("is-filtered-out"); });
+          var pos = visible.indexOf(sw);
+          var nextSw = visible[(pos + step + visible.length) % visible.length];
+          if (nextSw) selectSwatch(swatches.indexOf(nextSw), true);
+        }
+      });
+    });
+
+    selectSwatch(curIdx, false);
   });
   /* @end-module */
 
@@ -1491,5 +2473,483 @@
       }
     });
   });
+  /* @end-module */
+
+  /* @module ledger */
+  /* 12. Dotted-Leader Receipt Calculator ([data-ledger]) & Stepped Parameter Dial ([data-dial]) */
+  document.querySelectorAll("[data-ledger]").forEach(function (box) {
+    var modesWrap = box.querySelector("[data-ledger-modes]");
+    var btns = modesWrap ? Array.prototype.slice.call(modesWrap.querySelectorAll(".ledger-mode-btn")) : [];
+    var lines = Array.prototype.slice.call(box.querySelectorAll(".ledger-line"));
+    var totalEl = box.querySelector("[data-ledger-total]");
+    var noteOut = box.querySelector("[data-ledger-note-out]");
+    if (!lines.length) return;
+
+    var currency = box.getAttribute("data-ledger-currency") || "";
+    var unit = box.getAttribute("data-ledger-unit") || "";
+    var rawDec = box.getAttribute("data-ledger-decimals");
+    var reduced = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    var glide = null;
+    var savingTag = null;
+
+    if (modesWrap && btns.length > 0) {
+      var topRow = modesWrap.parentElement;
+      if (!topRow.classList.contains("ledger-top")) {
+        topRow = document.createElement("div");
+        topRow.className = "ledger-top";
+        box.insertBefore(topRow, modesWrap);
+        topRow.appendChild(modesWrap);
+      }
+      savingTag = document.createElement("span");
+      savingTag.className = "ledger-saving-tag";
+      topRow.appendChild(savingTag);
+
+      glide = document.createElement("span");
+      glide.className = "ledger-mode-glide";
+      glide.setAttribute("aria-hidden", "true");
+      modesWrap.insertBefore(glide, modesWrap.firstChild);
+    }
+
+    function syncGlide() {
+      if (!glide || !modesWrap) return;
+      var act = modesWrap.querySelector(".ledger-mode-btn.active") || btns[0];
+      if (!act || act.offsetWidth <= 0) return;
+      glide.style.width = act.offsetWidth + "px";
+      glide.style.transform = "translateX(" + (act.offsetLeft - 2) + "px)";
+    }
+
+    function fmtVal(v, refTot) {
+      var anchor = refTot !== undefined ? refTot : v;
+      var dec = rawDec !== null ? Number(rawDec) : (currency ? (Math.abs(anchor) < 1 && anchor !== 0 ? 3 : 2) : 0);
+      var numStr = Number(v).toLocaleString("en-US", {
+        minimumFractionDigits: dec,
+        maximumFractionDigits: dec
+      });
+      return currency + numStr + (unit ? (" " + unit.trim()) : "");
+    }
+
+    var curNums = lines.map(function (ln) { return Number(ln.getAttribute("data-ledger-base") || 0); });
+    var curTot = curNums.reduce(function (a, b) { return a + b; }, 0);
+    var animId = 0;
+
+    function applyBtn(btn, animate) {
+      if ( animId ) { cancelAnimationFrame(animId); animId = 0; }
+      var mult = Number(btn ? (btn.getAttribute("data-ledger-mult") || 1) : 1);
+      var disc = Number(btn ? (btn.getAttribute("data-ledger-discount") || 0) : 0);
+      var slot = btn ? (btn.getAttribute("data-ledger-slot") || "") : "";
+      var note = btn ? (btn.getAttribute("data-ledger-note") || "") : "";
+
+      btns.forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      syncGlide();
+      if (noteOut && note) noteOut.textContent = note;
+
+      var baseSum = 0;
+      var targetNums = lines.map(function (ln) {
+        var base = Number(ln.getAttribute("data-ledger-base") || 0);
+        baseSum += base * mult;
+        var val = base * mult;
+        var isDisc = false;
+        if (slot === "alt" && ln.hasAttribute("data-ledger-alt")) {
+          val = Number(ln.getAttribute("data-ledger-alt") || 0) * mult;
+          isDisc = val < base * mult;
+        } else if (disc > 0 && ln.getAttribute("data-ledger-cacheable") === "true") {
+          val = val * (1 - disc);
+          isDisc = true;
+        }
+        ln.classList.toggle("is-discounted", isDisc);
+        return val;
+      });
+      var targetTot = targetNums.reduce(function (a, b) { return a + b; }, 0);
+
+      if (savingTag) {
+        if (baseSum > 0 && targetTot < baseSum - 0.0001) {
+          var pct = Math.round(((baseSum - targetTot) / baseSum) * 100);
+          savingTag.textContent = "−" + pct + "% (" + (isZh ? "省去 " : "saved ") + fmtVal(baseSum - targetTot, targetTot) + ")";
+        } else {
+          savingTag.textContent = "";
+        }
+      }
+
+      if (!animate || reduced) {
+        curNums = targetNums.slice();
+        curTot = targetTot;
+        lines.forEach(function (ln, i) {
+          var amtEl = ln.querySelector(".ledger-amt");
+          if (amtEl) amtEl.textContent = fmtVal(curNums[i], targetTot);
+        });
+        if (totalEl) totalEl.textContent = fmtVal(curTot, targetTot);
+        return;
+      }
+
+      var startNums = curNums.slice();
+      var startTot = curTot;
+      var t0 = performance.now();
+      var dur = 240;
+
+      function step(now) {
+        var p = Math.min(1, (now - t0) / dur);
+        var ease = 1 - Math.pow(1 - p, 3);
+        curTot = startTot + (targetTot - startTot) * ease;
+        lines.forEach(function (ln, i) {
+          var v = startNums[i] + (targetNums[i] - startNums[i]) * ease;
+          curNums[i] = v;
+          var amtEl = ln.querySelector(".ledger-amt");
+          if (amtEl) amtEl.textContent = fmtVal(v, targetTot);
+        });
+        if (totalEl) totalEl.textContent = fmtVal(curTot, targetTot);
+        if (p < 1) {
+          animId = requestAnimationFrame(step);
+        } else {
+          animId = 0;
+        }
+      }
+      animId = requestAnimationFrame(step);
+    }
+
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () { applyBtn(b, true); });
+    });
+
+    var initBtn = btns.find(function (b) { return b.classList.contains("active"); }) || btns[0] || null;
+    applyBtn(initBtn, false);
+    window.addEventListener("resize", syncGlide, { passive: true });
+  });
+
+  document.querySelectorAll("[data-dial]").forEach(function (box) {
+    var groups = Array.prototype.slice.call(box.querySelectorAll(".dial-group"));
+    var gauges = Array.prototype.slice.call(box.querySelectorAll(".dial-gauge"));
+    var statusEl = box.querySelector("[data-dial-status]");
+    if (!groups.length || !gauges.length) return;
+
+    var groupState = groups.map(function (g) {
+      var vals = (g.getAttribute("data-dial-values") || "").split(",").map(function (s) { return s.trim(); });
+      var lblsRaw = g.getAttribute("data-dial-labels");
+      var lbls = lblsRaw ? lblsRaw.split(",").map(function (s) { return s.trim(); }) : vals;
+      var suffix = g.getAttribute("data-dial-suffix") || "";
+      var slider = g.querySelector(".dial-slider");
+      var curEl = g.querySelector("[data-dial-cur]");
+      var stops = Array.prototype.slice.call(g.querySelectorAll(".dial-stops span"));
+      return { g: g, vals: vals, lbls: lbls, suffix: suffix, slider: slider, curEl: curEl, stops: stops };
+    });
+
+    function updateDial() {
+      var idxs = groupState.map(function (st) {
+        var idx = st.slider ? Math.max(0, Math.min(st.lbls.length - 1, Number(st.slider.value) || 0)) : 0;
+        if (st.curEl) st.curEl.textContent = (st.lbls[idx] || "") + st.suffix;
+        return idx;
+      });
+
+      var anyWarn = false;
+      gauges.forEach(function (gg) {
+        var rawTbl = gg.getAttribute("data-dial-table") || "[]";
+        var tbl = [];
+        try { tbl = JSON.parse(rawTbl); } catch (e) { tbl = []; }
+        var val = 0;
+        if (Array.isArray(tbl)) {
+          var row = tbl[idxs[0] || 0];
+          val = Array.isArray(row) ? Number(row[idxs[1] || 0] || 0) : Number(row || 0);
+        }
+        var maxV = Math.max(1, Number(gg.getAttribute("data-dial-max") || 100));
+        var warnAttr = gg.getAttribute("data-dial-warn");
+        var isWarn = warnAttr !== null && val > Number(warnAttr);
+        if (isWarn) anyWarn = true;
+        var unit = gg.getAttribute("data-dial-unit") || "";
+        var outEl = gg.querySelector("[data-dial-out]");
+        var barEl = gg.querySelector("[data-dial-bar]");
+        if (outEl) outEl.textContent = val.toLocaleString("en-US") + (unit ? (" " + unit.trim()) : "");
+        if (barEl) barEl.style.width = Math.min(100, Math.max(4, (val / maxV) * 100)).toFixed(1) + "%";
+        gg.classList.toggle("is-warn", isWarn);
+      });
+
+      if (statusEl) {
+        var okMsg = statusEl.getAttribute("data-msg-ok") || (isZh ? "✓ 参数处于安全工作包络内" : "✓ NOMINAL · WITHIN HARDWARE ENVELOPE");
+        var warnMsg = statusEl.getAttribute("data-msg-warn") || (isZh ? "⚠ 超出硬件预算上限 · 请降低并发或量化精度" : "⚠ OVER BUDGET · REDUCE CONCURRENCY OR QUANTIZE");
+        statusEl.textContent = anyWarn ? warnMsg : okMsg;
+        statusEl.classList.toggle("is-warn", anyWarn);
+      }
+    }
+
+    groupState.forEach(function (st) {
+      if (st.slider) {
+        st.slider.addEventListener("input", updateDial);
+        st.slider.addEventListener("change", updateDial);
+      }
+      st.stops.forEach(function (sp, sIdx) {
+        sp.style.cursor = "pointer";
+        sp.addEventListener("click", function () {
+          if (st.slider) {
+            st.slider.value = String(sIdx);
+            updateDial();
+          }
+        });
+      });
+    });
+
+    updateDial();
+  });
+  /* @end-module */
+
+  /* @module deck */
+  var deckStage = document.querySelector("[data-deck-stage]");
+  if (deckStage) {
+    var deckSlides = Array.prototype.slice.call(deckStage.children).filter(function (el) {
+      return el && el.tagName === "SECTION";
+    });
+    if (deckSlides.length > 0) {
+      var deckPrev = document.querySelector("[data-deck-prev]");
+      var deckNext = document.querySelector("[data-deck-next]");
+      var deckCount = document.querySelector("[data-deck-count]");
+      var deckChap = document.querySelector("[data-deck-chapter]");
+      var deckProg = document.querySelector("[data-deck-progress]");
+      var deckStrip = document.querySelector("[data-deck-strip]");
+      var deckGridBtn = document.querySelector("[data-deck-grid-toggle]");
+      var deckFsBtn = document.querySelector("[data-deck-fs-toggle]");
+      var deckNotesBox = document.querySelector("[data-deck-notes]");
+      var deckNotesBody = document.querySelector("[data-deck-notes-body]");
+      var deckNotesBtn = document.querySelector("[data-deck-notes-toggle]");
+      var deckEyebrow = deckStage.getAttribute("data-deck-eyebrow") || "SLIDE EDITION";
+      var hasAnyNotes = Boolean(deckStage.querySelector(".slide-notes"));
+      if (deckNotesBtn && hasAnyNotes) {
+        deckNotesBtn.hidden = false;
+      }
+
+      function padSlide(n) {
+        return n < 10 ? "0" + n : String(n);
+      }
+
+      var deckTicks = [];
+      var slideLabels = deckSlides.map(function (sec, idx) {
+        if (!sec.id) sec.id = "s" + (idx + 1);
+        var lbl = (sec.getAttribute("data-toc-title") || "").trim();
+        if (!lbl) {
+          var h2 = sec.querySelector("h2");
+          if (h2) {
+            var cl = h2.cloneNode(true);
+            var sn = cl.querySelector(".sec-num");
+            if (sn && sn.parentNode) sn.parentNode.removeChild(sn);
+            lbl = cl.textContent.replace(/\s+/g, " ").trim();
+          } else if (sec.querySelector(".hero")) {
+            lbl = isZh ? "封面" : "Cover";
+          } else {
+            lbl = (isZh ? "第 " : "Slide ") + padSlide(idx + 1);
+          }
+        }
+        if (lbl.length > 16) lbl = lbl.slice(0, 15) + "…";
+
+        if (!sec.querySelector(".tpl-deck-stamp")) {
+          var stamp = document.createElement("div");
+          stamp.className = "tpl-deck-stamp";
+          stamp.setAttribute("aria-hidden", "true");
+          var sLeft = document.createElement("span");
+          sLeft.textContent = deckEyebrow;
+          var sRight = document.createElement("span");
+          sRight.textContent = "N° " + padSlide(idx + 1) + " / " + padSlide(deckSlides.length);
+          stamp.appendChild(sLeft);
+          stamp.appendChild(sRight);
+          sec.appendChild(stamp);
+        }
+
+        if (deckStrip) {
+          var tick = document.createElement("button");
+          tick.type = "button";
+          tick.className = "tpl-deck-tick";
+          tick.setAttribute("role", "tab");
+          tick.setAttribute("data-deck-tick", String(idx));
+          tick.setAttribute("title", padSlide(idx + 1) + " · " + lbl);
+          var tNum = document.createElement("span");
+          tNum.className = "tpl-deck-tick-num";
+          tNum.textContent = padSlide(idx + 1);
+          var tLbl = document.createElement("span");
+          tLbl.className = "tpl-deck-tick-lbl";
+          tLbl.textContent = lbl;
+          tick.appendChild(tNum);
+          tick.appendChild(tLbl);
+          tick.addEventListener("click", function () {
+            setGridView(false);
+            goToSlide(idx, true);
+          });
+          deckStrip.appendChild(tick);
+          deckTicks.push(tick);
+        }
+
+        sec.addEventListener("click", function (ev) {
+          if (root.getAttribute("data-deck-view") !== "grid") return;
+          if (ev.target && ev.target.closest && ev.target.closest("button, a, input, select, summary")) return;
+          setGridView(false);
+          goToSlide(idx, true);
+        });
+
+        return lbl;
+      });
+
+      var curSlide = 0;
+      var initHash = (window.location.hash || "").slice(1);
+      if (initHash) {
+        deckSlides.forEach(function (s, i) {
+          if (s.id === initHash) curSlide = i;
+        });
+      }
+
+      function setGridView(on) {
+        var next = Boolean(on);
+        root.setAttribute("data-deck-view", next ? "grid" : "stage");
+        if (deckGridBtn) deckGridBtn.setAttribute("aria-pressed", String(next));
+        requestAnimationFrame(function () {
+          window.dispatchEvent(new Event("resize"));
+        });
+      }
+
+      function setNotesOpen(on) {
+        if (!deckNotesBox || !hasAnyNotes) return;
+        var next = Boolean(on);
+        deckNotesBox.hidden = !next;
+        if (deckNotesBtn) deckNotesBtn.setAttribute("aria-pressed", String(next));
+      }
+
+      function goToSlide(targetIdx, pushHash) {
+        var clamped = Math.max(0, Math.min(deckSlides.length - 1, targetIdx));
+        var dir = clamped > curSlide ? "next" : (clamped < curSlide ? "prev" : "");
+        curSlide = clamped;
+        deckSlides.forEach(function (sec, idx) {
+          var active = idx === curSlide;
+          sec.classList.toggle("is-active", active);
+          sec.classList.toggle("is-dir-next", active && dir === "next");
+          sec.classList.toggle("is-dir-prev", active && dir === "prev");
+        });
+        deckTicks.forEach(function (t, idx) {
+          var active = idx === curSlide;
+          t.classList.toggle("is-active", active);
+          t.setAttribute("aria-selected", String(active));
+        });
+        var totStr = padSlide(curSlide + 1) + " / " + padSlide(deckSlides.length);
+        if (deckCount) deckCount.textContent = totStr;
+        if (deckChap) deckChap.textContent = totStr + " · " + slideLabels[curSlide];
+        if (deckProg) deckProg.style.width = (((curSlide + 1) / deckSlides.length) * 100).toFixed(1) + "%";
+        if (deckPrev) deckPrev.disabled = curSlide === 0;
+        if (deckNext) deckNext.disabled = curSlide === deckSlides.length - 1;
+
+        if (deckNotesBody) {
+          var noteEl = deckSlides[curSlide].querySelector(".slide-notes");
+          deckNotesBody.textContent = noteEl ? noteEl.textContent.replace(/\s+/g, " ").trim() : (isZh ? "（当前页无演讲备注）" : "(No presenter notes for this slide)");
+        }
+        if (pushHash && window.history && window.history.replaceState) {
+          try { window.history.replaceState(null, "", "#" + deckSlides[curSlide].id); } catch (e) {}
+        }
+        if (root.getAttribute("data-deck-view") !== "grid") {
+          window.scrollTo(0, 0);
+        }
+        requestAnimationFrame(function () {
+          window.dispatchEvent(new Event("resize"));
+        });
+      }
+
+      if (deckPrev) deckPrev.addEventListener("click", function () { setGridView(false); goToSlide(curSlide - 1, true); });
+      if (deckNext) deckNext.addEventListener("click", function () { setGridView(false); goToSlide(curSlide + 1, true); });
+      if (deckGridBtn) {
+        deckGridBtn.addEventListener("click", function () {
+          setGridView(root.getAttribute("data-deck-view") !== "grid");
+        });
+      }
+      if (deckNotesBtn) {
+        deckNotesBtn.addEventListener("click", function () {
+          setNotesOpen(deckNotesBox ? deckNotesBox.hidden : false);
+        });
+      }
+      if (deckFsBtn) {
+        deckFsBtn.addEventListener("click", function () {
+          if (document.fullscreenElement) {
+            document.exitFullscreen().catch(function () {});
+          } else if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(function () {});
+          }
+        });
+      }
+
+      document.addEventListener("keydown", function (ev) {
+        if (ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+        var act = document.activeElement;
+        var tag = act && act.tagName ? act.tagName.toUpperCase() : "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (act && act.isContentEditable)) return;
+        var menu = document.querySelector("[data-theme-menu]");
+        if (menu && !menu.hidden) return;
+
+        var k = ev.key;
+        if (k === "ArrowRight" || k === "PageDown" || (k === " " && tag !== "BUTTON" && tag !== "A" && tag !== "SUMMARY")) {
+          ev.preventDefault();
+          if (root.getAttribute("data-deck-view") === "grid") setGridView(false);
+          goToSlide(curSlide + 1, true);
+        } else if (k === "ArrowLeft" || k === "PageUp") {
+          ev.preventDefault();
+          if (root.getAttribute("data-deck-view") === "grid") setGridView(false);
+          goToSlide(curSlide - 1, true);
+        } else if (k === "Home") {
+          ev.preventDefault();
+          goToSlide(0, true);
+        } else if (k === "End") {
+          ev.preventDefault();
+          goToSlide(deckSlides.length - 1, true);
+        } else if (k === "g" || k === "G") {
+          ev.preventDefault();
+          setGridView(root.getAttribute("data-deck-view") !== "grid");
+        } else if ((k === "n" || k === "N") && hasAnyNotes) {
+          ev.preventDefault();
+          setNotesOpen(deckNotesBox ? deckNotesBox.hidden : false);
+        } else if (k === "f" || k === "F") {
+          if (document.fullscreenElement) {
+            document.exitFullscreen().catch(function () {});
+          } else if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(function () {});
+          }
+        } else if (k === "Escape") {
+          if (root.getAttribute("data-deck-view") === "grid") {
+            ev.preventDefault();
+            setGridView(false);
+          } else if (deckNotesBox && !deckNotesBox.hidden) {
+            ev.preventDefault();
+            setNotesOpen(false);
+          }
+        } else if (/^[1-9]$/.test(k)) {
+          var numIdx = Number(k) - 1;
+          if (numIdx < deckSlides.length) {
+            ev.preventDefault();
+            if (root.getAttribute("data-deck-view") === "grid") setGridView(false);
+            goToSlide(numIdx, true);
+          }
+        }
+      });
+
+      var touchX0 = 0;
+      var touchY0 = 0;
+      var touchSkip = false;
+      deckStage.addEventListener("touchstart", function (ev) {
+        if (!ev.touches || ev.touches.length !== 1) return;
+        var tgt = ev.target;
+        touchSkip = Boolean(tgt && tgt.closest && tgt.closest("input, .table-wrap, pre"));
+        touchX0 = ev.touches[0].clientX;
+        touchY0 = ev.touches[0].clientY;
+      }, { passive: true });
+      deckStage.addEventListener("touchend", function (ev) {
+        if (touchSkip || root.getAttribute("data-deck-view") === "grid" || !ev.changedTouches || !ev.changedTouches.length) return;
+        var dx = ev.changedTouches[0].clientX - touchX0;
+        var dy = ev.changedTouches[0].clientY - touchY0;
+        if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+          goToSlide(dx < 0 ? curSlide + 1 : curSlide - 1, true);
+        }
+      }, { passive: true });
+
+      window.addEventListener("hashchange", function () {
+        var h = (window.location.hash || "").slice(1);
+        deckSlides.forEach(function (s, i) {
+          if (s.id === h && i !== curSlide) goToSlide(i, false);
+        });
+      });
+
+      goToSlide(curSlide, false);
+    }
+  }
   /* @end-module */
 })();

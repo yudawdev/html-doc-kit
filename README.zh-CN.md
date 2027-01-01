@@ -2,14 +2,14 @@
 
 **编译文档，而不是视觉抽盲盒。**
 
-👉 **[在线案例展厅（10 套主题实时试看）](https://yudawdev.github.io/html-doc-kit/)** · [English](./README.md) · [主题路线图](./docs/THEME-ROADMAP.md) · [贡献指南](./CONTRIBUTING.md) · [更新日志](./CHANGELOG.md)
+👉 **[在线案例展厅（13 套主题实时试看）](https://yudawdev.github.io/html-doc-kit/)** · [English](./README.md) · [主题路线图](./docs/THEME-ROADMAP.md) · [贡献指南](./CONTRIBUTING.md) · [更新日志](./CHANGELOG.md)
 
 ```bash
 # 一行安装为 Agent Skill（支持 Claude Code / Codex / Cursor / Antigravity）
 npx skills add yudawdev/html-doc-kit
 ```
 
-面向 AI Coding Agent 的确定性 HTML 文档编译器、**10 套精选视觉主题**与双层视觉/交互质检门禁。只写干净的语义片段，一键编译为零依赖、单文件自包含 HTML，自动保障亮暗主题与桌面/移动端响应式排版。
+面向 AI Coding Agent 的确定性 HTML 文档编译器、**13 套独立文创级纸张/器物主题**（按需内联全套离线正文字体与书籍衬线字型）与双层视觉/交互质检门禁。只写干净的语义片段，一键编译为零依赖、单文件自包含 HTML，自动保障亮暗主题与桌面/移动端响应式排版。
 
 ![10 套视觉主题同题对比总览](./assets/themes-10-gallery.png)
 
@@ -17,13 +17,13 @@ npx skills add yudawdev/html-doc-kit
 
 ## 为什么做 HTML Doc Kit
 
-AI Coding Agent 擅长梳理技术内容，但一旦把空白的 `<style>` 标签交给它，排版质量就会沦为「视觉抽盲盒」。HTML Doc Kit 主动收回无约束的 CSS 自由度，用确定性编译器、**10 套零撞车工作室级主题**、**16 个活跃语义组件**（默认无框编辑阅读范式）与自动化视觉质检，稳稳托住每一次交付的下限。
+AI Coding Agent 擅长梳理技术内容，但一旦把空白的 `<style>` 标签交给它，不仅排版会沦为「视觉抽盲盒」，还会白白烧掉数千个高价 Output Token。HTML Doc Kit 主动收回无约束的 CSS 自由度，用确定性编译器、**3 套空间模板**（长文 `doc`、检索图谱 `map` 与 **`16:10` 单文件杂志幻灯片 `deck`**）、**13 套零撞车工作室级主题 × 4 种独立版式骨骼**（按需内联离线子集化字体）、**19 个活跃语义与器物级交互组件**（书页联动眉批、12 栏折页海报、热敏虚线算力账单、Braun 步进档位模拟器、冷热变形计时器、活体纸样展台）、**零依赖扩展 Markdown 直编前端**（`*.md` → HTML）与自动化视觉质检，既做出独立买手店级质感，又把 Token 开销压到极致。
 
-| 方案 | 视觉一致性 | 移动端与暗黑模式 | 交付产物 |
-| :--- | :--- | :--- | :--- |
-| **AI 裸写 HTML** | 视觉抽盲盒——滥用渐变紫、卡片臃肿、大段文字墙 | 移动端频繁横向溢出；暗黑模式缺失或对比度崩坏 | 不可复用的一次性页面 |
-| **静态模板** | 结构僵化，难以适配 RFC、事故复盘或交互式图谱 | 手改 CSS 极易破坏响应式布局 | 繁琐的样板代码 |
-| **HTML Doc Kit** | **确定性编译器**——2 套模板、**10 套视觉主题**、**16 个活跃组件**、严格 Lint | **双层 QA 门禁**——DOM Lint（行号/`--json`）+ 4 格视觉、对比度与 14 页全量 E2E | **单文件自包含 ~34–93 KB HTML** |
+| 方案 | 视觉一致性 | Token 开销 | 移动端与暗黑模式 | 交付产物 |
+| :--- | :--- | :--- | :--- | :--- |
+| **AI 裸写 HTML / PPT** | 视觉抽盲盒——滥用渐变紫、卡片臃肿、大段文字墙 | 单页 `4,500–8,000` Output Token + 多轮返工修排版 | 移动端频繁横向溢出；暗黑模式缺失或崩坏 | 不可复用的一次性页面 |
+| **静态模板** | 结构僵化，难以适配 RFC、技术演讲或交互式图谱 | 机械拷贝冗余样板代码 | 手改 CSS 极易破坏响应式布局 | 繁琐的样板代码 |
+| **HTML Doc Kit** | **确定性编译器**——**3 套模板**（`doc` / `map` / `deck`）、**13 套主题**、**19 个活跃组件**、严格 Lint | **`--catalog --genre` 切片（省 `73%` 输入）** + **`*.md` 直编（`~500` 输出 tok）** | **双层 QA 门禁**——DOM Lint + 逐帧 4 格视觉、对比度与 72 态全量 E2E | **100% 离线单文件自包含 HTML** |
 
 ---
 
@@ -33,7 +33,7 @@ AI Coding Agent 擅长梳理技术内容，但一旦把空白的 `<style>` 标�
 
 ### 方式 A · 作为 Agent Skill 一键接入（Claude Code / Codex / Cursor / Antigravity）
 
-安装自包含 Skill 后，直接在任意项目目录用自然语言让 Agent 出页（Skill 会自动定位其自带的 `scripts/build_page.py`，无需手敲命令）：
+安装自包含 Skill 后，直接在任意项目目录用自然语言让 Agent 出页或做幻灯片（Skill 会按体裁调用 `--catalog --genre` 切片加载所需组件，绝不整本硬塞）：
 
 ```bash
 npx skills add yudawdev/html-doc-kit
@@ -41,9 +41,9 @@ npx skills add yudawdev/html-doc-kit
 
 随后在任意工作区直接对 Agent 说：
 
-> *「用 `html-doc-kit`（`obsidian-signal` 主题）把 `docs/rfc.md` 编译成独立 HTML 单页，并跑 `--strict --qa` 验收。」*
+> *「用 `html-doc-kit` 把 `docs/rfc.md` 编译成一套 `swiss-grid` 风格的单文件杂志幻灯片（`--genre deck`），并跑 `--strict --qa` 验收。」*
 
-### 方式 B · 克隆仓库直接运行独立 CLI
+### 方式 B · 直接编译扩展 Markdown（`*.md`）或语义片段（`*.frag.html`）
 
 克隆本仓库（若已通过 `npx skills add` 安装，也可直接调用 `<SKILL_DIR>/scripts/build_page.py`）：
 
@@ -51,36 +51,23 @@ npx skills add yudawdev/html-doc-kit
 git clone https://github.com/yudawdev/html-doc-kit.git
 cd html-doc-kit
 
-# 1. 生成一份可直接通过 --strict 校验的起手片段
-python3 scripts/build_page.py --init /tmp/my-rfc.frag.html
+# 1a. 生成极简 Markdown 杂志幻灯片起手稿（支持 essay | spec | ledger | briefing | runbook | atlas | deck）
+python3 scripts/build_page.py --init /tmp/keynote.md --genre deck
+python3 scripts/build_page.py --in /tmp/keynote.md --out /tmp/keynote.html --theme-switcher --strict
 
-# 2. 任选 10 套视觉主题之一编译为单文件 HTML，并开启严格 Lint
-python3 scripts/build_page.py \
-  --in /tmp/my-rfc.frag.html \
-  --out /tmp/my-rfc.html \
-  --theme obsidian-signal \
-  --strict
+# 1b. 或生成语义 HTML 片段以获得更精细的多栏排版控制
+python3 scripts/build_page.py --init /tmp/my-spec.frag.html --genre spec
+python3 scripts/build_page.py --in /tmp/my-spec.frag.html --out /tmp/my-spec.html --theme swiss-grid --strict
 
-# 3. 一键切换视觉风格——原语义片段一个字不用改
-python3 scripts/build_page.py \
-  --in /tmp/my-rfc.frag.html \
-  --out /tmp/my-rfc-paper.html \
-  --theme editorial-paper \
-  --strict
+# 2. 按体裁切片查看组件契约（<3.5 KB 极轻量上下文，专为 AI Agent 设计）
+python3 scripts/build_page.py --catalog --genre deck
 
-# 可选：运行 4 格无头视觉 + 全按钮点击回归 QA
+# 3. 可选：运行无头 4 格视觉、幻灯片逐帧溢出与全交互点击回归 QA
 python3 scripts/build_page.py \
-  --in /tmp/my-rfc.frag.html \
-  --out /tmp/my-rfc.html \
-  --theme blueprint-cad \
+  --in /tmp/keynote.md \
+  --out /tmp/keynote.html \
+  --theme swiss-grid \
   --strict --qa
-
-# 可选：嵌入全部 10 套主题并提供顶栏无刷新主题切换器
-python3 scripts/build_page.py \
-  --in /tmp/my-rfc.frag.html \
-  --out /tmp/my-rfc-switcher.html \
-  --theme obsidian-signal \
-  --theme-switcher --strict
 ```
 
 ### 方式 C · 零克隆分发（`uvx` / `pipx` / `npx`）与 GitHub Action
@@ -104,26 +91,29 @@ npx html-doc-kit --in docs/rfc.frag.html --out docs/rfc.html --theme obsidian-si
     qa: "true"
 ```
 
-编译产物按需 Tree-shake 并内联片段实际用到的组件 CSS 与模块化 `core.js` 运行时——无外部 CDN 依赖、无前端构建链，双击即可离线打开且无暗色首屏闪白（FOWT）。`--theme-switcher` 为按需开关，不传时保持 `0` 额外字节开销。
+编译产物按需 Tree-shake 并内联片段实际用到的组件 CSS、离线子集化 WOFF2 正文与展示字体（每字重仅 `11–22 KB`，传 `--no-fonts` 可纯系统字体输出）与模块化 `core.js` 运行时——无外部 CDN 依赖、无前端构建链，双击即可离线打开且无暗色首屏闪白（FOWT）。`--theme-switcher` 为按需开关，不传时保持 `0` 额外字节开销。
 
 ---
 
-## 10 套一等公民视觉主题（`--theme`）
+## 13 套工作室主题与独立体裁作品（`--theme`）
 
-每套主题均围绕独立的**材质、字型与排版节奏**设计（绝非简单换强调色），全部支持亮/暗双模式切换并通过 `0px` 移动端溢出 QA。后续 12 套候补主题规划详见 [docs/THEME-ROADMAP.md](./docs/THEME-ROADMAP.md)。
+每套主题不仅拥有独立的**整张纸面肌理、空间骨骼与离线字型搭档**，在在线展厅中还配有各自灵魂契合的**独立体裁代表作**（绝非同一份模板换皮），全部支持亮/暗双模式切换并通过 `0px` 移动端溢出 QA。后续 9 套候补主题规划详见 [docs/THEME-ROADMAP.md](./docs/THEME-ROADMAP.md)。
 
-| # | 主题参数（`--theme`） | 默认模式 | 视觉调性与代表材质 | 同题交互 Demo |
-| :---: | :--- | :---: | :--- | :---: |
-| 01 | `editorial-paper` | `light` | 暖棉纸质底、衬线大标题与朱红斜体强调（Stripe Press × NYT） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/editorial-paper.html) |
-| 02 | `swiss-grid` | `light` | 外露 2px 结构黑线、零圆角、超大粗黑数字与安全橙（Teenage Engineering） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/swiss-grid.html) |
-| 03 | `obsidian-signal` | `dark` | 深黑石墨、薄荷绿环境光晕与斜体衬线关键词（Linear × Raycast） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/obsidian-signal.html) |
-| 04 | `liquid-glass` | `dark` | 漫反射极光底、28px 毛玻璃折射面板与双层高光描边（iOS 26 / visionOS） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/liquid-glass.html) |
-| 05 | `blueprint-cad` | `dark` | 普鲁士蓝底、双刻度毫米工程坐标网与十字准星（Aerospace CAD） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/blueprint-cad.html) |
-| 06 | `phosphor-crt` | `dark` | 复古琥珀磷光终端、细腻扫描线与浅色绿条电脑纸（Hacker News 极客风） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/phosphor-crt.html) |
-| 07 | `ceramic-bento` | `light` | 珍珠白陶瓷与哑光钛黑、22px 柔光圆角卡片与钴蓝点缀（Apple 规格页风） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/ceramic-bento.html) |
-| 08 | `ft-salmon` | `light` | 标志性鲑鱼粉纸底、酒红/牛津青财经语义与账本表格（Financial Times） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/ft-salmon.html) |
-| 09 | `risograph-zine` | `light` | 非涂布纸质感、钴蓝 × 荧光珊瑚红双色油墨与硬偏移阴影（孔版印刷风） | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/risograph-zine.html) |
-| 10 | `kyoto-washi` | `light` | 京都和纸 × 墨韵明朝衬线与朱红印章，深色自动切换黑漆金缮风 | [在线试看](https://yudawdev.github.io/html-doc-kit/themes/kyoto-washi.html) |
+| # | 主题参数（`--theme`） | 默认模式 | 纸张材质与空间骨骼 | 独立体裁代表作 |
+| :---: | :--- | :---: | :--- | :--- |
+| 01 | `editorial-paper` | `light` | 典藏纯棉书页（`monograph`）、书籍衬线与页边联动眉批 | [*On Small, Durable Compilers*](https://yudawdev.github.io/html-doc-kit/themes/editorial-paper.html) |
+| 02 | `swiss-grid` | `light` | Braun 工业规格板（`poster`）、4px 朱红顶冠与步进档位模拟器 | [*TP-07 Tensor Serving Datasheet*](https://yudawdev.github.io/html-doc-kit/themes/swiss-grid.html) |
+| 03 | `obsidian-signal` | `dark` | 石墨暗房工作台（`folio`）、微光薄荷线与二进制帧体积账本 | [*Zero-Latency Delta Sync v2.4*](https://yudawdev.github.io/html-doc-kit/themes/obsidian-signal.html) |
+| 04 | `liquid-glass` | `dark` | 烟熏折射毛玻璃（`folio`）、90 Hz 空间音频与帧预算推演器 | [*90 Hz Spatial Audio & Shader Studio*](https://yudawdev.github.io/html-doc-kit/themes/liquid-glass.html) |
+| 05 | `blueprint-cad` | `dark` | 普鲁士晒图蓝纸（`poster`）、内联 SVG 零拷贝存储架构蓝图 | [*DWG-204 Zero-Copy Storage Engine*](https://yudawdev.github.io/html-doc-kit/themes/blueprint-cad.html) |
+| 06 | `phosphor-crt` | `dark` | 琥珀磷光终端屏（`slip`）、三阶段可复制故障排查应急手册 | [*Socket Leak Triage Runbook*](https://yudawdev.github.io/html-doc-kit/themes/phosphor-crt.html) |
+| 07 | `ceramic-bento` | `light` | 珠光白瓷图谱（`map`）、硬件档位预设、多维筛选与对比抽屉 | [*Local Model & Workstation Atlas*](https://yudawdev.github.io/html-doc-kit/themes/ceramic-bento.html) |
+| 08 | `ft-salmon` | `light` | 金融时报鲑鱼粉大报（`monograph`）、环形与柱状双图资本开支简报 | [*Where AI Capex Actually Flows*](https://yudawdev.github.io/html-doc-kit/themes/ft-salmon.html) |
+| 09 | `risograph-zine` | `light` | 双滚筒大豆油墨小志（`monograph`）、周末独立开发宣言海报 | [*The Weekend Local-First Zine*](https://yudawdev.github.io/html-doc-kit/themes/risograph-zine.html) |
+| 10 | `kyoto-washi` | `light` | 手漉越前和纸（`monograph`）、朱文「印」落款与留白美学随笔 | [*Designing with Emptiness*](https://yudawdev.github.io/html-doc-kit/themes/kyoto-washi.html) |
+| 11 | `monochrome-vogue` | `light` | 纯黑白画廊艺术画册（`monograph`）、三展厅平面图与字号张力标本 | [*Exhibition N° 09 — Form Follows Contrast*](https://yudawdev.github.io/html-doc-kit/themes/monochrome-vogue.html) |
+| 12 | `thermal-receipt` | `light` | 740px 居中锯齿热敏凭条（`slip`）、1x / 100x / 缓存算力账单机 | [*Autonomous Refactor Cost Slip*](https://yudawdev.github.io/html-doc-kit/themes/thermal-receipt.html) |
+| 13 | `nasa-telemetry` | `dark` | 深空遥测石板（`poster`）、25 Hz 主备总线切换脉冲计时器 | [*FLT-08 Guidance & Failover Trace*](https://yudawdev.github.io/html-doc-kit/themes/nasa-telemetry.html) |
 
 *（省略 `--theme` 时回退无框编辑式 `default` 基准皮肤，支持 `--accent cobalt | indigo | emerald | slate`。）*
 
@@ -153,14 +143,15 @@ python3 tests/run_fixtures.py --with-qa
 
 ## 案例展厅（Showcase Gallery）
 
-`docs-site/` 下的旗舰案例与 10 套主题展示页均由 `examples/showcase/*.frag.html` 直接编译，并通过 `--strict --qa` 全量验收。
+`docs-site/` 下的 5 篇旗舰案例（含全新 `16:10` 单文件杂志幻灯片）与 13 套独立体裁主题作品均由 `examples/showcase/` 直接编译，并通过 72 态 `--strict --qa` 全量验收。
 
-| 文档案例 | 编译产物 | 体积 | 主题与组件亮点 |
-| :--- | :--- | :---: | :--- |
-| **展厅首页 & 10 主题总览** | [index.html](https://yudawdev.github.io/html-doc-kit/) | 56.1 KB | `obsidian-signal` · 无框 `ed-rows`、整行可点 10 主题矩阵与 `tabs-line` 速装 |
-| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](https://yudawdev.github.io/html-doc-kit/open-source-ai-stack.html) | 92.6 KB | `map` + `ceramic-bento` · 工作流预设、双维筛选、并排对比托盘 |
-| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](https://yudawdev.github.io/html-doc-kit/coding-agent-anatomy.html) | 78.6 KB | `doc` + `editorial-paper` · 平铺 `ed-rows` 账本、护栏 `matrix`、增量 Token 图 |
-| **What Happens When You Type google.com?** | [how-the-web-works.html](https://yudawdev.github.io/html-doc-kit/how-the-web-works.html) | 52.8 KB | `doc` + `obsidian-signal` · 交互式 **`waterfall` 瀑布流**、平铺 `ed-rows`、冷热访问对比 |
+| 文档案例 | 编译产物 | 主题与交互亮点 |
+| :--- | :--- | :--- |
+| **展厅首页 & 活体纸样展台** | [index.html](https://yudawdev.github.io/html-doc-kit/) | `obsidian-signal` · 四联展签海报、13 款材质实时试玩 `.specimen-box` 与 `tabs-line` 速装 |
+| **Presentations Without PowerPoint** | [compiler-architecture-deck.html](https://yudawdev.github.io/html-doc-kit/compiler-architecture-deck.html) | `deck` + `swiss-grid` · `16:10` 六帧杂志幻灯片、`G` 键双栏分镜墙、片内活体账单机与步进滑块、`N` 键提词抽屉 |
+| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](https://yudawdev.github.io/html-doc-kit/open-source-ai-stack.html) | `map` + `ceramic-bento` · 滑动工作流预设、多维筛选、并排对比托盘 |
+| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](https://yudawdev.github.io/html-doc-kit/coding-agent-anatomy.html) | `doc` (`monograph`) + `editorial-paper` · 双栏联动页边眉批、图文交叉高亮柱状图、权限护栏 `matrix` |
+| **What Happens When You Type google.com?** | [how-the-web-works.html](https://yudawdev.github.io/html-doc-kit/how-the-web-works.html) | `doc` (`folio`) + `obsidian-signal` · 冷热折叠变形**精密计时器 `waterfall`**、`▶ Trace` 慢放、12 栏 `.ed-poster` |
 
 <details>
 <summary>展开查看 3 篇旗舰案例的 4 格视觉审片图</summary>
@@ -179,10 +170,10 @@ python3 tests/run_fixtures.py --with-qa
 
 - **插件清单**：根目录直接提供 `.claude-plugin/plugin.json`（Claude Code）与 `.cursor-plugin/plugin.json`（Cursor）。
 - **Agent Skill**：`skills/html-doc-kit/` 包含：
-  - [`SKILL.md`](./skills/html-doc-kit/SKILL.md) — 指导 Agent 选择模板与主题、编写语义片段、执行 `--strict` 编译并复核 `--qa` 审片图的标准流程。
-  - [`CATALOG.md`](./skills/html-doc-kit/CATALOG.md) — 自动生成的目录与契约，涵盖 2 套模板、10 套视觉主题、16 个活跃组件（+ 1 个遗留兼容）与 4 份迁移契约（通过 `python3 scripts/build_page.py --gen-catalog` 同步）。
+  - [`SKILL.md`](./skills/html-doc-kit/SKILL.md) — 极简省 Token 规范，指导 Agent 调用 `--catalog --genre <genre>` 按需切片加载组件，优先用扩展 Markdown（`*.md`）或语义片段出页，并执行 `--strict --qa` 审片。
+  - [`CATALOG.md`](./skills/html-doc-kit/CATALOG.md) — 自动生成的全量目录，涵盖 3 套模板（`doc` / `map` / `deck`）、13 套视觉主题、19 个活跃组件（+ 1 个遗留兼容）与 5 份迁移契约（通过 `python3 scripts/build_page.py --gen-catalog` 同步）。
 
-接入后，AI Coding Agent 会自动改写受控语义片段而非手写 CSS，按需套用 `--theme` 视觉皮肤，并在交付前跑通严格 Lint 与 4 格视觉 QA。
+接入后，AI Coding Agent 会按体裁切片获取最小组件契约，以纯文本 Markdown 或受控语义片段直接编译 `--theme` 视觉皮肤，并在交付前跑通严格 Lint 与 4 格视觉 QA。
 
 ---
 
@@ -202,13 +193,13 @@ python3 tests/run_fixtures.py --with-qa
 
 ---
 
-## 刻意不做什么（v0.2 Non-Goals）
+## 刻意不做什么（Non-Goals）
 
 为了保持小巧、克制与可预测，HTML Doc Kit 明确拒绝以下方向：
 
-- **不做开放式主题市场与 CSS 膨胀** — 仅精选 10 套零撞车的高辨识度工作室级主题通过 `--theme` 确定性编译，拒绝无止境的样式微调旋钮。
-- **不做所见即所得编辑器** — 片段就是纯文本语义 HTML，天然适合人类与 AI Coding Agent 协作，并用 Git 进行版本管理。
-- **不做 PDF / PPT / DOCX 导出地狱** — 专注把交互式单文件网页文档做到极致。
+- **不做开放式主题市场与 CSS 膨胀** — 精选 13 套零撞车的高辨识度工作室级主题通过 `--theme` 确定性编译，拒绝无止境的样式微调旋钮。
+- **不做所见即所得编辑器** — 源码就是纯文本扩展 Markdown（`*.md`）或语义 HTML（`*.frag.html`），天然适合人类与 AI Coding Agent 协作，并用 Git 进行版本管理。
+- **不做 `.pptx` / `.docx` 二进制导出依赖** — 专注把交互式单文件网页文档与杂志幻灯片做到极致（原生支持浏览器 `@media print` 一页一帧矢量 PDF 讲义导出）。
 
 ---
 

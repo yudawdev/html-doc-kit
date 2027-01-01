@@ -1,0 +1,91 @@
+<!--
+title: Local Model & Workstation Hardware Atlas
+template: map
+theme: ceramic-bento
+accent: emerald
+lang: en
+eyebrow: HARDWARE & WEIGHTS ATLAS · CERAMIC EDITION
+-->
+<header class="hero">
+<span class="eyebrow">HARDWARE &amp; WEIGHTS ATLAS · CERAMIC EDITION</span>
+<h1>Local Model &amp; <em>Workstation</em> Atlas</h1>
+<p class="subtitle">Match open-weight checkpoints to real unified-memory and discrete GPU budgets—filter by rig, compare quants, and copy a shortlist.</p>
+<div class="ed-colophon">
+<span class="ed-colophon-item"><strong>6</strong> Verified checkpoints</span>
+<span class="ed-colophon-item"><strong>3</strong> Memory envelopes</span>
+<span class="ed-colophon-item"><strong>32k</strong> Context reserved</span>
+</div>
+</header>
+
+<section id="s1" data-toc-title="Rig Presets">
+<div class="sec-hd"><h2><span class="sec-num">01</span>Pick your workstation envelope</h2><span class="sec-note">Click a rig preset or combine facets</span></div>
+<div class="filter-bar"><div class="filter-top-row"><div class="preset-bar" data-preset-bar>
+<button class="preset-btn active" type="button" data-preset="all">All Rigs</button>
+<button class="preset-btn" type="button" data-preset="p0" data-preset-ids="qwen14,vl7" data-preset-note="Fits 16 GB laptops alongside an IDE and browser while holding >40 tok/s decode.">16 GB Ultrabook</button>
+<button class="preset-btn" type="button" data-preset="p1" data-preset-ids="r1-32,codestral22,gemma27" data-preset-note="Sweet spot for 64 GB unified-memory studios running 32k repo context without swap.">64 GB Unified Studio</button>
+<button class="preset-btn" type="button" data-preset="p2" data-preset-ids="llama70,r1-32" data-preset-note="Dual-24 GB GPU or 96 GB workstation class for frontier 70B local reasoning.">Dual-GPU 48 GB+</button>
+</div><div class="filter-controls"><div class="view-switch"><button class="view-btn active" type="button" data-view-toggle="grid">Grid</button><button class="view-btn" type="button" data-view-toggle="list">List</button></div><button class="filter-reset-btn" type="button" data-filter-reset>Reset</button></div></div>
+<div class="preset-note" data-preset-note></div>
+<div class="facet-row" data-facet-group="tier"><span class="facet-label">Memory</span><button class="facet-chip active" type="button" data-facet-value="all">All</button>
+<button class="facet-chip" type="button" data-facet-value="16gb">16 GB</button>
+<button class="facet-chip" type="button" data-facet-value="64gb">64 GB</button>
+<button class="facet-chip" type="button" data-facet-value="48vram">48 GB VRAM</button></div>
+<div class="facet-row" data-facet-group="role"><span class="facet-label">Specialty</span><button class="facet-chip active" type="button" data-facet-value="all">All</button>
+<button class="facet-chip" type="button" data-facet-value="coding">Coding</button>
+<button class="facet-chip" type="button" data-facet-value="reasoning">Reasoning</button>
+<button class="facet-chip" type="button" data-facet-value="vision">Multimodal</button></div>
+</div>
+</section>
+
+<section id="s2" data-toc-title="Checkpoints">
+<div class="sec-hd"><h2><span class="sec-num">02</span>Curated quantized builds</h2><span class="sec-note">Select + Compare to inspect side by side</span></div>
+<div class="catalog-grid" data-view="grid">
+<article class="catalog-item" data-filter-item data-facets="tier:16gb,role:coding" data-pick-id="qwen14" data-pick-label="Qwen3-14B Q4_K_M" data-pick-cat="16 GB Tier" data-pick-fit="9.2 GB weights · everyday offline repo edits" data-pick-desc="Leaves 6 GB for OS and KV cache on 16 GB laptops while beating older 34B coding builds.">
+<div class="catalog-hd"><h3 class="catalog-name">Qwen3-14B Q4_K_M</h3><span class="dot-badge">9.2 GB</span></div>
+<p class="catalog-desc">Leaves 6 GB for OS and KV cache on 16 GB laptops while beating older 34B coding builds.</p>
+<div class="catalog-ft"><span class="sec-note">52 tok/s M4 Pro</span><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
+</article>
+<article class="catalog-item" data-filter-item data-facets="tier:64gb,role:coding" data-pick-id="codestral22" data-pick-label="Codestral-22B Q6_K" data-pick-cat="64 GB Tier" data-pick-fit="18.4 GB weights · low-perplexity fill-in-middle" data-pick-desc="Near-lossless 6-bit quantization tailored for inline IDE completions and multi-file diffs.">
+<div class="catalog-hd"><h3 class="catalog-name">Codestral-22B Q6_K</h3><span class="dot-badge">18.4 GB</span></div>
+<p class="catalog-desc">Near-lossless 6-bit quantization tailored for inline IDE completions and multi-file diffs.</p>
+<div class="catalog-ft"><span class="sec-note">38 tok/s M3 Max</span><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
+</article>
+<article class="catalog-item" data-filter-item data-facets="tier:64gb|48vram,role:reasoning" data-pick-id="r1-32" data-pick-label="DeepSeek-R1-32B Q5_K_M" data-pick-cat="64 GB Tier" data-pick-fit="23.1 GB weights · deep chain-of-thought root-cause" data-pick-desc="Distilled reasoning powerhouse that fits inside 32–64 GB machines with room for long traces.">
+<div class="catalog-hd"><h3 class="catalog-name">DeepSeek-R1-32B Q5_K_M</h3><span class="dot-badge">23.1 GB</span></div>
+<p class="catalog-desc">Distilled reasoning powerhouse that fits inside 32–64 GB machines with room for long traces.</p>
+<div class="catalog-ft"><span class="sec-note">68 tok/s 2×3090</span><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
+</article>
+<article class="catalog-item" data-filter-item data-facets="tier:64gb,role:vision" data-pick-id="gemma27" data-pick-label="Gemma-3-27B Q4_K_M" data-pick-cat="64 GB Tier" data-pick-fit="17.2 GB weights · document & UI screenshot critique" data-pick-desc="Strong multilingual prose and high-res image inspection inside a 24 GB active footprint.">
+<div class="catalog-hd"><h3 class="catalog-name">Gemma-3-27B Q4_K_M</h3><span class="dot-badge">17.2 GB</span></div>
+<p class="catalog-desc">Strong multilingual prose and high-res image inspection inside a 24 GB active footprint.</p>
+<div class="catalog-ft"><span class="sec-note">41 tok/s M3 Max</span><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
+</article>
+<article class="catalog-item" data-filter-item data-facets="tier:16gb,role:vision" data-pick-id="vl7" data-pick-label="Qwen2.5-VL-7B Q8_0" data-pick-cat="16 GB Tier" data-pick-fit="8.6 GB weights · local OCR & layout bounding boxes" data-pick-desc="8-bit precision keeps small receipt and diagram text sharp without needing a desktop GPU.">
+<div class="catalog-hd"><h3 class="catalog-name">Qwen2.5-VL-7B Q8_0</h3><span class="dot-badge">8.6 GB</span></div>
+<p class="catalog-desc">8-bit precision keeps small receipt and diagram text sharp without needing a desktop GPU.</p>
+<div class="catalog-ft"><span class="sec-note">64 tok/s M4 Pro</span><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
+</article>
+<article class="catalog-item" data-filter-item data-facets="tier:48vram,role:reasoning" data-pick-id="llama70" data-pick-label="Llama-3.3-70B IQ4_XS" data-pick-cat="48 GB VRAM" data-pick-fit="38.5 GB weights · heavy synthesis across dual GPUs" data-pick-desc="Importance-matrix 4-bit build squeezing 70B quality into 48 GB VRAM with 16k FP8 KV cache.">
+<div class="catalog-hd"><h3 class="catalog-name">Llama-3.3-70B IQ4_XS</h3><span class="dot-badge">38.5 GB</span></div>
+<p class="catalog-desc">Importance-matrix 4-bit build squeezing 70B quality into 48 GB VRAM with 16k FP8 KV cache.</p>
+<div class="catalog-ft"><span class="sec-note">39 tok/s 2×4090</span><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
+</article>
+</div>
+</section>
+<div class="filter-empty" data-filter-empty><p>No checkpoints match that combination. Click Reset to show all six builds.</p></div>
+
+<section id="s3" data-toc-title="Distribution">
+<div class="sec-hd"><h2><span class="sec-num">03</span>Checkpoints by hardware tier</h2><span class="sec-note">Click any bar to filter cards</span></div>
+<div class="chart-card" data-chart="hbar" data-chart-title="Verified builds per memory envelope" data-chart-unit="models" data-chart-items='[{"label":"16 GB Ultrabook","value":2,"filter":"tier:16gb"},{"label":"64 GB Unified Studio","value":3,"filter":"tier:64gb"},{"label":"48 GB Dual-GPU","value":2,"filter":"tier:48vram"}]'></div>
+</section>
+
+<div class="compare-tray" data-compare-tray data-prompt-prefix="Compare these local open-weight models for my workstation memory budget:">
+  <div class="compare-tray-in">
+    <div class="compare-chips" data-compare-chips></div>
+    <div class="compare-actions">
+      <button class="btn" type="button" data-compare-open>Side-by-Side</button>
+      <button class="btn btn-primary" type="button" data-compare-copy>Copy Prompt</button>
+      <button class="filter-reset-btn" type="button" data-compare-clear>Clear</button>
+    </div>
+  </div>
+</div>

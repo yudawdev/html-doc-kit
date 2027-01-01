@@ -4,48 +4,67 @@ template: doc
 theme: editorial-paper
 accent: cobalt
 lang: en
-eyebrow: SYSTEMS FIELD NOTES · 01
+layout: monograph
+eyebrow: SYSTEMS MONOGRAPH · N° 01
 -->
 <header class="hero">
-<span class="eyebrow">SYSTEMS FIELD NOTES · 01</span>
+<span class="eyebrow">SYSTEMS MONOGRAPH · N° 01</span>
 <h1>The Anatomy of an <em>AI Coding Agent</em></h1>
-<p class="subtitle">A retry loop runs once too often. Follow an illustrative four-turn run from failing assertion to verified patch, and see where tokens go.</p>
-<div class="kpi-row">
-<div class="kpi"><div class="kpi-num accent">8.4 s</div><div class="kpi-lbl">End-to-end run</div></div>
-<div class="kpi"><div class="kpi-num">12,000</div><div class="kpi-lbl">Total token burn</div></div>
-<div class="kpi"><div class="kpi-num">$0.06</div><div class="kpi-lbl">Blended run cost</div></div>
+<p class="subtitle">A retry loop runs once too often. Follow a four-turn run from failing assertion to verified patch, and trace every token.</p>
+<div class="ed-colophon">
+<span class="ed-colophon-item"><strong>8.4 s</strong> Wall-clock run</span>
+<span class="ed-colophon-item"><strong>12,000</strong> Blended tokens</span>
+<span class="ed-colophon-item"><strong>$0.06</strong> Total spend</span>
+<span class="ed-colophon-item"><strong>4 turns</strong> Plan → Tool → Observe → Compact</span>
 </div>
 </header>
-<section id="s1" data-toc-title="Invariants">
-<div class="sec-hd"><h2><span class="sec-num">01</span>Two invariants before touching code</h2><span class="sec-note">Hold across every agent turn</span></div>
+
+<section id="s1" data-toc-title="Field Essay">
+<div class="sec-hd"><h2><span class="sec-num">01</span>Why passing a test is not verification</h2><span class="sec-note">Hover or tap [01–03] marginalia</span></div>
+<div class="ed-spread">
+<div class="ed-prose">
+<p class="dropcap">A flaky retry suite expects three HTTP attempts and observes four. Weak loops patch the test; a disciplined agent reads the CLI contract first.<button class="ed-note-ref" type="button" data-note-ref="n1" aria-label="Sidenote 01">01</button></p>
+<p>Every extra turn pays a replay tax as prior context is re-billed.<button class="ed-note-ref" type="button" data-note-ref="n2" aria-label="Sidenote 02">02</button> After compaction, re-enter Plan before editing disk again.</p>
+<blockquote class="ed-pull">
+<div class="ed-pull-text">“Exit code zero only proves the command ran—<em>boundary verification</em> is where an agent actually earns trust.”</div>
+<cite>FIELD INVARIANT · OBSERVE PHASE</cite>
+</blockquote>
+<p>Closing the loop takes two proofs: the three-attempt retry case passes, and a single-attempt check confirms call one still runs.<button class="ed-note-ref" type="button" data-note-ref="n3" aria-label="Sidenote 03">03</button></p>
+</div>
+<aside class="ed-margin" aria-label="Margin annotations">
+<div class="ed-sidenote" data-note="n1">
+<span class="ed-sidenote-num">NOTE 01 · CONTRACT FIRST</span>
+The CLI flag documents three <em>total</em> attempts, not three retries after an initial call—so the loop counter, not the test, is wrong.
+</div>
+<div class="ed-sidenote" data-note="n2">
+<span class="ed-sidenote-num">NOTE 02 · REPLAY TAX</span>
+At $5 per 1M blended tokens, unpruned stdout logs multiply cost across turns 02–04 even when output tokens stay tiny.
+</div>
+<div class="ed-sidenote" data-note="n3">
+<span class="ed-sidenote-num">NOTE 03 · RESTART HASH</span>
+Compact stores the contract, diff hash, and test pointers; any later edit invalidates the green state automatically.
+</div>
+</aside>
+</div>
+</section>
+
+<section id="s2" data-toc-title="Turn Ledger">
+<div class="sec-hd"><h2><span class="sec-num">02</span>Four-turn ledger &amp; linked token spend</h2><span class="sec-note">Hover any turn or bar to cross-highlight</span></div>
 <div class="ed-col">
 <div class="ed-rows">
-<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">01</span><h3 class="ed-row-title">Re-enter Plan after compaction</h3></div><div class="ed-row-body">If any acceptance check is missing after context compaction, return to Plan before writing more edits.</div></div>
-<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">02</span><h3 class="ed-row-title">Exit code 0 is not verification</h3></div><div class="ed-row-body">A successful tool call only proves the command ran—verify the boundary assertion before closing the loop.</div></div>
+<div class="ed-row" data-chart-focus="Plan"><div class="ed-row-hd"><span class="ed-idx">01</span><h3 class="ed-row-title">Plan — Isolate the failure</h3><span class="ed-tag">+2,400 tok · $0.012</span></div><div class="ed-row-body">Reproduce the four-attempt failure and check whether the option counts retries or total attempts.</div></div>
+<div class="ed-row" data-chart-focus="Tool Call"><div class="ed-row-hd"><span class="ed-idx">02</span><h3 class="ed-row-title">Tool Call — Patch the loop boundary</h3><span class="ed-tag">+3,200 tok · $0.028 cum.</span></div><div class="ed-row-body">Inspect callers, tighten the loop upper bound by one, and keep the public flag signature untouched.</div></div>
+<div class="ed-row" data-chart-focus="Observe"><div class="ed-row-hd"><span class="ed-idx">03</span><h3 class="ed-row-title">Observe — Challenge the patch</h3><span class="ed-tag">+4,800 tok · $0.052 cum.</span></div><div class="ed-row-body">Verification dominates spend (40%): run both the three-attempt test and a single-attempt boundary check.</div></div>
+<div class="ed-row" data-chart-focus="Compact"><div class="ed-row-hd"><span class="ed-idx">04</span><h3 class="ed-row-title">Compact — Seal the checkpoint</h3><span class="ed-tag">+1,600 tok · $0.060 cum.</span></div><div class="ed-row-body">Drop raw test logs while preserving the contract summary, diff hash, and verification command.</div></div>
 </div>
 </div>
-</section>
-<section id="s2" data-toc-title="Ledger">
-<div class="sec-hd"><h2><span class="sec-num">02</span>Four-turn token ledger</h2><span class="sec-note">Plan → Tool Call → Observe → Compact</span></div>
-<div class="ed-col">
-<div class="ed-rows">
-<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">01</span><h3 class="ed-row-title">Plan — Isolate the failure</h3><span class="ed-tag">2,400 tok · $0.012</span></div><div class="ed-row-body">A retry test expects three attempts but sees four. Check whether the public option counts retries or total attempts first.</div></div>
-<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">02</span><h3 class="ed-row-title">Tool Call — Read the contract</h3><span class="ed-tag">5,600 tok · $0.028</span></div><div class="ed-row-body">Read the option definition and callers. The CLI promises three total attempts, so patch the loop boundary, not the test.</div></div>
-<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">03</span><h3 class="ed-row-title">Observe — Challenge the patch</h3><span class="ed-tag">10,400 tok · $0.052</span></div><div class="ed-row-body">Run the focused test plus a one-attempt boundary case. A green retry test alone cannot rule out skipping the first request.</div></div>
-<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">04</span><h3 class="ed-row-title">Compact — Keep a restart point</h3><span class="ed-tag">12,000 tok · $0.060</span></div><div class="ed-row-body">Save the contract, diff hash, and test results while dropping raw logs. Invalidate any green result if the working tree changes.</div></div>
-</div>
-</div>
-<p class="muted mt-14">Budget model: $5 per million tokens, blended across input and output. Replayed context counts again on every request.</p>
-</section>
-<section id="s3" data-toc-title="Guardrails">
-<div class="sec-hd"><h2><span class="sec-num">03</span>Where to put the guardrails</h2><span class="sec-note">3 execution boundaries</span></div>
-<div class="table-wrap matrix"><table><thead><tr><th>Decision</th><th>Default Policy</th><th>Hard Switch Boundary</th></tr></thead><tbody><tr><td class="m-role">Serial vs. parallel</td><td>Parallelize independent reads.</td><td class="m-guard">Serialize edits and tests against the same checkout.</td></tr><tr><td class="m-role">Transcript vs. summary</td><td>Keep raw failures until reproduced.</td><td class="m-guard">Once stable, retain a command and a log pointer.</td></tr><tr><td class="m-role"><span class="m-dot red"></span>Retry vs. escalate</td><td>Retry a transient read once.</td><td class="m-guard">Stop on repeated identical failures or uncertain writes.</td></tr></tbody></table></div>
-</section>
-<section id="s4" data-toc-title="Trace">
-<div class="sec-hd"><h2><span class="sec-num">04</span>Observation costs the most</h2><span class="sec-note">Observe = 40% · Compact = smallest (13%)</span></div>
-<p>Verification dominates spend: the Observe turn burns 4,800 tokens checking the diff and boundary test, while Compact adds 1,600.</p>
 <div class="chart-card mt-14" data-chart="hbar" data-chart-title="Incremental spend per turn" data-chart-unit="tokens" data-chart-items='[{"label":"Plan","value":2400},{"label":"Tool Call","value":3200},{"label":"Observe","value":4800},{"label":"Compact","value":1600}]'></div>
-<details class="details-box"><summary>Inspect the focused test · example JSON tool-call trace (0.18 s)</summary><div class="details-body"><div class="code-box" data-lang="json"><pre class="code-wrap">[
+</section>
+
+<section id="s3" data-toc-title="Guardrails">
+<div class="sec-hd"><h2><span class="sec-num">03</span>Execution boundaries &amp; raw trace</h2><span class="sec-note">3 policy switches · smooth drawer</span></div>
+<div class="table-wrap matrix"><table><thead><tr><th>Decision</th><th>Default Policy</th><th>Hard Switch Boundary</th></tr></thead><tbody><tr><td class="m-role">Serial vs. parallel</td><td>Parallelize independent file reads.</td><td class="m-guard">Serialize edits and test runs on one checkout.</td></tr><tr><td class="m-role">Transcript vs. summary</td><td>Retain raw failure output until reproduced.</td><td class="m-guard">Once green, keep only command + log pointer.</td></tr><tr><td class="m-role"><span class="m-dot red"></span>Retry vs. escalate</td><td>Retry a transient read once.</td><td class="m-guard">Halt on repeated identical failures or dirty tree.</td></tr></tbody></table></div>
+<details class="details-box"><summary>Inspect focused verification · JSON tool-call trace (0.18 s)</summary><div class="details-body"><div class="code-box" data-lang="json"><pre class="code-wrap">[
   {
     "role": "assistant",
     "tool_calls": [
@@ -62,7 +81,7 @@ eyebrow: SYSTEMS FIELD NOTES · 01
   {
     "role": "tool",
     "tool_call_id": "call_retry",
-    "content": "2 passed in 0.18s"
+    "content": "2 passed in 0.18s (3-attempt retry + 1-attempt boundary)"
   }
 ]</pre></div></div></details>
 </section>

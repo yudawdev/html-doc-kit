@@ -1,0 +1,65 @@
+<!--
+title: On Small, Durable Compilers
+template: doc
+theme: editorial-paper
+accent: cobalt
+lang: en
+layout: monograph
+eyebrow: TECHNICAL MONOGRAPH · ESSAY 03
+-->
+<header class="hero">
+<span class="eyebrow">TECHNICAL MONOGRAPH · ESSAY 03</span>
+<h1>On Small, <em>Durable</em> Compilers</h1>
+<p class="subtitle">Why a 2,000-line zero-dependency compiler that emits archival HTML outlives sprawling frontend build pipelines.</p>
+<div class="ed-colophon">
+<span class="ed-colophon-item"><strong>6.2 ms</strong> Cold compile</span>
+<span class="ed-colophon-item"><strong>0</strong> Third-party runtime packages</span>
+<span class="ed-colophon-item"><strong>10+ yr</strong> Bit-rot horizon</span>
+</div>
+</header>
+
+<section id="s1" data-toc-title="Thesis">
+<div class="sec-hd"><h2><span class="sec-num">01</span>The half-life of a dependency tree</h2><span class="sec-note">Hover or tap [01–02] marginalia</span></div>
+<div class="ed-spread">
+<div class="ed-prose">
+<p class="dropcap">Open a 2021 docs repo and run its build. Nine times out of ten, a transitive bundler plugin breaks on today's Node ABI.<button class="ed-note-ref" type="button" data-note-ref="c1" aria-label="Note 01">01</button></p>
+<p>A self-contained HTML artifact compiled by stdlib Python has zero moving parts. Open it offline in 2035 and every font still renders.<button class="ed-note-ref" type="button" data-note-ref="c2" aria-label="Note 02">02</button></p>
+</div>
+<aside class="ed-margin" aria-label="Monograph notes">
+<div class="ed-sidenote" data-note="c1">
+<span class="ed-sidenote-num">NOTE 01 · DEPENDENCY CHURN</span>
+The median documentation site pulls 640+ npm packages merely to turn Markdown headings into styled divs.
+</div>
+<div class="ed-sidenote" data-note="c2">
+<span class="ed-sidenote-num">NOTE 02 · ARCHIVAL CONTRACT</span>
+Inlining tree-shaken CSS, subsetted WOFF2 fonts, and vanilla JS eliminates broken CDN links forever.
+</div>
+</aside>
+</div>
+</section>
+
+<section id="s2" data-toc-title="Pass Budget">
+<div class="sec-hd"><h2><span class="sec-num">02</span>Four compiler passes in 6.2 milliseconds</h2><span class="sec-note">Hover any pass or bar to cross-highlight</span></div>
+<div class="ed-col">
+<div class="ed-rows">
+<div class="ed-row" data-chart-focus="DOM Audit"><div class="ed-row-hd"><span class="ed-idx">01</span><h3 class="ed-row-title">DOM Audit &amp; Ink-Density Lint</h3><span class="ed-tag">2.8 ms · 45%</span></div><div class="ed-row-body">Single-pass HTMLParser checks security schemes, CJK-weighted text density, and 14 anti-slop rules with line:col precision.</div></div>
+<div class="ed-row" data-chart-focus="CSS Shake"><div class="ed-row-hd"><span class="ed-idx">02</span><h3 class="ed-row-title">Component &amp; WOFF2 Tree-Shaking</h3><span class="ed-tag">1.7 ms · 27%</span></div><div class="ed-row-body">Matches detected DOM classes and attributes against component triggers and theme font manifests.</div></div>
+<div class="ed-row" data-chart-focus="JS Slice"><div class="ed-row-hd"><span class="ed-idx">03</span><h3 class="ed-row-title">Runtime Module Slicing</h3><span class="ed-tag">1.1 ms · 18%</span></div><div class="ed-row-body">Strips unused interactive modules so a plain prose essay never carries chart or modal bytes.</div></div>
+<div class="ed-row" data-chart-focus="Shell Emit"><div class="ed-row-hd"><span class="ed-idx">04</span><h3 class="ed-row-title">Atomic Shell Assembly</h3><span class="ed-tag">0.6 ms · 10%</span></div><div class="ed-row-body">Substitutes escaped metadata and FOWT-free theme bootstrap without touching literal code blocks.</div></div>
+</div>
+</div>
+<div class="chart-card mt-14" data-chart="hbar" data-chart-title="Compile time per pass" data-chart-unit="ms" data-chart-items='[{"label":"DOM Audit","value":2.8},{"label":"CSS Shake","value":1.7},{"label":"JS Slice","value":1.1},{"label":"Shell Emit","value":0.6}]'></div>
+</section>
+
+<section id="s3" data-toc-title="Trade-offs">
+<div class="sec-hd"><h2><span class="sec-num">03</span>Deliberate boundaries</h2><span class="sec-note">What stays outside the compiler</span></div>
+<div class="table-wrap matrix">
+<table>
+<thead><tr><th>Concern</th><th>Inside Compiler</th><th>Kept Optional / External</th></tr></thead>
+<tbody>
+<tr><td class="m-role">Static Verification</td><td>Stdlib DOM parser, security &amp; density lint</td><td class="m-guard">Zero pip packages required</td></tr>
+<tr><td class="m-role">Visual Pixel Audit</td><td>Deterministic exit-code contract</td><td class="m-guard">Headless Chromium invoked only on --qa</td></tr>
+</tbody>
+</table>
+</div>
+</section>

@@ -1,69 +1,78 @@
 /*
 @theme phosphor-crt
-@summary Retro amber phosphor engineering console with subtle CRT scanlines, monospace precision, and green-bar fanfold light mode (Bloomberg x Hacker News)
+@summary Warm amber phosphor terminal sheet & green-bar archival printout in light mode, authentic Space Mono typography, calm monochrome bars
 @default_mode dark
-@best_for CLI tools, debugging postmortems, kernel/network logs, hacker-audience essays
+@fonts space-mono-regular, space-mono-bold
+@best_for CLI tools, debugging postmortems, kernel/network logs, systems essays
 */
 
 [data-theme-preset="phosphor-crt"] {
-  --bg: #f3f6ef;
-  --surface: #fbfcf8;
-  --subtle: #e7eee0;
-  --ink: #12261a;
-  --ink2: #2e4a38;
-  --ink3: #5b7564;
-  --line: rgba(18, 38, 26, 0.22);
-  --line-strong: #12261a;
-  --topbar-bg: rgba(243, 246, 239, 0.92);
+  --bg: #e8ede3;
+  --surface: #fafcf7;
+  --subtle: #ecf2e6;
+  --ink: #15261b;
+  --ink2: #344d3c;
+  --ink3: #5b7563;
+  --line: rgba(21, 38, 27, 0.16);
+  --line-strong: rgba(21, 38, 27, 0.48);
+  --topbar-bg: rgba(232, 237, 227, 0.9);
 
-  --accent: #0f7a3e;
+  --sheet-bg: var(--surface);
+  --sheet-border: 1px solid rgba(21, 38, 27, 0.22);
+  --sheet-radius: 0px;
+  --sheet-pad: 46px 50px;
+  --sheet-pad-mobile: 24px 18px;
+  --sheet-shadow: 0 14px 36px rgba(21, 38, 27, 0.05);
+
+  --accent: #13753d;
   --accent-fg: #ffffff;
-  --accent-soft: rgba(15, 122, 62, 0.1);
-  --accent-ink: #0a582c;
-  --hero-glow: transparent;
-  --hero-dot: transparent;
-  --hero-grad: none;
+  --accent-soft: rgba(19, 117, 61, 0.09);
+  --accent-ink: #0d592e;
 
-  --green: #0f7a3e;
-  --amber: #9a4708;
+  --green: #13753d;
+  --amber: #944b0a;
   --red: #b91c1c;
-  --blue: #1d5b8c;
-  --chart-1: #0f7a3e;
-  --chart-2: #1d5b8c;
-  --chart-3: #b45309;
-  --chart-4: #4b5563;
+  --blue: #1c5887;
+
+  --wf-blue: #1f3828;
+  --wf-green: #3c5946;
+  --wf-amber: #5b7563;
+  --wf-red: #13753d;
 
   --shadow: none;
   --shadow-hover: none;
   --card-shine: none;
-  --radius: 2px;
+  --radius: 0px;
 }
 
 [data-theme-preset="phosphor-crt"][data-theme="dark"] {
-  --bg: #080907;
-  --surface: #0e100c;
+  --bg: #070806;
+  --surface: #0d0f0b;
   --subtle: #151912;
-  --ink: #f4e6c1;
-  --ink2: #c9b98f;
-  --ink3: #a89a76;
-  --line: rgba(255, 176, 0, 0.24);
-  --line-strong: rgba(255, 176, 0, 0.62);
-  --topbar-bg: rgba(8, 9, 7, 0.92);
+  --ink: #efe2be;
+  --ink2: #c4b58d;
+  --ink3: #9b8e6b;
+  --line: rgba(255, 180, 30, 0.16);
+  --line-strong: rgba(255, 180, 30, 0.45);
+  --topbar-bg: rgba(7, 8, 6, 0.9);
 
-  --accent: #ffb000;
+  --sheet-border: 1px solid rgba(255, 180, 30, 0.24);
+  --sheet-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+
+  --accent: #f5ae24;
   --accent-fg: #080907;
-  --accent-soft: rgba(255, 176, 0, 0.14);
-  --accent-ink: #ffd066;
-  --hero-glow: rgba(255, 176, 0, 0.14);
+  --accent-soft: rgba(245, 174, 36, 0.13);
+  --accent-ink: #facc6b;
 
-  --green: #4ade80;
-  --amber: #ffb000;
-  --red: #ff5c5c;
-  --blue: #56ccf2;
-  --chart-1: #ffb000;
-  --chart-2: #4ade80;
-  --chart-3: #56ccf2;
-  --chart-4: #ff7b54;
+  --green: #68d391;
+  --amber: #f5ae24;
+  --red: #f27c7c;
+  --blue: #6bc5e8;
+
+  --wf-blue: #d6c79e;
+  --wf-green: #b5a67f;
+  --wf-amber: #948765;
+  --wf-red: #f5ae24;
 }
 
 [data-theme-preset="phosphor-crt"][data-theme="dark"] body::before {
@@ -72,80 +81,41 @@
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  opacity: 0.045;
+  opacity: 0.03;
   background-image: repeating-linear-gradient(
     0deg,
-    rgba(255, 176, 0, 0.4) 0px,
-    rgba(255, 176, 0, 0.4) 1px,
+    rgba(255, 180, 30, 0.35) 0px,
+    rgba(255, 180, 30, 0.35) 1px,
     transparent 1px,
     transparent 3px
   );
 }
 
 [data-theme-preset="phosphor-crt"] body {
-  font-family: var(--mono);
+  font-family: var(--mono-display);
   font-size: 13.5px;
 }
 
 [data-theme-preset="phosphor-crt"] .hero {
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  outline: 1px solid var(--line);
-  outline-offset: 3px;
-  border-radius: 0;
-  padding: 30px 32px 26px;
-  box-shadow: none;
+  border-bottom: 1px dashed var(--line-strong);
+  padding: 0 0 28px;
 }
-@media (max-width: 640px) {
-  [data-theme-preset="phosphor-crt"] .hero { padding: 22px 20px 20px; }
+[data-theme-preset="phosphor-crt"] .hero h1,
+[data-theme-preset="phosphor-crt"] .sec-hd h2,
+[data-theme-preset="phosphor-crt"] .kpi-num {
+  font-family: var(--mono-display);
 }
-[data-theme-preset="phosphor-crt"] .hero::before { display: none; }
-
 [data-theme-preset="phosphor-crt"] .hero h1 {
-  font-family: var(--mono);
-  font-size: clamp(24px, 3.4vw, 38px);
-  letter-spacing: -0.02em;
-  background: none;
-  -webkit-text-fill-color: var(--accent);
-  color: var(--accent);
-}
-[data-theme-preset="phosphor-crt"][data-theme="dark"] .hero h1 {
-  text-shadow: 0 0 18px rgba(255, 176, 0, 0.3);
+  font-size: clamp(24px, 3.2vw, 35px);
+  letter-spacing: -0.025em;
+  line-height: 1.2;
 }
 [data-theme-preset="phosphor-crt"] .hero h1 em {
+  font-family: var(--mono-display);
   font-style: normal;
-  color: var(--ink);
-  -webkit-text-fill-color: var(--ink);
+  color: var(--accent-ink);
+  -webkit-text-fill-color: var(--accent-ink);
 }
-
-[data-theme-preset="phosphor-crt"] .eyebrow {
-  border-radius: 0;
-  border: 1px solid var(--line-strong);
-}
-[data-theme-preset="phosphor-crt"] .eyebrow::before { border-radius: 0; }
-
 [data-theme-preset="phosphor-crt"] .sec-hd {
   border-bottom: 1px dashed var(--line-strong);
-}
-[data-theme-preset="phosphor-crt"] .sec-num {
-  border-radius: 0;
-  border: 1px solid var(--line-strong);
-}
-[data-theme-preset="phosphor-crt"] .sec-num::before { content: "["; }
-[data-theme-preset="phosphor-crt"] .sec-num::after { content: "]"; }
-
-[data-theme-preset="phosphor-crt"] .card,
-[data-theme-preset="phosphor-crt"] .chart-card,
-[data-theme-preset="phosphor-crt"] .callout,
-[data-theme-preset="phosphor-crt"] .tabs-box:not(.tabs-line),
-[data-theme-preset="phosphor-crt"] .table-wrap:not(.matrix),
-[data-theme-preset="phosphor-crt"] .catalog-item,
-[data-theme-preset="phosphor-crt"] .waterfall-box,
-[data-theme-preset="phosphor-crt"] .flow-node,
-[data-theme-preset="phosphor-crt"] .step-row,
-[data-theme-preset="phosphor-crt"] details.details-box,
-[data-theme-preset="phosphor-crt"] .btn,
-[data-theme-preset="phosphor-crt"] .pill {
-  border-radius: 0;
-  box-shadow: none;
 }

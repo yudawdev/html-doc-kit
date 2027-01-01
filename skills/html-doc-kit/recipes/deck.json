@@ -1,0 +1,33 @@
+{
+  "id": "deck",
+  "kind": "template",
+  "title": "Magazine Slide Deck Shell",
+  "summary": "16:10 single-file presentation stage with keyboard ←/→/Space navigation, G storyboard overview grid, filmstrip scrubber, and PDF print handout.",
+  "keep": [
+    "Each top-level <section id='sN' data-toc-title='Short'> inside [data-deck-stage] represents one slide",
+    "Keep [data-deck-prev], [data-deck-next], [data-deck-strip], [data-deck-grid-toggle], and [data-theme-toggle] hooks intact",
+    "Preserve @media print sequential multi-page layout and <=680px mobile zero-overflow tick compaction"
+  ],
+  "change": [
+    "Slide count, order, and interior semantic components (.hero, .ed-poster, .receipt-ledger, .tactile-dial, .chart-card, .flow-row, .tabs-line)",
+    "Optional <aside class='slide-notes'> inside any slide for presenter notes (toggled via N key)"
+  ],
+  "check": [
+    "Every slide passes 0px horizontal overflow on Desktop 1440px and Mobile 390px via --strict --qa",
+    "ArrowRight/ArrowLeft, filmstrip ticks, and G storyboard grid overview switch slides and re-sync interactive gliders cleanly"
+  ],
+  "entry_points": [
+    {
+      "label": "Slide stage & storyboard grid CSS",
+      "file": "templates/deck.html",
+      "pattern": ".tpl-deck-stage > section[id]",
+      "note": "Controls 16:10 sheet framing and theme crowns"
+    },
+    {
+      "label": "Deck keyboard, scrubber & storyboard runtime",
+      "file": "core.js",
+      "pattern": "@module deck",
+      "note": "Tree-shaken slide controller"
+    }
+  ]
+}

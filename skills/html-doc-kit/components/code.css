@@ -35,9 +35,15 @@
   padding: 3px 9px;
   border-radius: var(--radius-badge);
   cursor: pointer;
-  transition: border-color 0.15s ease-out, color 0.15s ease-out;
+  transition: border-color 0.15s ease-out, color 0.15s ease-out, background-color 0.15s ease-out, transform 0.1s ease;
 }
 .code-copy-btn:hover { border-color: var(--accent); color: #ffffff; }
+.code-copy-btn:active { transform: scale(0.95); }
+.code-copy-btn.is-copied {
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
 .code-wrap {
   background: var(--code-bg);
   color: var(--code-fg);

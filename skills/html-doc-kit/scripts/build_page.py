@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES_DIR = ROOT / "templates"
 COMPONENTS_DIR = ROOT / "components"
 THEMES_DIR = ROOT / "themes"
+FONTS_DIR = ROOT / "fonts"
 RECIPES_DIR = ROOT / "recipes"
 TOKENS_CSS = ROOT / "tokens.css"
 CORE_JS = ROOT / "core.js"
@@ -29,7 +30,36 @@ CATALOG_MD = (
 )
 
 ALLOWED_ACCENTS = ("cobalt", "indigo", "emerald", "slate")
+ALLOWED_LAYOUTS = ("auto", "folio", "monograph", "poster", "slip")
+THEME_LAYOUT_MAP: dict[str, str] = {
+    "editorial-paper": "monograph",
+    "kyoto-washi": "monograph",
+    "ft-salmon": "monograph",
+    "monochrome-vogue": "monograph",
+    "risograph-zine": "monograph",
+    "swiss-grid": "poster",
+    "blueprint-cad": "poster",
+    "nasa-telemetry": "poster",
+    "thermal-receipt": "slip",
+    "phosphor-crt": "slip",
+}
 DEFAULT_THEME_KEY = "html_doc_theme"
+THEME_SWATCHES: dict[str, tuple[str, str]] = {
+    "default": ("#fafafa", "#1d4ed8"),
+    "blueprint-cad": ("#071b34", "#38bdf8"),
+    "ceramic-bento": ("#f5f5f7", "#0071e3"),
+    "editorial-paper": ("#f7f3eb", "#c83e1d"),
+    "ft-salmon": ("#fff1e5", "#990f3d"),
+    "kyoto-washi": ("#f3f0e8", "#b83227"),
+    "liquid-glass": ("#050b16", "#38bdf8"),
+    "monochrome-vogue": ("#ffffff", "#09090b"),
+    "nasa-telemetry": ("#060c14", "#22d3ee"),
+    "obsidian-signal": ("#07080a", "#6ee7c8"),
+    "phosphor-crt": ("#080907", "#ffb000"),
+    "risograph-zine": ("#fbf8f1", "#ff4f5e"),
+    "swiss-grid": ("#ecece8", "#d63d00"),
+    "thermal-receipt": ("#fffdf8", "#c2410c"),
+}
 CJK_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 JP_KANA_RE = re.compile(r"[\u3040-\u309f\u30a0-\u30ff\u31f0-\u31ff]")
 KO_HANGUL_RE = re.compile(r"[\uac00-\ud7af]")
@@ -244,6 +274,8 @@ class FragmentAuditParser(HTMLParser):
 
         # New web-app-development Anti-AI-Slop checks
         self.h1_locs: list[tuple[int, int]] = []
+        self.in_h1 = 0
+        self.h1_has_em = False
         self.heading_emoji_stack: list[tuple[str, list[str], int, int]] = []
         self.emoji_headings: list[tuple[int, int, str]] = []
         self.non_numeric_kpis: list[tuple[int, int, str]] = []
@@ -364,6 +396,9 @@ class FragmentAuditParser(HTMLParser):
 
         if t == "h1":
             self.h1_locs.append((ln, col))
+            self.in_h1 += 1
+        elif t == "em" and self.in_h1 > 0:
+            self.h1_has_em = True
 
         if t == "p" and "subtitle" in classes and not self.subtitle_done and self.cur_subtitle_chunks is None:
             self.cur_subtitle_chunks = []
@@ -602,6 +637,8 @@ class FragmentAuditParser(HTMLParser):
         t = tag.lower()
         if t == "svg" and self.in_svg > 0:
             self.in_svg -= 1
+        if t == "h1" and self.in_h1 > 0:
+            self.in_h1 -= 1
         if t == "h2" and self.in_sec_h2:
             self.in_sec_h2 = False
 
@@ -991,8 +1028,17 @@ def load_templates() -> dict[str, dict[str, str]]:
     return out
 
 
-def load_themes() -> dict[str, dict[str, str]]:
-    out: dict[str, dict[str, str]] = {}
+def load_fonts() -> dict[str, str]:
+    out: dict[str, str] = {}
+    if not FONTS_DIR.is_dir():
+        return out
+    for p in sorted(FONTS_DIR.glob("*.css")):
+        out[p.stem] = p.read_text(encoding="utf-8").strip()
+    return out
+
+
+def load_themes() -> dict[str, dict[str, object]]:
+    out: dict[str, dict[str, object]] = {}
     if not THEMES_DIR.is_dir():
         return out
     for p in sorted(THEMES_DIR.glob("*.css")):
@@ -1001,6 +1047,7 @@ def load_themes() -> dict[str, dict[str, str]]:
         summary = ""
         default_mode = "auto"
         best_for = ""
+        fonts: list[str] = []
         body = raw
         if m:
             body = raw[m.end():].strip()
@@ -1010,12 +1057,15 @@ def load_themes() -> dict[str, dict[str, str]]:
                     summary = s[len("@summary "):].strip()
                 elif s.startswith("@default_mode "):
                     default_mode = s[len("@default_mode "):].strip()
+                elif s.startswith("@fonts "):
+                    fonts = [f.strip() for f in s[len("@fonts "):].split(",") if f.strip()]
                 elif s.startswith("@best_for "):
                     best_for = s[len("@best_for "):].strip()
         out[p.stem] = {
             "name": p.stem,
             "summary": summary or "(no summary)",
             "default_mode": default_mode,
+            "fonts": fonts,
             "best_for": best_for,
             "css": body,
         }
@@ -1149,8 +1199,573 @@ def list_recipes(as_json: bool = False) -> int:
     return 0
 
 
+MD_FRONTMATTER_RE = re.compile(r"^\s*---\s*\n(.*?)\n---\s*(?:\n|$)", re.S)
+MD_NOTE_DEF_RE = re.compile(r"^\s*\[\^([a-zA-Z0-9_-]+)\]:\s*(.+)$")
+MD_H2_RE = re.compile(
+    r"^##\s+(?:(\d{1,2})\s+)?(.+?)(?:\s+\[([^\]]+)\])?(?:\s+//\s+(.+))?\s*$"
+)
+
+
+def _md_inline(text: str, note_badges: dict[str, str] | None = None) -> str:
+    codes: list[str] = []
+
+    def _stash_code(m: re.Match[str]) -> str:
+        codes.append(m.group(1))
+        return f"\x00CODE{len(codes) - 1}\x00"
+
+    s = re.sub(r"`([^`]+)`", _stash_code, text.strip())
+    s = html.escape(s, quote=False)
+
+    if note_badges:
+        def _rep_note(m: re.Match[str]) -> str:
+            nid = m.group(1)
+            badge = note_badges.get(nid, nid)
+            safe_id = html.escape(f"n{nid}", quote=True)
+            return (
+                f'<button class="ed-note-ref" type="button" data-note-ref="{safe_id}" '
+                f'aria-label="Note {html.escape(badge, quote=True)}">{html.escape(badge)}</button>'
+            )
+        s = re.sub(r"\[\^([a-zA-Z0-9_-]+)\]", _rep_note, s)
+
+    def _rep_link(m: re.Match[str]) -> str:
+        lbl, url = m.group(1), html.unescape(m.group(2)).strip()
+        return f'<a href="{html.escape(url, quote=True)}">{lbl}</a>'
+
+    s = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", _rep_link, s)
+    s = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", s)
+    s = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", s)
+
+    for idx, c in enumerate(codes):
+        s = s.replace(f"\x00CODE{idx}\x00", f"<code>{html.escape(c)}</code>")
+    return s
+
+
+def _compile_md_fenced(kind: str, content: str, note_badges: dict[str, str]) -> str:
+    k = kind.strip().lower()
+    raw_lines = [ln.strip() for ln in content.splitlines() if ln.strip() and not ln.strip().startswith("#")]
+
+    if k == "ledger":
+        currency = ""
+        unit = ""
+        modes: list[str] = []
+        items: list[str] = []
+        init_note = ""
+        init_tot = 0.0
+        for ln in raw_lines:
+            low = ln.lower()
+            if low.startswith("currency:"):
+                currency = ln.split(":", 1)[1].strip()
+            elif low.startswith("unit:"):
+                unit = ln.split(":", 1)[1].strip()
+            elif low.startswith("mode:"):
+                parts = [p.strip() for p in ln.split(":", 1)[1].split("|")]
+                lbl = parts[0] if parts else "Mode"
+                attrs: list[str] = []
+                note = ""
+                for p in parts[1:]:
+                    if "=" in p:
+                        ak, av = [x.strip() for x in p.split("=", 1)]
+                        if ak in ("mult", "discount", "slot"):
+                            attrs.append(f'data-ledger-{ak}="{html.escape(av, quote=True)}"')
+                    else:
+                        note = p
+                if note:
+                    attrs.append(f'data-ledger-note="{html.escape(note, quote=True)}"')
+                act = " active" if not modes else ""
+                if not modes and note:
+                    init_note = note
+                attr_s = (" " + " ".join(attrs)) if attrs else ""
+                modes.append(f'<button class="ledger-mode-btn{act}" type="button"{attr_s}>{html.escape(lbl)}</button>')
+            elif low.startswith("item:"):
+                parts = [p.strip() for p in ln.split(":", 1)[1].split("|")]
+                name = parts[0] if parts else "Item"
+                sub = parts[1] if len(parts) >= 3 else ""
+                val_raw = parts[2] if len(parts) >= 3 else (parts[1] if len(parts) == 2 else "0")
+                flags = {p.lower() for p in parts[3:]}
+                alt_attr = ""
+                if "->" in val_raw:
+                    b_s, a_s = [x.strip() for x in val_raw.split("->", 1)]
+                    alt_attr = f' data-ledger-alt="{html.escape(a_s, quote=True)}"'
+                else:
+                    b_s = val_raw.strip()
+                try:
+                    b_num = float(b_s)
+                except ValueError:
+                    b_num = 0.0
+                init_tot += b_num
+                cache_attr = ' data-ledger-cacheable="true"' if "cacheable" in flags else ""
+                sub_html = f" <small>{html.escape(sub)}</small>" if sub else ""
+                dec = 3 if (currency and 0 < abs(b_num) < 1) else (2 if currency else 0)
+                amt_txt = f"{currency}{b_num:,.{dec}f}" + (f" {unit}" if unit else "")
+                items.append(
+                    f'<div class="ledger-line" data-ledger-base="{html.escape(b_s, quote=True)}"{alt_attr}{cache_attr}>'
+                    f'<span class="ledger-item-name">{html.escape(name)}{sub_html}</span>'
+                    f'<span class="ledger-dots" aria-hidden="true"></span>'
+                    f'<span class="ledger-amt">{html.escape(amt_txt)}</span></div>'
+                )
+        box_attrs = ["data-ledger"]
+        if currency:
+            box_attrs.append(f'data-ledger-currency="{html.escape(currency, quote=True)}"')
+        if unit:
+            box_attrs.append(f'data-ledger-unit="{html.escape(unit, quote=True)}"')
+        t_dec = 3 if (currency and 0 < abs(init_tot) < 1) else (2 if currency else 0)
+        tot_txt = f"{currency}{init_tot:,.{t_dec}f}" + (f" {unit}" if unit else "")
+        modes_html = f'<div class="ledger-modes" data-ledger-modes>{"".join(modes)}</div>' if modes else ""
+        return (
+            f'<div class="receipt-ledger" {" ".join(box_attrs)}>{modes_html}'
+            f'<div class="ledger-items">{"".join(items)}</div>'
+            f'<div class="ledger-total-row"><span class="ledger-total-lbl" data-ledger-note-out>{html.escape(init_note or "Total")}</span>'
+            f'<strong class="ledger-total-val" data-ledger-total>{html.escape(tot_txt)}</strong></div></div>'
+        )
+
+    if k == "dial":
+        ctrls: list[str] = []
+        gauges: list[str] = []
+        status_html = ""
+        for ln in raw_lines:
+            low = ln.lower()
+            if low.startswith("control:"):
+                parts = [p.strip() for p in ln.split(":", 1)[1].split("|")]
+                lbl = parts[0]
+                vals = [v.strip() for v in (parts[1] if len(parts) > 1 else "0,1").split(",") if v.strip()]
+                lbls = vals[:]
+                init_idx = 0
+                suffix = ""
+                for p in parts[2:]:
+                    if p.startswith("labels="):
+                        lbls = [v.strip() for v in p.split("=", 1)[1].split(",") if v.strip()]
+                    elif p.startswith("value="):
+                        try:
+                            init_idx = int(p.split("=", 1)[1])
+                        except ValueError:
+                            init_idx = 0
+                    elif p.startswith("suffix="):
+                        suffix = p.split("=", 1)[1]
+                        if suffix and not suffix.startswith(" "):
+                            suffix = " " + suffix
+                init_idx = max(0, min(len(lbls) - 1, init_idx))
+                lbl_attr = f' data-dial-labels="{html.escape(",".join(lbls), quote=True)}"' if lbls != vals else ""
+                suf_attr = f' data-dial-suffix="{html.escape(suffix, quote=True)}"' if suffix else ""
+                stops = "".join(f"<span>{html.escape(x)}</span>" for x in lbls)
+                cur_txt = f"{lbls[init_idx]}{suffix}"
+                ctrls.append(
+                    f'<div class="dial-group" data-dial-values="{html.escape(",".join(vals), quote=True)}"{lbl_attr}{suf_attr}>'
+                    f'<div class="dial-hd"><span class="dial-lbl">{html.escape(lbl)}</span><strong class="dial-cur" data-dial-cur>{html.escape(cur_txt)}</strong></div>'
+                    f'<input class="dial-slider" type="range" min="0" max="{max(0, len(lbls) - 1)}" step="1" value="{init_idx}" aria-label="{html.escape(lbl, quote=True)}" />'
+                    f'<div class="dial-stops">{stops}</div></div>'
+                )
+            elif low.startswith("gauge:"):
+                parts = [p.strip() for p in ln.split(":", 1)[1].split("|")]
+                lbl = parts[0]
+                g_attrs: list[str] = []
+                tbl_s = "[]"
+                unit_s = ""
+                for p in parts[1:]:
+                    if p.startswith("["):
+                        tbl_s = p
+                    elif p == "primary":
+                        g_attrs.append('data-dial-primary="true"')
+                    elif "=" in p:
+                        gk, gv = [x.strip() for x in p.split("=", 1)]
+                        if gk in ("unit", "max", "warn"):
+                            g_attrs.append(f'data-dial-{gk}="{html.escape(gv, quote=True)}"')
+                            if gk == "unit":
+                                unit_s = gv
+                attr_s = (" " + " ".join(g_attrs)) if g_attrs else ""
+                gauges.append(
+                    f"<div class=\"dial-gauge\"{attr_s} data-dial-table='{tbl_s}'>"
+                    f'<div class="dial-gauge-hd"><span>{html.escape(lbl)}</span><strong data-dial-out>0{(" " + html.escape(unit_s)) if unit_s else ""}</strong></div>'
+                    f'<div class="dial-gauge-track"><span class="dial-gauge-fill" data-dial-bar></span></div></div>'
+                )
+            elif low.startswith("status:"):
+                parts = [p.strip() for p in ln.split(":", 1)[1].split("|")]
+                ok_m = parts[0] if parts else "NOMINAL"
+                wn_m = parts[1] if len(parts) > 1 else "OVER ENVELOPE"
+                status_html = (
+                    f'<div class="dial-status" data-dial-status '
+                    f'data-msg-ok="{html.escape(ok_m, quote=True)}" '
+                    f'data-msg-warn="{html.escape(wn_m, quote=True)}"></div>'
+                )
+        return (
+            f'<div class="tactile-dial" data-dial>'
+            f'<div class="dial-controls">{"".join(ctrls)}</div>'
+            f'<div class="dial-readouts">{"".join(gauges)}{status_html}</div></div>'
+        )
+
+    if k == "chart":
+        ctype = "hbar"
+        ctitle = "Chart"
+        cunit = ""
+        citems: list[dict[str, object]] = []
+        for ln in raw_lines:
+            low = ln.lower()
+            if low.startswith("type:"):
+                ctype = ln.split(":", 1)[1].strip().lower()
+            elif low.startswith("title:"):
+                ctitle = ln.split(":", 1)[1].strip()
+            elif low.startswith("unit:"):
+                cunit = ln.split(":", 1)[1].strip()
+            elif "|" in ln:
+                parts = [p.strip() for p in ln.split("|")]
+                try:
+                    num: float | int = float(parts[1])
+                    if num.is_integer():
+                        num = int(num)
+                except ValueError:
+                    num = 0
+                item: dict[str, object] = {"label": parts[0], "value": num}
+                if len(parts) > 2 and parts[2]:
+                    item["filter"] = parts[2]
+                citems.append(item)
+        u_attr = f' data-chart-unit="{html.escape(cunit, quote=True)}"' if cunit else ""
+        items_json = json.dumps(citems, ensure_ascii=False).replace("'", "&#39;")
+        return f"<div class=\"chart-card\" data-chart=\"{html.escape(ctype, quote=True)}\" data-chart-title=\"{html.escape(ctitle, quote=True)}\"{u_attr} data-chart-items='{items_json}'></div>"
+
+    if k == "rows":
+        rows_html: list[str] = []
+        for ln in raw_lines:
+            parts = [p.strip() for p in ln.split("|")]
+            if len(parts) >= 4:
+                idx_s, ttl, tag_s, body_s = parts[0], parts[1], parts[2], parts[3]
+            elif len(parts) == 3:
+                idx_s, ttl, tag_s, body_s = parts[0], parts[1], "", parts[2]
+            else:
+                continue
+            tag_html = f'<span class="ed-tag">{html.escape(tag_s)}</span>' if tag_s else ""
+            rows_html.append(
+                f'<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">{html.escape(idx_s)}</span>'
+                f'<h3 class="ed-row-title">{_md_inline(ttl, note_badges)}</h3>{tag_html}</div>'
+                f'<div class="ed-row-body">{_md_inline(body_s, note_badges)}</div></div>'
+            )
+        return f'<div class="ed-col"><div class="ed-rows">{"".join(rows_html)}</div></div>'
+
+    if k == "poster":
+        cells: list[str] = []
+        for ln in raw_lines:
+            parts = [p.strip() for p in ln.split("|")]
+            if len(parts) < 5:
+                continue
+            span = parts[0] if parts[0] in ("3", "4", "5", "6", "7", "8", "12") else "6"
+            kl, kr, ttl, body_s = parts[1], parts[2], parts[3], parts[4]
+            fl = parts[5] if len(parts) > 5 else ""
+            fr = parts[6] if len(parts) > 6 else ""
+            foot = (
+                f'<div class="ed-cell-foot"><span>{html.escape(fl)}</span><strong>{html.escape(fr)}</strong></div>'
+                if (fl or fr) else ""
+            )
+            cells.append(
+                f'<div class="ed-cell ed-span-{span}"><div>'
+                f'<div class="ed-cell-kicker"><span>{html.escape(kl)}</span><span>{html.escape(kr)}</span></div>'
+                f'<h3 class="ed-cell-title">{_md_inline(ttl, note_badges)}</h3>'
+                f'<p class="ed-cell-body">{_md_inline(body_s, note_badges)}</p></div>{foot}</div>'
+            )
+        return f'<div class="ed-poster">{"".join(cells)}</div>'
+
+    if k == "steps":
+        srows: list[str] = []
+        for ln in raw_lines:
+            parts = [p.strip() for p in ln.split("|")]
+            if len(parts) < 3:
+                continue
+            bdg, ttl, body_s = parts[0], parts[1], parts[2]
+            out_s = f'<div class="step-out">{html.escape(parts[3])}</div>' if len(parts) > 3 and parts[3] else ""
+            srows.append(
+                f'<div class="step-row"><div class="step-badge">{html.escape(bdg)}</div>'
+                f'<div class="step-main"><strong>{_md_inline(ttl, note_badges)}</strong><p>{_md_inline(body_s, note_badges)}</p></div>{out_s}</div>'
+            )
+        return f'<div class="step-list">{"".join(srows)}</div>'
+
+    if k == "flow":
+        fnodes: list[str] = []
+        for ln in raw_lines:
+            parts = [p.strip() for p in ln.split("|")]
+            if len(parts) < 3:
+                continue
+            stp, ttl, desc_s = parts[0], parts[1], parts[2]
+            hl = " highlight" if len(parts) > 3 and "highlight" in parts[3].lower() else ""
+            if fnodes:
+                fnodes.append('<div class="flow-arrow" aria-hidden="true">→</div>')
+            fnodes.append(
+                f'<div class="flow-node{hl}"><span class="flow-step">{html.escape(stp)}</span>'
+                f'<div class="flow-title">{html.escape(ttl)}</div><p class="flow-desc">{_md_inline(desc_s, note_badges)}</p></div>'
+            )
+        return f'<div class="flow-row">{"".join(fnodes)}</div>'
+
+    lang_attr = f' data-lang="{html.escape(k, quote=True)}"' if k else ""
+    return f'<div class="code-box"{lang_attr}><pre class="code-wrap">{html.escape(content.strip())}</pre></div>'
+
+
+def _compile_md_blocks(lines: list[str]) -> str:
+    note_defs: list[tuple[str, str, str]] = []
+    note_badges: dict[str, str] = {}
+    body_lines: list[str] = []
+    in_fence = False
+    for ln in lines:
+        if ln.strip().startswith("```"):
+            in_fence = not in_fence
+            body_lines.append(ln)
+            continue
+        if not in_fence:
+            m_nd = MD_NOTE_DEF_RE.match(ln)
+            if m_nd:
+                nid, raw_note = m_nd.group(1), m_nd.group(2).strip()
+                badge = f"{len(note_defs) + 1:02d}"
+                if "|" in raw_note:
+                    nk, nb = [x.strip() for x in raw_note.split("|", 1)]
+                else:
+                    nk, nb = f"NOTE {badge}", raw_note
+                note_defs.append((nid, nk, nb))
+                note_badges[nid] = badge
+                continue
+        body_lines.append(ln)
+
+    prose_chunks: list[str] = []
+    other_chunks: list[str] = []
+    target = prose_chunks if note_defs else other_chunks
+    first_prose_p = True
+
+    i = 0
+    n = len(body_lines)
+    while i < n:
+        raw = body_lines[i]
+        s = raw.strip()
+        if not s:
+            i += 1
+            continue
+
+        # Fenced block
+        if s.startswith("```"):
+            fkind = s[3:].strip()
+            i += 1
+            fbuf: list[str] = []
+            while i < n and not body_lines[i].strip().startswith("```"):
+                fbuf.append(body_lines[i])
+                i += 1
+            if i < n:
+                i += 1
+            other_chunks.append(_compile_md_fenced(fkind, "\n".join(fbuf), note_badges))
+            continue
+
+        # :::details Summary ... :::
+        if s.startswith(":::details"):
+            sum_txt = s[len(":::details"):].strip() or "Details"
+            i += 1
+            dbuf: list[str] = []
+            while i < n and body_lines[i].strip() != ":::":
+                dbuf.append(body_lines[i])
+                i += 1
+            if i < n:
+                i += 1
+            inner_html = _compile_md_blocks(dbuf)
+            other_chunks.append(
+                f'<details class="details-box"><summary>{html.escape(sum_txt)}</summary>'
+                f'<div class="details-body">{inner_html}</div></details>'
+            )
+            continue
+
+        # Pipe table
+        if s.startswith("|") and i + 1 < n and re.match(r"^\s*\|[\s:-]+\|", body_lines[i + 1]):
+            headers = [c.strip() for c in s.strip("|").split("|")]
+            i += 2
+            trows: list[str] = []
+            while i < n and body_lines[i].strip().startswith("|"):
+                cells = [c.strip() for c in body_lines[i].strip().strip("|").split("|")]
+                tds = "".join(f"<td>{_md_inline(c, note_badges)}</td>" for c in cells)
+                trows.append(f"<tr>{tds}</tr>")
+                i += 1
+            ths = "".join(f"<th>{html.escape(h)}</th>" for h in headers)
+            other_chunks.append(
+                f'<div class="table-wrap matrix"><table><thead><tr>{ths}</tr></thead>'
+                f'<tbody>{"".join(trows)}</tbody></table></div>'
+            )
+            continue
+
+        # Blockquote or Callout
+        if s.startswith(">"):
+            qbuf: list[str] = []
+            while i < n and body_lines[i].strip().startswith(">"):
+                qbuf.append(body_lines[i].strip()[1:].strip())
+                i += 1
+            m_call = re.match(r"^\[!(WARN|WARNING|TIP|DANGER|INFO|NOTE)\]\s*(.*)$", qbuf[0], re.I) if qbuf else None
+            if m_call:
+                raw_tone = m_call.group(1).lower()
+                tone = {"warning": "warn", "warn": "warn", "tip": "tip", "danger": "danger"}.get(raw_tone, "info")
+                cttl = m_call.group(2).strip() or raw_tone.upper()
+                cbody = " ".join(qbuf[1:]).strip()
+                other_chunks.append(
+                    f'<div class="callout" data-tone="{tone}"><div class="callout-title">{_md_inline(cttl, note_badges)}</div>'
+                    + (f"<p>{_md_inline(cbody, note_badges)}</p>" if cbody else "")
+                    + "</div>"
+                )
+            else:
+                qtxt = " ".join(qbuf).strip()
+                target.append(f'<blockquote class="ed-pull"><div class="ed-pull-text">{_md_inline(qtxt, note_badges)}</div></blockquote>')
+            continue
+
+        # Unordered list
+        if re.match(r"^[-*]\s+", s):
+            lis: list[str] = []
+            while i < n and re.match(r"^\s*[-*]\s+", body_lines[i]):
+                item_txt = re.sub(r"^\s*[-*]\s+", "", body_lines[i]).strip()
+                lis.append(f"<li>{_md_inline(item_txt, note_badges)}</li>")
+                i += 1
+            target.append(f'<ul>{"".join(lis)}</ul>')
+            continue
+
+        # Paragraph
+        pbuf: list[str] = [s]
+        i += 1
+        while i < n:
+            nxt = body_lines[i].strip()
+            if not nxt or nxt.startswith(("#", "```", ":::details", "|", ">", "- ", "* ")) or MD_NOTE_DEF_RE.match(nxt):
+                break
+            pbuf.append(nxt)
+            i += 1
+        ptxt = " ".join(pbuf)
+        drop = False
+        if ptxt.startswith("{.dropcap}"):
+            drop = True
+            ptxt = ptxt[len("{.dropcap}"):].strip()
+        elif note_defs and first_prose_p:
+            drop = True
+        first_prose_p = False
+        cls_attr = ' class="dropcap"' if drop else ""
+        target.append(f"<p{cls_attr}>{_md_inline(ptxt, note_badges)}</p>")
+
+    if note_defs:
+        notes_html = "".join(
+            f'<div class="ed-sidenote" data-note="{html.escape("n" + nid, quote=True)}">'
+            f'<span class="ed-sidenote-num">{html.escape(nk)}</span>{_md_inline(nb)}</div>'
+            for nid, nk, nb in note_defs
+        )
+        spread = (
+            f'<div class="ed-spread"><div class="ed-prose">{"".join(prose_chunks)}</div>'
+            f'<aside class="ed-margin">{notes_html}</aside></div>'
+        )
+        return "\n".join([spread, *other_chunks])
+    return "\n".join(other_chunks)
+
+
+def compile_markdown_document(raw: str) -> tuple[dict[str, str], str]:
+    meta: dict[str, str] = {}
+    rest = raw
+    m_fm = MD_FRONTMATTER_RE.match(raw)
+    if m_fm:
+        meta = parse_kv_block(m_fm.group(1))
+        rest = raw[m_fm.end():]
+    else:
+        m_cm = LEADING_COMMENT_RE.match(raw)
+        if m_cm:
+            meta = parse_kv_block(m_cm.group(1))
+            rest = raw[m_cm.end():]
+
+    tpl = (meta.get("template") or "doc").strip().lower()
+    lines = rest.splitlines()
+    h1_line = ""
+    sub_line = ""
+    pre_sec_lines: list[str] = []
+    sections: list[tuple[str, str, str, str, list[str]]] = []
+    cur_sec: tuple[str, str, str, str, list[str]] | None = None
+    in_fence = False
+
+    i = 0
+    while i < len(lines):
+        ln = lines[i]
+        st = ln.strip()
+        if st.startswith("```"):
+            in_fence = not in_fence
+        if not in_fence and cur_sec is None and not h1_line and st.startswith("# ") and not st.startswith("## "):
+            h1_line = st[2:].strip()
+            if i + 1 < len(lines) and lines[i + 1].strip().startswith("> ") and not lines[i + 1].strip().startswith("> [!"):
+                sub_line = lines[i + 1].strip()[2:].strip()
+                i += 2
+                continue
+            i += 1
+            continue
+        if not in_fence:
+            m_h2 = MD_H2_RE.match(st)
+            if m_h2:
+                if cur_sec is not None:
+                    sections.append(cur_sec)
+                auto_num = f"{len(sections) + (2 if tpl == 'deck' and h1_line else 1):02d}"
+                s_num = m_h2.group(1) or auto_num
+                s_ttl = m_h2.group(2).strip()
+                s_toc = (m_h2.group(3) or "").strip()
+                if not s_toc:
+                    plain_ttl = re.sub(r"[*_`]", "", s_ttl).strip()
+                    s_toc = plain_ttl if len(plain_ttl) <= 14 else " ".join(plain_ttl.split()[:2])[:14]
+                s_note = (m_h2.group(4) or "").strip()
+                cur_sec = (s_num, s_ttl, s_toc, s_note, [])
+                i += 1
+                continue
+        if cur_sec is None:
+            pre_sec_lines.append(ln)
+        else:
+            cur_sec[4].append(ln)
+        i += 1
+    if cur_sec is not None:
+        sections.append(cur_sec)
+
+    if not meta.get("title") and h1_line:
+        meta["title"] = re.sub(r"[*_`]", "", h1_line).strip()
+
+    eyebrow = meta.get("eyebrow") or f"HTML-DOC-KIT · {tpl.upper()}"
+    colophon_raw = (meta.get("colophon") or "").strip()
+    colophon_html = ""
+    if colophon_raw:
+        citems: list[str] = []
+        for part in colophon_raw.split(";"):
+            p = part.strip()
+            if not p:
+                continue
+            if "|" in p:
+                cv, cl = [x.strip() for x in p.split("|", 1)]
+                citems.append(f'<span class="ed-colophon-item"><strong>{html.escape(cv)}</strong> {html.escape(cl)}</span>')
+            else:
+                citems.append(f'<span class="ed-colophon-item">{html.escape(p)}</span>')
+        if citems:
+            colophon_html = f'<div class="ed-colophon">{"".join(citems)}</div>'
+
+    hero_html = ""
+    if h1_line or meta.get("title"):
+        disp_h1 = _md_inline(h1_line or meta.get("title", "Document"))
+        sub_html = f'<p class="subtitle">{_md_inline(sub_line)}</p>' if sub_line else ""
+        hero_html = (
+            f'<header class="hero"><span class="eyebrow">{html.escape(eyebrow)}</span>'
+            f"<h1>{disp_h1}</h1>{sub_html}{colophon_html}</header>"
+        )
+
+    out_parts: list[str] = []
+    pre_html = _compile_md_blocks(pre_sec_lines) if any(x.strip() for x in pre_sec_lines) else ""
+    if tpl == "deck" and hero_html:
+        cover_lbl = meta.get("cover_label") or "Cover"
+        out_parts.append(f'<section id="s1" data-toc-title="{html.escape(cover_lbl, quote=True)}">{hero_html}{pre_html}</section>')
+        sec_offset = 2
+    else:
+        if hero_html:
+            out_parts.append(hero_html)
+        if pre_html:
+            out_parts.append(pre_html)
+        sec_offset = 1
+
+    for idx, (s_num, s_ttl, s_toc, s_note, s_lines) in enumerate(sections):
+        sid = f"s{idx + sec_offset}"
+        note_html = f'<span class="sec-note">{html.escape(s_note)}</span>' if s_note else ""
+        sec_body = _compile_md_blocks(s_lines)
+        out_parts.append(
+            f'<section id="{sid}" data-toc-title="{html.escape(s_toc, quote=True)}">'
+            f'<div class="sec-hd"><h2><span class="sec-num">{html.escape(s_num)}</span>{_md_inline(s_ttl)}</h2>{note_html}</div>'
+            f"{sec_body}</section>"
+        )
+
+    return meta, "\n\n".join(out_parts)
+
+
 def parse_fragment_with_offset(path: Path) -> tuple[dict[str, str], str, int]:
     raw = path.read_text(encoding="utf-8")
+    if path.suffix.lower() == ".md":
+        meta, compiled_body = compile_markdown_document(raw)
+        return meta, compiled_body, 0
     m = LEADING_COMMENT_RE.match(raw)
     if m:
         meta = parse_kv_block(m.group(1))
@@ -1228,6 +1843,11 @@ def assemble_core_js(
         "chart": ("chart" in chosen_set),
         "inspector": ("inspector" in chosen_set),
         "waterfall": ("waterfall" in chosen_set),
+        "details": ("details" in chosen_set),
+        "specimen": ("specimen" in chosen_set),
+        "marginalia": ("data-note-ref" in seen_attrs or "data-note" in seen_attrs),
+        "ledger": ("ledger" in chosen_set),
+        "deck": (template_name == "deck"),
         "table": (
             "table" in chosen_set
             or "table" in seen_tags
@@ -1262,6 +1882,9 @@ def lint_fragment(
         error_diags.append({"rule_id": "UNKNOWN_TEMPLATE", "level": "error", "line": 0, "col": 0, "message": f"Unknown template '{template_name}'. Available: {', '.join(sorted(templates))}", "locations": [{"line": 0, "col": 0, "detail": template_name}]})
     if accent not in ALLOWED_ACCENTS:
         error_diags.append({"rule_id": "UNKNOWN_ACCENT", "level": "error", "line": 0, "col": 0, "message": f"Unknown accent '{accent}'. Allowed: {', '.join(ALLOWED_ACCENTS)}", "locations": [{"line": 0, "col": 0, "detail": accent}]})
+    raw_layout = (meta.get("layout") or "auto").strip().lower()
+    if raw_layout not in ALLOWED_LAYOUTS:
+        error_diags.append({"rule_id": "UNKNOWN_LAYOUT", "level": "error", "line": 0, "col": 0, "message": f"Unknown layout '{raw_layout}'. Allowed: {', '.join(ALLOWED_LAYOUTS)}", "locations": [{"line": 0, "col": 0, "detail": raw_layout}]})
 
     for comp in explicit_uses:
         if comp not in components:
@@ -1316,14 +1939,16 @@ def resolve_lang(body: str, title: str, cli_lang: str | None, meta_lang: str | N
     return "en"
 
 
-def ui_strings(lang: str, initial_theme: str = "light") -> dict[str, str]:
+def ui_strings(lang: str, initial_theme: str = "light", theme_count: int = 13) -> dict[str, str]:
     is_dark = initial_theme == "dark"
     if lang.lower().startswith("zh"):
         return {
             "toc_heading": "章节导览",
             "theme_label": "◑ 浅色" if is_dark else "◐ 深色",
             "theme_toggle_aria": "切换亮暗主题",
-            "theme_switcher_aria": "切换视觉主题",
+            "theme_switcher_aria": "切换工作室视觉主题",
+            "theme_palette_hd": f"工作室主题调色盘 · {theme_count + 1} 款",
+            "theme_palette_hint": "按 T 唤起",
             "theme_default_label": "default (editorial)",
             "search_placeholder": "过滤条目关键词…",
             "search_aria": "过滤页面条目",
@@ -1333,6 +1958,8 @@ def ui_strings(lang: str, initial_theme: str = "light") -> dict[str, str]:
         "theme_label": "◑ Light" if is_dark else "◐ Dark",
         "theme_toggle_aria": "Toggle light/dark theme",
         "theme_switcher_aria": "Switch studio theme",
+        "theme_palette_hd": f"Studio Theme Palette · {theme_count + 1}",
+        "theme_palette_hint": "Press T",
         "theme_default_label": "default (editorial)",
         "search_placeholder": "Filter items…",
         "search_aria": "Filter page items",
@@ -1363,10 +1990,12 @@ def build_one(
     qa_out: Path | None = None,
     as_json: bool = False,
     theme_switcher: bool = False,
+    no_fonts: bool = False,
 ) -> int:
     templates = load_templates()
     components = load_components()
     themes = load_themes()
+    fonts = load_fonts()
     meta, body, line_offset = parse_fragment_with_offset(in_path)
 
     title = cli_title or meta.get("title") or in_path.stem.replace(".frag", "")
@@ -1374,6 +2003,7 @@ def build_one(
     accent = cli_accent or meta.get("accent") or "cobalt"
     theme_preset = (cli_theme or meta.get("theme") or "default").strip().lower()
     enable_switcher = bool(theme_switcher) or meta.get("theme_switcher", "").strip().lower() in ("1", "true", "yes")
+    skip_fonts = bool(no_fonts) or meta.get("no_fonts", "").strip().lower() in ("1", "true", "yes")
     theme_key = (
         cli_theme_key
         or os.environ.get("HTML_DOC_THEME_KEY")
@@ -1381,9 +2011,9 @@ def build_one(
         or DEFAULT_THEME_KEY
     )
     lang = resolve_lang(body, title, cli_lang, meta.get("lang"))
-    default_mode = themes[theme_preset]["default_mode"] if theme_preset in themes else "auto"
+    default_mode = str(themes[theme_preset]["default_mode"]) if theme_preset in themes else "auto"
     initial_theme = "dark" if default_mode == "dark" else "light"
-    strings = ui_strings(lang, initial_theme=initial_theme)
+    strings = ui_strings(lang, initial_theme=initial_theme, theme_count=len(themes))
     eyebrow_meta = meta.get("eyebrow") or f"HTML-DOC-KIT · {template_name.upper()}"
 
     explicit_uses = [u.strip() for u in meta.get("uses", "").split(",") if u.strip()]
@@ -1464,43 +2094,150 @@ def build_one(
             stem = in_path.name.replace(".frag.html", "").replace(".html", "")
             out_path = in_path.with_name(f"{stem}.html")
 
-    css_parts = [TOKENS_CSS.read_text(encoding="utf-8").strip()]
+    has_specimen = "specimen" in chosen
+    font_ids: list[str] = []
+    if not skip_fonts and fonts:
+        if enable_switcher or has_specimen:
+            font_ids = sorted(fonts)
+        elif theme_preset in themes:
+            t_fonts = themes[theme_preset].get("fonts") or []
+            if isinstance(t_fonts, list):
+                for fid in t_fonts:
+                    if str(fid) in fonts and str(fid) not in font_ids:
+                        font_ids.append(str(fid))
+        elif auditor.h1_has_em and "newsreader-italic" in fonts:
+            font_ids = ["newsreader-italic"]
+
+    css_parts = [f"/* font: {fid} */\n{fonts[fid]}" for fid in font_ids]
+    css_parts.append(TOKENS_CSS.read_text(encoding="utf-8").strip())
     for name in chosen:
         css_parts.append(f"/* component: {name} */\n{components[name]['css']}")
     combined_css = "\n\n".join(css_parts)
     if enable_switcher:
         switcher_css = (
-            ".tpl-theme-select {\n"
-            "  appearance: auto;\n"
-            "  font-family: var(--mono);\n"
-            "  font-size: 11.5px;\n"
-            "  color: var(--ink2);\n"
-            "  background: var(--surface);\n"
-            "  border: 1px solid var(--line-strong);\n"
-            "  border-radius: var(--radius-control);\n"
-            "  padding: 4px 8px;\n"
-            "  height: 30px;\n"
-            "  max-width: 156px;\n"
-            "  cursor: pointer;\n"
+            "::view-transition-old(root), ::view-transition-new(root) {\n"
+            "  animation-duration: 180ms;\n"
+            "  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);\n"
             "}\n"
-            ".tpl-theme-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }\n"
-            "@media (max-width: 560px) { .tpl-theme-select { max-width: 124px; font-size: 11px; padding: 3px 6px; } }"
+            ".tpl-theme-wrap { position: relative; display: inline-flex; align-items: center; }\n"
+            ".tpl-theme-select.sr-only {\n"
+            "  position: absolute; left: 0; top: 0; width: 1px; height: 1px;\n"
+            "  padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0);\n"
+            "  white-space: nowrap; border: 0;\n"
+            "}\n"
+            ".tpl-theme-pill {\n"
+            "  display: inline-flex; align-items: center; gap: 7px;\n"
+            "  height: 29px; padding: 0 10px;\n"
+            "  font-family: var(--mono); font-size: 11px; font-weight: 500;\n"
+            "  color: var(--ink2); background: transparent;\n"
+            "  border: 1px solid var(--line); border-radius: var(--radius-control);\n"
+            "  cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;\n"
+            "}\n"
+            ".tpl-theme-pill:hover { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }\n"
+            ".tpl-theme-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }\n"
+            ".tpl-swatch {\n"
+            "  width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0;\n"
+            "  background: linear-gradient(135deg, var(--sw-bg, #fafafa) 50%, var(--sw-ac, #1d4ed8) 50%);\n"
+            "  box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.36);\n"
+            "}\n"
+            ".tpl-pill-label { max-width: 128px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n"
+            ".tpl-kbd {\n"
+            "  font-family: var(--mono); font-size: 9.5px; line-height: 1;\n"
+            "  padding: 2px 4.5px; border-radius: 3px;\n"
+            "  border: 1px solid var(--line); background: var(--subtle); color: var(--ink3);\n"
+            "}\n"
+            ".tpl-caret { font-size: 10px; color: var(--ink3); line-height: 1; }\n"
+            ".tpl-theme-menu {\n"
+            "  position: absolute; top: calc(100% + 8px); right: 0; z-index: 90;\n"
+            "  width: min(388px, calc(100vw - 24px)); max-height: min(74vh, 436px); overflow-y: auto;\n"
+            "  padding: 10px; background: var(--surface);\n"
+            "  border: 1px solid var(--line-strong); border-radius: var(--radius);\n"
+            "  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);\n"
+            "}\n"
+            ".tpl-theme-menu[hidden] { display: none !important; }\n"
+            ".tpl-menu-hd {\n"
+            "  display: flex; align-items: center; justify-content: space-between;\n"
+            "  padding: 2px 4px 8px; margin-bottom: 8px; border-bottom: 1px solid var(--line);\n"
+            "  font-family: var(--mono); font-size: 10px; letter-spacing: 0.09em;\n"
+            "  text-transform: uppercase; color: var(--ink3);\n"
+            "}\n"
+            ".tpl-theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }\n"
+            ".tpl-theme-opt {\n"
+            "  display: flex; align-items: center; gap: 7px; width: 100%;\n"
+            "  padding: 7px 8px; text-align: left;\n"
+            "  font-family: var(--mono); font-size: 11px; color: var(--ink2);\n"
+            "  background: transparent; border: 1px solid transparent;\n"
+            "  border-radius: var(--radius-control); cursor: pointer;\n"
+            "}\n"
+            ".tpl-theme-opt:hover { background: var(--subtle); color: var(--ink); border-color: var(--line); }\n"
+            ".tpl-theme-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }\n"
+            ".tpl-theme-opt.is-active {\n"
+            "  background: var(--accent-soft); color: var(--ink);\n"
+            "  border-color: var(--accent); font-weight: 700;\n"
+            "}\n"
+            ".tpl-opt-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }\n"
+            ".tpl-opt-mode {\n"
+            "  font-size: 9px; padding: 1px 4px; border-radius: 3px;\n"
+            "  background: var(--subtle); color: var(--ink3); flex-shrink: 0; text-transform: uppercase;\n"
+            "}\n"
+            "@media (max-width: 680px) {\n"
+            "  .tpl-kbd { display: none; }\n"
+            "  .tpl-pill-label { max-width: 104px; font-size: 11px; }\n"
+            "  .tpl-theme-pill { padding: 0 8px; height: 29px; }\n"
+            "  .tpl-theme-menu { position: fixed; top: 58px; left: 12px; right: 12px; width: auto; }\n"
+            "}\n"
+            "@media (max-width: 420px) { .tpl-theme-grid { grid-template-columns: minmax(0, 1fr); } }"
         )
         all_theme_css = [switcher_css] + [
             f"/* theme: {slug} */\n{themes[slug]['css']}" for slug in sorted(themes)
         ]
         theme_css = "\n\n".join(all_theme_css)
-        sel_default = " selected" if theme_preset == "default" else ""
-        opts = [f'<option value="default" data-mode="light"{sel_default}>{html.escape(strings["theme_default_label"])}</option>']
-        for slug in sorted(themes):
-            sel = " selected" if theme_preset == slug else ""
-            dmode = html.escape(themes[slug]["default_mode"], quote=True)
-            opts.append(f'<option value="{html.escape(slug, quote=True)}" data-mode="{dmode}"{sel}>{html.escape(slug)}</option>')
+
+        all_entries: list[tuple[str, str, str]] = [
+            ("default", "light", strings["theme_default_label"]),
+            *[(slug, str(themes[slug]["default_mode"]), slug) for slug in sorted(themes)],
+        ]
+        opts: list[str] = []
+        menu_btns: list[str] = []
+        cur_bg, cur_ac = THEME_SWATCHES.get(theme_preset, ("#fafafa", "#1d4ed8"))
+        for slug, dmode, label in all_entries:
+            is_cur = theme_preset == slug
+            sel = " selected" if is_cur else ""
+            sw_bg, sw_ac = THEME_SWATCHES.get(slug, ("#fafafa", "#1d4ed8"))
+            mode_tag = "D" if dmode == "dark" else "L"
+            e_slug = html.escape(slug, quote=True)
+            e_mode = html.escape(dmode, quote=True)
+            opts.append(f'<option value="{e_slug}" data-mode="{e_mode}"{sel}>{html.escape(label)}</option>')
+            act_cls = " is-active" if is_cur else ""
+            aria_sel = "true" if is_cur else "false"
+            menu_btns.append(
+                f'<button type="button" class="tpl-theme-opt{act_cls}" role="option" '
+                f'data-theme-opt="{e_slug}" data-mode="{e_mode}" '
+                f'data-sw-bg="{sw_bg}" data-sw-ac="{sw_ac}" aria-selected="{aria_sel}">'
+                f'<span class="tpl-swatch" style="--sw-bg:{sw_bg};--sw-ac:{sw_ac}"></span>'
+                f'<span class="tpl-opt-name">{html.escape(slug)}</span>'
+                f'<span class="tpl-opt-mode">{mode_tag}</span></button>'
+            )
+        e_aria = html.escape(strings["theme_switcher_aria"], quote=True)
         theme_switcher_html = (
-            f'<select class="tpl-theme-select" data-theme-preset-select '
-            f'aria-label="{html.escape(strings["theme_switcher_aria"], quote=True)}">'
+            f'<div class="tpl-theme-wrap" data-theme-palette>'
+            f'<select class="tpl-theme-select sr-only" data-theme-preset-select aria-label="{e_aria}">'
             f'{"".join(opts)}</select>'
+            f'<button type="button" class="tpl-theme-pill" data-theme-pill '
+            f'aria-haspopup="listbox" aria-expanded="false" aria-label="{e_aria}">'
+            f'<span class="tpl-swatch" data-pill-swatch style="--sw-bg:{cur_bg};--sw-ac:{cur_ac}"></span>'
+            f'<span class="tpl-pill-label" data-pill-label>{html.escape(theme_preset)}</span>'
+            f'<kbd class="tpl-kbd">T</kbd><span class="tpl-caret" aria-hidden="true">▾</span></button>'
+            f'<div class="tpl-theme-menu" data-theme-menu role="listbox" aria-label="{e_aria}" hidden>'
+            f'<div class="tpl-menu-hd"><span>{html.escape(strings["theme_palette_hd"])}</span>'
+            f'<span>{html.escape(strings["theme_palette_hint"])}</span></div>'
+            f'<div class="tpl-theme-grid">{"".join(menu_btns)}</div></div></div>'
         )
+    elif has_specimen:
+        theme_css = "\n\n".join(
+            f"/* theme: {slug} */\n{themes[slug]['css']}" for slug in sorted(themes)
+        )
+        theme_switcher_html = ""
     else:
         theme_css = f"/* theme: {theme_preset} */\n{themes[theme_preset]['css']}" if theme_preset in themes else ""
         theme_switcher_html = ""
@@ -1511,6 +2248,11 @@ def build_one(
     meta_desc = _extract_meta_description(meta, auditor, title)
     topbar_title = meta.get("short_title") or title
     no_toc_attr = ' data-no-toc="true"' if auditor.sec_h2_count == 0 else ""
+    raw_doc_layout = (meta.get("layout") or "auto").strip().lower()
+    if raw_doc_layout not in ALLOWED_LAYOUTS:
+        raw_doc_layout = "auto"
+    is_auto_layout = raw_doc_layout == "auto"
+    doc_layout = THEME_LAYOUT_MAP.get(theme_preset, "folio") if is_auto_layout else raw_doc_layout
 
     tpl_html = templates[template_name]["html"]
     replacements = {
@@ -1524,6 +2266,8 @@ def build_one(
         "{{theme_key}}": html.escape(theme_key),
         "{{theme_preset}}": html.escape(theme_preset),
         "{{default_mode}}": html.escape(default_mode),
+        "{{doc_layout}}": html.escape(doc_layout),
+        "{{doc_layout_auto}}": "true" if is_auto_layout else "false",
         "{{no_toc_attr}}": no_toc_attr,
         "{{eyebrow_meta}}": html.escape(eyebrow_meta),
         "{{toc_heading}}": html.escape(strings["toc_heading"]),
@@ -1690,15 +2434,624 @@ def generate_catalog() -> int:
     return 0
 
 
+GENRE_SPECS: dict[str, dict[str, object]] = {
+    "essay": {
+        "template": "doc",
+        "layout": "monograph",
+        "summary": "Long-form literary/design essay with linked margin sidenotes and quiet book typography",
+        "themes": ("editorial-paper", "kyoto-washi", "monochrome-vogue", "risograph-zine"),
+        "components": ("hero", "section", "spread", "editorial-rows", "flow"),
+    },
+    "spec": {
+        "template": "doc",
+        "layout": "poster",
+        "summary": "Hardware/system specification plate with stepped parameter dials, schematics & tolerances",
+        "themes": ("swiss-grid", "blueprint-cad", "liquid-glass"),
+        "components": ("hero", "section", "ledger", "flow", "spread", "details", "code"),
+    },
+    "ledger": {
+        "template": "doc",
+        "layout": "slip",
+        "summary": "Itemized unit-economics, token cost, or wire-payload delta slip with live counter roll",
+        "themes": ("thermal-receipt", "obsidian-signal"),
+        "components": ("hero", "section", "ledger", "editorial-rows", "details", "code"),
+    },
+    "briefing": {
+        "template": "doc",
+        "layout": "monograph",
+        "summary": "Executive/markets broadsheet pairing donut + bar SVG charts with boundary matrices",
+        "themes": ("ft-salmon", "editorial-paper"),
+        "components": ("hero", "section", "kpi", "chart", "table", "callout"),
+    },
+    "runbook": {
+        "template": "doc",
+        "layout": "slip",
+        "summary": "Operator incident triage playbook with copyable multi-phase terminal commands & guardrails",
+        "themes": ("phosphor-crt", "obsidian-signal"),
+        "components": ("hero", "section", "tabs", "code", "ledger", "callout"),
+    },
+    "atlas": {
+        "template": "map",
+        "layout": "folio",
+        "summary": "Interactive filterable stack/model directory with workflow presets & side-by-side compare tray",
+        "themes": ("ceramic-bento", "obsidian-signal"),
+        "components": ("hero", "section", "filter-bar", "catalog", "compare-tray", "chart"),
+    },
+    "deck": {
+        "template": "deck",
+        "layout": "auto",
+        "summary": "Single-file magazine slide deck (16:10 stage, ←/→/Space navigation, G storyboard grid, live instruments)",
+        "themes": ("obsidian-signal", "swiss-grid", "kyoto-washi", "monochrome-vogue", "editorial-paper"),
+        "components": ("hero", "section", "spread", "ledger", "chart", "flow", "tabs", "table", "code"),
+    },
+}
+
+
+def show_component_snippets(raw_names: str, as_json: bool = False) -> int:
+    components = load_components()
+    names = [n.strip().lower() for n in raw_names.split(",") if n.strip()]
+    missing = [n for n in names if n not in components]
+    if missing:
+        avail = ", ".join(sorted(k for k, v in components.items() if v.get("status") != "deprecated"))
+        print(f"[FAIL] Unknown component(s): {', '.join(missing)}. Available: {avail}", file=sys.stderr)
+        return 1
+    if as_json:
+        out = [
+            {
+                "name": n,
+                "summary": components[n]["summary"],
+                "triggers": components[n]["triggers"],
+                "example": components[n]["example"],
+            }
+            for n in names
+        ]
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+        return 0
+    for n in names:
+        info = components[n]
+        trigs = ", ".join(str(t) for t in info["triggers"])  # type: ignore[union-attr]
+        print(f"### {n} — {info['summary']}")
+        print(f"Triggers: {trigs}")
+        if info["example"]:
+            print(f"```html\n{info['example']}\n```\n")
+    return 0
+
+
+def show_sliced_catalog(genre: str = "default", as_json: bool = False) -> int:
+    templates = load_templates()
+    components = load_components()
+    themes = load_themes()
+    g = (genre or "default").strip().lower()
+
+    if g != "default" and g not in GENRE_SPECS:
+        print(
+            f"[FAIL] Unknown genre '{g}'. Available: default, {', '.join(GENRE_SPECS)}",
+            file=sys.stderr,
+        )
+        return 1
+
+    if g == "default":
+        active = {k: v for k, v in components.items() if v.get("status") != "deprecated"}
+        if as_json:
+            print(json.dumps({
+                "templates": list(templates.keys()),
+                "genres": {k: v["summary"] for k, v in GENRE_SPECS.items()},
+                "themes": ["default", *sorted(themes.keys())],
+                "components": {k: v["triggers"] for k, v in active.items()},
+            }, indent=2, ensure_ascii=False))
+            return 0
+        lines = [
+            "# html-doc-kit Compact Index (use `--catalog --genre <genre>` or `--snippet <c1,c2>` for exact HTML)",
+            f"Templates: {', '.join(sorted(templates))}",
+            f"Themes: default, {', '.join(sorted(themes))}",
+            "Genres:",
+        ]
+        for gk, gv in GENRE_SPECS.items():
+            lines.append(f"  - {gk:<9} (template={gv['template']}, themes={','.join(gv['themes'][:3])}): {gv['summary']}")  # type: ignore[index]
+        lines.append("Components (name -> triggers):")
+        for ck, cv in active.items():
+            trigs = ", ".join(str(t) for t in cv["triggers"])  # type: ignore[union-attr]
+            lines.append(f"  - {ck:<14} -> {trigs}")
+        print("\n".join(lines))
+        return 0
+
+    spec = GENRE_SPECS[g]
+    comp_names = [c for c in spec["components"] if c in components]  # type: ignore[union-attr]
+    rec_themes = list(spec["themes"])  # type: ignore[arg-type]
+    if as_json:
+        print(json.dumps({
+            "genre": g,
+            "template": spec["template"],
+            "layout": spec["layout"],
+            "summary": spec["summary"],
+            "recommended_themes": rec_themes,
+            "components": [
+                {"name": c, "triggers": components[c]["triggers"], "example": components[c]["example"]}
+                for c in comp_names
+            ],
+        }, indent=2, ensure_ascii=False))
+        return 0
+
+    lines = [
+        f"# Genre Slice: {g} ({spec['summary']})",
+        f"Template: {spec['template']} | Layout: {spec['layout']} | Recommended themes: {', '.join(rec_themes)}",
+        f"Quick scaffold: python3 scripts/build_page.py --init <slug>.frag.html --genre {g}",
+        "Markdown option: python3 scripts/build_page.py --init <slug>.md --genre " + g,
+        "",
+    ]
+    for c in comp_names:
+        info = components[c]
+        ex = str(info["example"]).strip()
+        if ex:
+            lines.append(f"### {c}")
+            lines.append(f"```html\n{ex}\n```")
+    print("\n".join(lines))
+    return 0
+
+
+ALLOWED_GENRES = ("default", "essay", "spec", "ledger", "briefing", "runbook", "atlas", "deck")
+
+
+def _build_genre_starter(
+    genre: str,
+    title: str | None,
+    cli_theme: str | None,
+    accent: str,
+    lang: str,
+) -> tuple[str, str]:
+    esc_t = html.escape(title.strip()) if title else ""
+    if genre == "essay":
+        th = cli_theme or "editorial-paper"
+        t = esc_t or "On Small, Durable Systems"
+        return ("doc", f"""<!--
+title: {t}
+template: doc
+theme: {th}
+accent: {accent}
+lang: {lang}
+layout: monograph
+eyebrow: MONOGRAPH ESSAY · EDITION N° 01
+-->
+<header class="hero">
+  <span class="eyebrow">MONOGRAPH ESSAY · EDITION N° 01</span>
+  <h1>{t}</h1>
+  <p class="subtitle">Long-form literary monograph spread with linked margin sidenotes and quiet typographic pacing.</p>
+  <div class="ed-colophon">
+    <span class="ed-colophon-item"><strong>Monograph</strong> Top ribbon</span>
+    <span class="ed-colophon-item"><strong>Linked</strong> Margin notes</span>
+  </div>
+</header>
+
+<section id="s1" data-toc-title="Thesis">
+  <div class="sec-hd"><h2><span class="sec-num">01</span>Primary argument &amp; marginalia</h2><span class="sec-note">Click superscript note</span></div>
+  <div class="ed-spread">
+    <div class="ed-prose">
+      <p class="dropcap">State your central thesis in plain prose so the reader grasps the core tension without clicking through boxes.<button class="ed-note-ref" type="button" data-note-ref="n1">1</button></p>
+      <p>Follow with one concrete mechanism or lived observation before introducing numbers or architectural trade-offs.</p>
+    </div>
+    <aside class="ed-margin">
+      <div class="ed-sidenote" data-note="n1"><span class="ed-sidenote-num">01 · CONTEXT</span>Place historical citations, definitions, or quantitative caveats in the margin beside the paragraph they annotate.</div>
+    </aside>
+  </div>
+</section>
+
+<section id="s2" data-toc-title="Principles">
+  <div class="sec-hd"><h2><span class="sec-num">02</span>Three operating principles</h2><span class="sec-note">Frameless editorial rows</span></div>
+  <div class="ed-col">
+    <div class="ed-rows">
+      <div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">I</span><h3 class="ed-row-title">Keep dependencies inspectable</h3><span class="ed-tag">Durability</span></div><div class="ed-row-body">Prefer primitives a single engineer can read end to end in one afternoon.</div></div>
+      <div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">II</span><h3 class="ed-row-title">Separate policy from mechanism</h3><span class="ed-tag">Clarity</span></div><div class="ed-row-body">Keep data formats flat and portable even as user-facing workflows evolve.</div></div>
+    </div>
+  </div>
+</section>
+""")
+    if genre == "spec":
+        th = cli_theme or "swiss-grid"
+        t = esc_t or "Model TP-01 System Datasheet"
+        return ("doc", f"""<!--
+title: {t}
+template: doc
+theme: {th}
+accent: {accent}
+lang: {lang}
+layout: poster
+eyebrow: SPECIFICATION PLATE · REV 1.0
+-->
+<header class="hero">
+  <span class="eyebrow">SPECIFICATION PLATE · REV 1.0</span>
+  <h1>{t}</h1>
+  <p class="subtitle">Industrial specification plate with stepped parameter detents and live operating-envelope gauges.</p>
+  <div class="ed-colophon">
+    <span class="ed-colophon-item"><strong>80 GB</strong> Memory ceiling</span>
+    <span class="ed-colophon-item"><strong>50 ms</strong> P99 SLA</span>
+  </div>
+</header>
+
+<section id="s1" data-toc-title="Envelope">
+  <div class="sec-hd"><h2><span class="sec-num">01</span>Interactive operating envelope</h2><span class="sec-note">Drag detents or click stops</span></div>
+  <div class="tactile-dial" data-dial>
+    <div class="dial-controls">
+      <div class="dial-group" data-dial-values="16,64,128" data-dial-suffix=" workers">
+        <div class="dial-hd"><span class="dial-lbl">Concurrency</span><strong class="dial-cur" data-dial-cur>64 workers</strong></div>
+        <input class="dial-slider" type="range" min="0" max="2" step="1" value="1" aria-label="Concurrency" />
+        <div class="dial-stops"><span>16</span><span>64</span><span>128</span></div>
+      </div>
+      <div class="dial-group" data-dial-values="16,8" data-dial-labels="FP16,FP8">
+        <div class="dial-hd"><span class="dial-lbl">Precision</span><strong class="dial-cur" data-dial-cur>FP8</strong></div>
+        <input class="dial-slider" type="range" min="0" max="1" step="1" value="1" aria-label="Precision" />
+        <div class="dial-stops"><span>FP16</span><span>FP8</span></div>
+      </div>
+    </div>
+    <div class="dial-readouts">
+      <div class="dial-gauge" data-dial-primary="true" data-dial-unit="GB" data-dial-max="100" data-dial-warn="80" data-dial-table='[[48,28],[72,44],[94,62]]'>
+        <div class="dial-gauge-hd"><span>Memory Footprint (80 GB limit)</span><strong data-dial-out>44 GB</strong></div>
+        <div class="dial-gauge-track"><span class="dial-gauge-fill" data-dial-bar></span></div>
+      </div>
+      <div class="dial-status" data-dial-status data-msg-ok="NOMINAL · WITHIN HARDWARE ENVELOPE" data-msg-warn="OVER ENVELOPE · EXCEEDS 80 GB CEILING"></div>
+    </div>
+  </div>
+</section>
+
+<section id="s2" data-toc-title="Tolerances">
+  <div class="sec-hd"><h2><span class="sec-num">02</span>Architectural tolerances</h2><span class="sec-note">12-column hairline plate</span></div>
+  <div class="ed-poster">
+    <div class="ed-cell ed-span-6"><div><div class="ed-cell-kicker"><span>QUANTIZATION</span><span>DEFAULT</span></div><h3 class="ed-cell-title">FP8 KV cache</h3><p class="ed-cell-body">Halves memory bandwidth while preserving accuracy within 0.2 points.</p></div><div class="ed-cell-foot"><span>Scale</span><strong>Per-head dynamic</strong></div></div>
+    <div class="ed-cell ed-span-6"><div><div class="ed-cell-kicker"><span>ADMISSION</span><span>HTTP 429</span></div><h3 class="ed-cell-title">Hard watermark shed</h3><p class="ed-cell-body">Rejects bursts at 88% occupancy to prevent swap thrashing.</p></div><div class="ed-cell-foot"><span>Guardrail</span><strong>Deterministic</strong></div></div>
+  </div>
+</section>
+""")
+    if genre == "ledger":
+        th = cli_theme or "thermal-receipt"
+        t = esc_t or "Unit Economics & Cost Slip"
+        return ("doc", f"""<!--
+title: {t}
+template: doc
+theme: {th}
+accent: {accent}
+lang: {lang}
+layout: slip
+eyebrow: VERIFIED LEDGER // BATCH 01
+-->
+<header class="hero">
+  <span class="eyebrow">VERIFIED LEDGER // BATCH 01</span>
+  <h1>{t}</h1>
+  <p class="subtitle">Centered itemized cost slip—switch batch scale or caching discount below to inspect unit economics.</p>
+</header>
+
+<section id="s1" data-toc-title="Itemized Slip">
+  <div class="sec-hd"><h2><span class="sec-num">01</span>Interactive cost breakdown</h2><span class="sec-note">Toggle scale &amp; cache</span></div>
+  <div class="receipt-ledger" data-ledger data-ledger-currency="$">
+    <div class="ledger-modes" data-ledger-modes>
+      <button class="ledger-mode-btn active" type="button" data-ledger-mult="1" data-ledger-discount="0" data-ledger-note="Total · 1x uncached run">1x Single</button>
+      <button class="ledger-mode-btn" type="button" data-ledger-mult="100" data-ledger-discount="0" data-ledger-note="Total · 100x batch (uncached)">100x Batch</button>
+      <button class="ledger-mode-btn" type="button" data-ledger-mult="100" data-ledger-discount="0.70" data-ledger-note="Total · 100x batch with prefix cache">100x Cached</button>
+    </div>
+    <div class="ledger-items">
+      <div class="ledger-line" data-ledger-base="0.120" data-ledger-cacheable="true"><span class="ledger-item-name">01 · Prompt Context <small>96k tok</small></span><span class="ledger-dots" aria-hidden="true"></span><span class="ledger-amt">$0.120</span></div>
+      <div class="ledger-line" data-ledger-base="0.045"><span class="ledger-item-name">02 · Completion Synthesis <small>4.5k tok</small></span><span class="ledger-dots" aria-hidden="true"></span><span class="ledger-amt">$0.045</span></div>
+    </div>
+    <div class="ledger-total-row"><span class="ledger-total-lbl" data-ledger-note-out>Total · 1x uncached run</span><strong class="ledger-total-val" data-ledger-total>$0.165</strong></div>
+  </div>
+</section>
+
+<section id="s2" data-toc-title="Audit">
+  <div class="sec-hd"><h2><span class="sec-num">02</span>Settlement digest</h2><span class="sec-note">Raw record</span></div>
+  <details class="details-box"><summary>Expand raw settlement JSON</summary><div class="details-body"><div class="code-box" data-lang="json"><pre class="code-wrap">{{"batch": "01", "cache_hit": 0.90}}</pre></div></div></details>
+</section>
+""")
+    if genre == "briefing":
+        th = cli_theme or "ft-salmon"
+        t = esc_t or "Quarterly Infrastructure Briefing"
+        return ("doc", f"""<!--
+title: {t}
+template: doc
+theme: {th}
+accent: {accent}
+lang: {lang}
+layout: monograph
+eyebrow: MARKETS & INFRASTRUCTURE BRIEFING
+-->
+<header class="hero">
+  <span class="eyebrow">MARKETS &amp; INFRASTRUCTURE BRIEFING</span>
+  <h1>{t}</h1>
+  <p class="subtitle">Executive broadsheet pairing allocation share against multi-quarter operating trajectory.</p>
+</header>
+
+<section id="s1" data-toc-title="Allocation">
+  <div class="sec-hd"><h2><span class="sec-num">01</span>Spend split &amp; quarterly trajectory</h2><span class="sec-note">Zero-dependency SVG charts</span></div>
+  <div class="grid-2">
+    <div class="chart-card" data-chart="donut" data-chart-title="Budget share (%)" data-chart-unit="%" data-chart-total-label="Total" data-chart-items='[{{"label":"Compute","value":56}},{{"label":"Storage","value":26}},{{"label":"Network","value":18}}]'></div>
+    <div class="chart-card" data-chart="bar" data-chart-title="Gross margin (%)" data-chart-unit="%" data-chart-items='[{{"label":"Q1","value":61}},{{"label":"Q2","value":64}},{{"label":"Q3","value":68}},{{"label":"Q4","value":71}}]'></div>
+  </div>
+</section>
+
+<section id="s2" data-toc-title="Ledger">
+  <div class="sec-hd"><h2><span class="sec-num">02</span>Line-item exposure</h2><span class="sec-note">Boundary matrix</span></div>
+  <div class="table-wrap matrix">
+    <table>
+      <thead><tr><th>Segment</th><th>Share</th><th>Primary Driver</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Compute</strong></td><td>56%</td><td>Inference cluster utilization</td></tr>
+        <tr><td><strong>Storage</strong></td><td>26%</td><td>Hot checkpoint replication</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+""")
+    if genre == "runbook":
+        th = cli_theme or "phosphor-crt"
+        t = esc_t or "P0 Incident Triage Runbook"
+        return ("doc", f"""<!--
+title: {t}
+template: doc
+theme: {th}
+accent: emerald
+lang: {lang}
+layout: slip
+eyebrow: ON-CALL RUNBOOK // P0 TRIAGE
+-->
+<header class="hero">
+  <span class="eyebrow">ON-CALL RUNBOOK // P0 TRIAGE</span>
+  <h1>{t}</h1>
+  <p class="subtitle">Operator terminal runbook—verify symptoms before restarting replicas.</p>
+</header>
+
+<section id="s1" data-toc-title="Commands">
+  <div class="sec-hd"><h2><span class="sec-num">01</span>Diagnostic sequence</h2><span class="sec-note">One-click copy</span></div>
+  <div class="tabs-box tabs-line" data-tabs>
+    <div class="tab-bar"><div class="tabs" role="tablist">
+      <button class="tab-btn active" type="button" data-tab="t1">01 · Inspect</button>
+      <button class="tab-btn" type="button" data-tab="t2">02 · Mitigate</button>
+      <button class="tab-btn" type="button" data-tab="t3">03 · Verify</button>
+    </div></div>
+    <div class="tab-panel active" data-panel="t1"><p>Snapshot active socket states on the canary node first.</p><div class="code-box mt-14" data-lang="bash"><pre class="code-wrap">ss -tanp | head -n 20</pre></div></div>
+    <div class="tab-panel" data-panel="t2"><p>Raise live descriptor headroom without dropping active traffic.</p><div class="code-box mt-14" data-lang="bash"><pre class="code-wrap">sudo prlimit --pid $(pgrep -xo app) --nofile=65535:65535</pre></div></div>
+    <div class="tab-panel" data-panel="t3"><p>Confirm error counters plateau over two scrape intervals.</p><div class="code-box mt-14" data-lang="bash"><pre class="code-wrap">curl -s localhost:9100/metrics | grep error_total</pre></div></div>
+  </div>
+</section>
+
+<section id="s2" data-toc-title="Guardrail">
+  <div class="sec-hd"><h2><span class="sec-num">02</span>Safety guardrail</h2><span class="sec-note">Mandatory check</span></div>
+  <div class="callout" data-tone="danger">
+    <div class="callout-title">Preserve forensic state on one canary</div>
+    <p>Capture descriptor and thread dumps before rolling the remaining replicas.</p>
+  </div>
+</section>
+""")
+    # genre == "atlas"
+    th = cli_theme or "ceramic-bento"
+    t = esc_t or "Interactive Component & Stack Atlas"
+    return ("map", f"""<!--
+title: {t}
+template: map
+theme: {th}
+accent: {accent}
+lang: {lang}
+eyebrow: INTERACTIVE FIELD ATLAS
+-->
+<header class="hero">
+  <span class="eyebrow">INTERACTIVE FIELD ATLAS</span>
+  <h1>{t}</h1>
+  <p class="subtitle">Filter options by preset or facet, switch grid/list views, and compare selections side by side.</p>
+</header>
+
+<section id="s1" data-toc-title="Filters">
+  <div class="sec-hd"><h2><span class="sec-num">01</span>Filter by workflow</h2><span class="sec-note">Presets &amp; facets</span></div>
+  <div class="filter-bar"><div class="filter-top-row"><div class="preset-bar" data-preset-bar>
+    <button class="preset-btn active" type="button" data-preset="all">All</button>
+    <button class="preset-btn" type="button" data-preset="p0" data-preset-ids="opt-a" data-preset-note="Low-overhead local default.">Local Default</button>
+  </div><div class="filter-controls"><div class="view-switch"><button class="view-btn active" type="button" data-view-toggle="grid">Grid</button><button class="view-btn" type="button" data-view-toggle="list">List</button></div><button class="filter-reset-btn" type="button" data-filter-reset>Reset</button></div></div>
+  <div class="preset-note" data-preset-note></div>
+  <div class="facet-row" data-facet-group="tier"><span class="facet-label">Tier</span><button class="facet-chip active" type="button" data-facet-value="all">All</button><button class="facet-chip" type="button" data-facet-value="local">Local</button><button class="facet-chip" type="button" data-facet-value="cluster">Cluster</button></div>
+  </div>
+</section>
+
+<section id="s2" data-toc-title="Directory">
+  <div class="sec-hd"><h2><span class="sec-num">02</span>Curated directory</h2><span class="sec-note">Select + Compare</span></div>
+  <div class="catalog-grid" data-view="grid">
+    <article class="catalog-item" data-filter-item data-facets="tier:local" data-pick-id="opt-a" data-pick-label="Option A" data-pick-cat="Local" data-pick-fit="Single-binary offline execution" data-pick-desc="Zero external daemon required; ideal for single-workstation workflows.">
+      <div class="catalog-hd"><h3 class="catalog-name">Option A</h3><span class="dot-badge">Local</span></div>
+      <p class="catalog-desc">Zero external daemon required; ideal for single-workstation workflows.</p>
+      <div class="catalog-ft"><span class="sec-note">Offline ready</span><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
+    </article>
+    <article class="catalog-item" data-filter-item data-facets="tier:cluster" data-pick-id="opt-b" data-pick-label="Option B" data-pick-cat="Cluster" data-pick-fit="High-concurrency multi-node serving" data-pick-desc="Scales horizontally behind a shared stateless router.">
+      <div class="catalog-hd"><h3 class="catalog-name">Option B</h3><span class="dot-badge">Cluster</span></div>
+      <p class="catalog-desc">Scales horizontally behind a shared stateless router.</p>
+      <div class="catalog-ft"><span class="sec-note">Horizontal scale</span><button class="pick-btn" type="button" data-pick-toggle>+ Compare</button></div>
+    </article>
+  </div>
+</section>
+<div class="filter-empty" data-filter-empty><p>No items match. Click Reset to restore all entries.</p></div>
+<div class="compare-tray" data-compare-tray data-prompt-prefix="Compare these options:">
+  <div class="compare-tray-in"><div class="compare-chips" data-compare-chips></div><div class="compare-actions"><button class="btn" type="button" data-compare-open>Side-by-Side</button><button class="btn btn-primary" type="button" data-compare-copy>Copy Prompt</button><button class="filter-reset-btn" type="button" data-compare-clear>Clear</button></div></div>
+</div>
+""")
+
+
+def _build_deck_starter(
+    title: str | None,
+    cli_theme: str | None,
+    accent: str,
+    lang: str,
+) -> tuple[str, str]:
+    th = cli_theme or "obsidian-signal"
+    t = html.escape(title.strip()) if title else "Architecture & Economics Deck"
+    return ("deck", f"""<!--
+title: {t}
+template: deck
+theme: {th}
+accent: {accent}
+lang: {lang}
+eyebrow: STUDIO KEYNOTE · SLIDE EDITION
+-->
+<section id="s1" data-toc-title="Cover">
+  <header class="hero">
+    <span class="eyebrow">STUDIO KEYNOTE · SLIDE EDITION</span>
+    <h1>{t}</h1>
+    <p class="subtitle">Use arrow keys or Space to advance slides, press G for the storyboard overview grid, or press T to switch materials.</p>
+    <div class="ed-colophon">
+      <span class="ed-colophon-item"><strong>16:10</strong> Magazine stage</span>
+      <span class="ed-colophon-item"><strong>100%</strong> Offline single-file</span>
+    </div>
+  </header>
+</section>
+
+<section id="s2" data-toc-title="Thesis">
+  <div class="sec-hd"><h2><span class="sec-num">02</span>Three architectural pillars</h2><span class="sec-note">12-column poster slide</span></div>
+  <div class="ed-poster">
+    <div class="ed-cell ed-span-4"><div><div class="ed-cell-kicker"><span>01 · DETERMINISM</span><span>COMPILER</span></div><h3 class="ed-cell-title">Zero raw CSS lottery</h3><p class="ed-cell-body">Semantic blocks compile into verified typography and light/dark tokens automatically.</p></div><div class="ed-cell-foot"><span>Gate</span><strong>--strict --qa</strong></div></div>
+    <div class="ed-cell ed-span-4"><div><div class="ed-cell-kicker"><span>02 · TACTILE</span><span>INSTRUMENTS</span></div><h3 class="ed-cell-title">Live data inside slides</h3><p class="ed-cell-body">Embed interactive cost ledgers, hardware dials, or SVG charts directly on stage.</p></div><div class="ed-cell-foot"><span>Physics</span><strong>Spring damped</strong></div></div>
+    <div class="ed-cell ed-span-4"><div><div class="ed-cell-kicker"><span>03 · PORTABLE</span><span>ARCHIVE</span></div><h3 class="ed-cell-title">One HTML file</h3><p class="ed-cell-body">Share over chat, archive in Git, or print cleanly to multi-page PDF offline.</p></div><div class="ed-cell-foot"><span>Deps</span><strong>Zero CDN</strong></div></div>
+  </div>
+</section>
+
+<section id="s3" data-toc-title="Economics">
+  <div class="sec-hd"><h2><span class="sec-num">03</span>Interactive unit-economics slide</h2><span class="sec-note">Click modes right inside the slide</span></div>
+  <div class="receipt-ledger" data-ledger data-ledger-currency="$">
+    <div class="ledger-modes" data-ledger-modes>
+      <button class="ledger-mode-btn active" type="button" data-ledger-mult="1" data-ledger-discount="0" data-ledger-note="Total · 1x uncached run">1x Run</button>
+      <button class="ledger-mode-btn" type="button" data-ledger-mult="100" data-ledger-discount="0.72" data-ledger-note="Total · 100x cached batch">100x Cached</button>
+    </div>
+    <div class="ledger-items">
+      <div class="ledger-line" data-ledger-base="0.120" data-ledger-cacheable="true"><span class="ledger-item-name">01 · Context Prefix <small>96k tok</small></span><span class="ledger-dots" aria-hidden="true"></span><span class="ledger-amt">$0.120</span></div>
+      <div class="ledger-line" data-ledger-base="0.040"><span class="ledger-item-name">02 · Synthesis &amp; QA <small>verified</small></span><span class="ledger-dots" aria-hidden="true"></span><span class="ledger-amt">$0.040</span></div>
+    </div>
+    <div class="ledger-total-row"><span class="ledger-total-lbl" data-ledger-note-out>Total · 1x uncached run</span><strong class="ledger-total-val" data-ledger-total>$0.160</strong></div>
+  </div>
+</section>
+""")
+
+
+def _build_md_starter(
+    genre: str,
+    title: str | None,
+    cli_theme: str | None,
+    accent: str,
+    lang: str,
+) -> tuple[str, str]:
+    g = genre if genre != "default" else "essay"
+    tpl = "deck" if g == "deck" else "doc"
+    default_themes = {
+        "essay": "editorial-paper",
+        "spec": "swiss-grid",
+        "ledger": "thermal-receipt",
+        "briefing": "ft-salmon",
+        "runbook": "phosphor-crt",
+        "deck": "obsidian-signal",
+    }
+    th = cli_theme or default_themes.get(g, "editorial-paper")
+    t = (title or ("Studio Keynote Deck" if tpl == "deck" else "Token-Lean Markdown Note")).strip()
+    if g == "ledger":
+        return (tpl, f"""---
+title: {t}
+template: {tpl}
+theme: {th}
+accent: {accent}
+lang: {lang}
+layout: slip
+eyebrow: VERIFIED LEDGER // MARKDOWN
+colophon: 100% | Offline ; 0 | Raw CSS or JS
+---
+
+# {t}
+> Compact Extended Markdown source compiling directly into an interactive dotted-leader cost slip.
+
+## 01 Interactive unit economics [Cost Slip] // Toggle batch & cache
+
+```ledger
+currency: $
+mode: 1x Single | mult=1 | discount=0 | Total · 1x uncached run
+mode: 100x Cached | mult=100 | discount=0.72 | Total · 100x with prefix cache
+item: 01 · Prompt Context | 96k tok | 0.120 | cacheable
+item: 02 · Patch Synthesis | 4.2k out | 0.045
+```
+""")
+    if tpl == "deck":
+        return ("deck", f"""---
+title: {t}
+template: deck
+theme: {th}
+accent: {accent}
+lang: {lang}
+eyebrow: STUDIO KEYNOTE · MARKDOWN DECK
+colophon: 16:10 | Magazine stage ; G | Storyboard grid
+---
+
+# {t}
+> Navigate with arrow keys or Space, press G for the storyboard overview, or press T to switch studio materials.
+
+## 02 Core thesis [Thesis] // Three-cell poster slide
+
+```poster
+6 | 01 · DETERMINISTIC | COMPILER | Zero CSS lottery | Plain Markdown blocks compile into verified typography and light/dark tokens. | Gate | --strict
+6 | 02 · TACTILE | LIVE STAGE | Playable instruments | Embed live calculators, dials, and charts right inside slides. | Offline | Single HTML
+```
+
+## 03 Live cost model [Economics] // Interactive ledger on stage
+
+```ledger
+currency: $
+mode: 1x Deck | mult=1 | discount=0 | Total · single build
+mode: 50x Team | mult=50 | discount=0.75 | Total · 50 cached builds
+item: 01 · Genre-Sliced Context | 2.4k tok | 0.008 | cacheable
+item: 02 · Markdown Slide Source | 480 out | 0.007
+```
+""")
+    return (tpl, f"""---
+title: {t}
+template: {tpl}
+theme: {th}
+accent: {accent}
+lang: {lang}
+layout: monograph
+eyebrow: MONOGRAPH NOTE · MARKDOWN
+colophon: Linked | Margin notes ; 0 | Runtime deps
+---
+
+# {t}
+> Write plain Markdown paragraphs and footnotes—compile into an archival monograph spread.
+
+## 01 Core argument [Thesis] // Click superscript [01]
+
+State your central mechanism clearly in plain prose before asking the reader to expand or click anything.[^1]
+
+[^1]: NOTE 01 · MARGINALIA | Standard Markdown footnotes automatically become bidirectional margin sidenotes.
+
+## 02 Key principles [Principles] // Frameless editorial rows
+
+```rows
+01 | Keep dependencies inspectable | Durability | Prefer small stdlib compilers that run unchanged a decade from now.
+02 | Match form to content | Craft | Choose layouts and instruments that fit the document's true subject.
+```
+""")
+
+
 def init_fragment(
     out_path: Path,
     cli_title: str | None = None,
     cli_template: str | None = None,
     cli_accent: str | None = None,
     cli_lang: str | None = None,
+    cli_genre: str | None = None,
+    cli_theme: str | None = None,
 ) -> int:
     templates = load_templates()
-    template_name = (cli_template or "doc").strip()
+    themes = load_themes()
+    genre = (cli_genre or "default").strip().lower()
+    if genre not in ALLOWED_GENRES:
+        print(
+            f"[FAIL] Unknown genre '{genre}'. Allowed: {', '.join(ALLOWED_GENRES)}",
+            file=sys.stderr,
+        )
+        return 1
+    if cli_theme and cli_theme != "default" and cli_theme not in themes:
+        print(
+            f"[FAIL] Unknown theme '{cli_theme}'. Available: default, {', '.join(sorted(themes))}",
+            file=sys.stderr,
+        )
+        return 1
+    default_tpl = "map" if genre == "atlas" else ("deck" if genre == "deck" else "doc")
+    template_name = (cli_template or default_tpl).strip()
     accent = (cli_accent or "cobalt").strip()
     lang = (cli_lang or "en").strip()
 
@@ -1714,6 +3067,45 @@ def init_fragment(
             file=sys.stderr,
         )
         return 1
+
+    if out_path.suffix.lower() == ".md":
+        if genre == "atlas":
+            print("[FAIL] Markdown starter does not support 'atlas' (map facets); use a .frag.html target for --genre atlas.", file=sys.stderr)
+            return 1
+        eff_genre = "deck" if template_name == "deck" and genre == "default" else genre
+        template_name, body = _build_md_starter(eff_genre, cli_title, cli_theme, accent, lang)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(body, encoding="utf-8")
+        out_html = out_path.with_name(f"{out_path.stem}.html")
+        print(f"[INIT] Created Markdown source {out_path} (genre={eff_genre}, template={template_name}, accent={accent}, lang={lang})")
+        print(f"Next: python3 scripts/build_page.py --in {out_path} --out {out_html} --strict")
+        return 0
+
+    if genre == "deck" or (genre == "default" and template_name == "deck"):
+        template_name, body = _build_deck_starter(cli_title, cli_theme, accent, lang)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(body, encoding="utf-8")
+        out_html = out_path.with_name(
+            out_path.name.replace(".frag.html", ".html")
+            if out_path.name.endswith(".frag.html")
+            else f"{out_path.stem}.html"
+        )
+        print(f"[INIT] Created {out_path} (genre=deck, template={template_name}, accent={accent}, lang={lang})")
+        print(f"Next: python3 scripts/build_page.py --in {out_path} --out {out_html} --strict")
+        return 0
+
+    if genre != "default":
+        template_name, body = _build_genre_starter(genre, cli_title, cli_theme, accent, lang)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(body, encoding="utf-8")
+        out_html = out_path.with_name(
+            out_path.name.replace(".frag.html", ".html")
+            if out_path.name.endswith(".frag.html")
+            else f"{out_path.stem}.html"
+        )
+        print(f"[INIT] Created {out_path} (genre={genre}, template={template_name}, accent={accent}, lang={lang})")
+        print(f"Next: python3 scripts/build_page.py --in {out_path} --out {out_html} --strict")
+        return 0
 
     is_zh = lang.lower().startswith("zh")
     if cli_title:
@@ -1892,14 +3284,20 @@ def rebuild_all(
     strict: bool = False,
     run_qa: bool = False,
     theme_switcher: bool = False,
+    no_fonts: bool = False,
 ) -> int:
-    frags = sorted(src_dir.glob("*.frag.html"))
+    frags = sorted([*src_dir.glob("*.frag.html"), *src_dir.glob("*.doc.md")])
     if not frags:
-        print(f"[FAIL] No *.frag.html found in {src_dir}", file=sys.stderr)
+        print(f"[FAIL] No *.frag.html or *.doc.md found in {src_dir}", file=sys.stderr)
         return 1
     rc = 0
     for frag in frags:
-        stem = frag.name[:-len(".frag.html")]
+        if frag.name.endswith(".frag.html"):
+            stem = frag.name[:-len(".frag.html")]
+        elif frag.name.endswith(".doc.md"):
+            stem = frag.name[:-len(".doc.md")]
+        else:
+            stem = frag.stem
         out_path = out_dir / f"{stem}.html"
         rc |= build_one(
             frag,
@@ -1909,19 +3307,24 @@ def rebuild_all(
             strict=strict,
             run_qa=run_qa,
             theme_switcher=theme_switcher,
+            no_fonts=no_fonts,
         )
     return rc
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(description="Build controlled standalone HTML pages from fragments.")
-    p.add_argument("--init", dest="init_file", help="Scaffold a clean starter *.frag.html that passes --strict")
-    p.add_argument("--in", dest="in_file", help="Input *.frag.html fragment path")
+    p = argparse.ArgumentParser(description="Build controlled standalone HTML pages from fragments or Markdown.")
+    p.add_argument("--init", dest="init_file", help="Scaffold a clean starter *.frag.html or *.md that passes --strict")
+    p.add_argument("--genre", default="default", help="Genre archetype for --init or --catalog (default|essay|spec|ledger|briefing|runbook|atlas|deck)")
+    p.add_argument("--catalog", action="store_true", help="Print compact token-lean catalog index (combine with --genre <genre> for sliced snippets)")
+    p.add_argument("--snippet", help="Print minimal HTML snippet(s) for comma-separated component names (e.g. ledger,spread)")
+    p.add_argument("--in", dest="in_file", help="Input *.frag.html or *.md source path")
     p.add_argument("--out", dest="out_file", help="Output standalone .html path")
     p.add_argument("--title", help="Override page title")
     p.add_argument("--template", help="Override template name")
     p.add_argument("--theme", help="Override studio visual theme (default or any themes/*.css stem)")
-    p.add_argument("--theme-switcher", dest="theme_switcher", action="store_true", help="Embed all 10 studio themes and a zero-reload topbar theme switcher")
+    p.add_argument("--theme-switcher", dest="theme_switcher", action="store_true", help="Embed all 13 studio themes and a zero-reload topbar swatch palette")
+    p.add_argument("--no-fonts", dest="no_fonts", action="store_true", help="Omit offline embedded subsetted WOFF2 display fonts and rely on system font fallbacks")
     p.add_argument("--accent", help="Override accent preset (cobalt|indigo|emerald|slate)")
     p.add_argument("--theme-key", dest="theme_key", help="Override localStorage theme persistence key (env: HTML_DOC_THEME_KEY, default: html_doc_theme)")
     p.add_argument("--lang", help="Override document language (e.g. en, zh-CN, ja, ko; default: auto-detect)")
@@ -1932,8 +3335,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--gen-catalog", action="store_true", help="Regenerate skills/html-doc-kit/CATALOG.md")
     p.add_argument("--recipe", help="Show Recipe migration contract (keep/change/check + line entry points) for a template/component ID or 'all'")
     p.add_argument("--list-recipes", action="store_true", help="List available Recipe migration contracts")
-    p.add_argument("--json", action="store_true", help="Output JSON (with --check, --recipe, or --list-recipes)")
-    p.add_argument("--rebuild-all", action="store_true", help="Rebuild all *.frag.html in --src-dir")
+    p.add_argument("--json", action="store_true", help="Output JSON (with --check, --catalog, --snippet, --recipe, or --list-recipes)")
+    p.add_argument("--rebuild-all", action="store_true", help="Rebuild all *.frag.html / *.doc.md in --src-dir")
     p.add_argument("--src-dir", help="Source directory for --rebuild-all")
     p.add_argument("--out-dir", help="Output directory for --rebuild-all")
 
@@ -1942,6 +3345,12 @@ def main(argv: list[str] | None = None) -> int:
     if args.check and args.qa:
         p.error("--check cannot be combined with --qa (build to an output path to run --qa)")
 
+    if args.catalog:
+        return show_sliced_catalog(genre=args.genre, as_json=args.json)
+
+    if args.snippet:
+        return show_component_snippets(args.snippet, as_json=args.json)
+
     if args.init_file:
         return init_fragment(
             out_path=Path(args.init_file).expanduser(),
@@ -1949,6 +3358,8 @@ def main(argv: list[str] | None = None) -> int:
             cli_template=args.template,
             cli_accent=args.accent,
             cli_lang=args.lang,
+            cli_genre=args.genre,
+            cli_theme=args.theme,
         )
 
     if args.list_recipes:
@@ -1971,10 +3382,11 @@ def main(argv: list[str] | None = None) -> int:
             strict=args.strict,
             run_qa=args.qa,
             theme_switcher=args.theme_switcher,
+            no_fonts=args.no_fonts,
         )
 
     if not args.in_file:
-        p.error("Provide --init <fragment>, --in <fragment>, --recipe <id>, --list-recipes, --gen-catalog, or --rebuild-all")
+        p.error("Provide --init <file>, --in <file>, --catalog, --snippet <names>, --recipe <id>, --list-recipes, --gen-catalog, or --rebuild-all")
 
     in_path = Path(args.in_file).expanduser()
     if not in_path.is_file():
@@ -1997,6 +3409,7 @@ def main(argv: list[str] | None = None) -> int:
         qa_out=qa_out,
         as_json=args.json,
         theme_switcher=args.theme_switcher,
+        no_fonts=args.no_fonts,
     )
 
 

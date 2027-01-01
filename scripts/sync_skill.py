@@ -16,6 +16,7 @@ REQUIRED = (
     "CATALOG.md",
     "scripts/build_page.py",
     "scripts/qa_page.mjs",
+    "fonts",
     "templates",
     "components",
     "themes",

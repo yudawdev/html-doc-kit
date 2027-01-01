@@ -206,14 +206,14 @@ try {
     await ctx.close();
   }
 
-  // 3. Mobile Index theme table tap target & visibility
+  // 3. Mobile Index specimen lookbook tap target & visibility
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();
     await page.goto('file://' + path.join(DOCS, 'index.html'), { waitUntil: 'networkidle' });
     const idxMobile = await page.evaluate(() => {
-      const link = document.querySelector('#s2 tbody tr a');
-      if (!link) return { ok: false, reason: 'no link in #s2' };
+      const link = document.querySelector('#s2 .specimen-open-link, #s2 tbody tr a');
+      if (!link) return { ok: false, reason: 'no theme link in #s2' };
       const r = link.getBoundingClientRect();
       const insideCode = Boolean(link.closest('code'));
       return { ok: r.right <= window.innerWidth + 2 && r.left >= 0 && !insideCode, left: Math.round(r.left), right: Math.round(r.right), vw: window.innerWidth };
@@ -222,7 +222,7 @@ try {
     await ctx.close();
   }
 
-  // 3b. Live studio theme switcher E2E on index.html
+  // 3b. Live studio theme switcher, Specimen Lookbook, Cold/Warm Chronometer & Linked Marginalia E2E
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage();
@@ -230,29 +230,177 @@ try {
     page.on('pageerror', (e) => errs.push(e.message));
     await page.goto('file://' + path.join(DOCS, 'index.html'), { waitUntil: 'networkidle' });
     const hasSelect = await page.locator('[data-theme-preset-select]').count();
+    const hasPill = await page.locator('[data-theme-pill]').count();
     let swOk = false;
-    let swDetail = `hasSelect=${hasSelect}`;
-    if (hasSelect > 0) {
+    let swDetail = `hasSelect=${hasSelect} hasPill=${hasPill}`;
+    if (hasSelect > 0 && hasPill > 0) {
       await page.selectOption('[data-theme-preset-select]', 'editorial-paper');
       const s1 = await page.evaluate(() => ({
         preset: document.documentElement.getAttribute('data-theme-preset'),
         theme: document.documentElement.getAttribute('data-theme'),
+        pillLabel: document.querySelector('[data-pill-label]')?.textContent?.trim(),
       }));
-      await page.selectOption('[data-theme-preset-select]', 'blueprint-cad');
+      await page.click('[data-theme-pill]');
+      const menuOpen = await page.evaluate(() => !document.querySelector('[data-theme-menu]')?.hidden);
+      await page.click('[data-theme-opt="nasa-telemetry"]');
+      await page.waitForTimeout(240);
       const s2 = await page.evaluate(() => ({
         preset: document.documentElement.getAttribute('data-theme-preset'),
         theme: document.documentElement.getAttribute('data-theme'),
+        pillLabel: document.querySelector('[data-pill-label]')?.textContent?.trim(),
+        menuClosed: Boolean(document.querySelector('[data-theme-menu]')?.hidden),
       }));
-      swOk = s1.preset === 'editorial-paper' && s1.theme === 'light' && s2.preset === 'blueprint-cad' && s2.theme === 'dark' && errs.length === 0;
-      swDetail = JSON.stringify({ s1, s2, errs });
+      await page.keyboard.press('t');
+      const keyOpened = await page.evaluate(() => !document.querySelector('[data-theme-menu]')?.hidden);
+      await page.keyboard.press('Escape');
+      const escClosed = await page.evaluate(() => Boolean(document.querySelector('[data-theme-menu]')?.hidden));
+      swOk = (
+        s1.preset === 'editorial-paper' && s1.theme === 'light' && s1.pillLabel === 'editorial-paper'
+        && menuOpen && s2.preset === 'nasa-telemetry' && s2.theme === 'dark'
+        && s2.pillLabel === 'nasa-telemetry' && s2.menuClosed && keyOpened && escClosed && errs.length === 0
+      );
+      swDetail = JSON.stringify({ s1, menuOpen, s2, keyOpened, escClosed, errs });
     }
-    check('e2e-theme-switcher: live select flips editorial-paper (light) and blueprint-cad (dark)', swOk, swDetail);
+    check('e2e-theme-switcher: selectOption + swatch palette popover + key T flip themes cleanly', swOk, swDetail);
+
+    // Live Specimen Lookbook E2E on index.html
+    await page.click('.specimen-swatch[data-specimen-theme="kyoto-washi"]');
+    await page.click('.specimen-mini-row:first-child');
+    const specState = await page.evaluate(() => ({
+      sheetPreset: document.querySelector('.specimen-sheet')?.getAttribute('data-theme-preset'),
+      hasSeal: document.querySelector('.specimen-seal')?.textContent?.trim() === '印',
+      firstMiniActive: Boolean(document.querySelector('.specimen-mini-row:first-child')?.classList.contains('is-active')),
+      openHref: document.querySelector('.specimen-open-link')?.getAttribute('href') || '',
+    }));
+    await page.click('[data-specimen-apply]');
+    await page.waitForTimeout(220);
+    const syncedPagePreset = await page.evaluate(() => document.documentElement.getAttribute('data-theme-preset'));
+    check(
+      'e2e-specimen-stage: swatch morphs physical sheet, playable micro-instrument responds & apply syncs page',
+      specState.sheetPreset === 'kyoto-washi' && specState.hasSeal && specState.firstMiniActive && specState.openHref.includes('kyoto-washi.html') && syncedPagePreset === 'kyoto-washi',
+      JSON.stringify({ specState, syncedPagePreset }),
+    );
+
+    // Tactile Chronometer Cold/Warm Morphing & Meter Scrubbing E2E on how-the-web-works.html
+    await page.goto('file://' + path.join(DOCS, 'how-the-web-works.html'), { waitUntil: 'networkidle' });
+    const coldSummary = await page.locator('.wf-summary-readout').innerText();
+    await page.click('[data-wf-mode="alt"]');
+    const warmState = await page.evaluate(() => ({
+      summary: document.querySelector('.wf-summary-readout')?.innerText || '',
+      skippedCount: document.querySelectorAll('.wf-row.is-skipped').length,
+      hasGlide: Boolean(document.querySelector('.wf-list.has-glide')),
+    }));
+    await page.click('.wf-meter-seg:last-child');
+    const lastRowActive = await page.evaluate(() => Boolean(document.querySelector('.wf-row:last-child')?.classList.contains('active')));
+    check(
+      'e2e-waterfall-chronometer: Cold (56 ms) -> Warm (24 ms) morphs bars & exposure meter scrubs stages',
+      coldSummary.includes('56 ms') && warmState.summary.includes('24 ms') && warmState.skippedCount === 2 && warmState.hasGlide && lastRowActive,
+      JSON.stringify({ coldSummary, warmState, lastRowActive }),
+    );
+
+    // Linked Marginalia & Bidirectional Prose-to-Chart Focus E2E on coding-agent-anatomy.html
+    await page.goto('file://' + path.join(DOCS, 'coding-agent-anatomy.html'), { waitUntil: 'networkidle' });
+    await page.click('[data-note-ref="n2"]');
+    await page.hover('[data-chart-focus="Observe"]');
+    const monoState = await page.evaluate(() => ({
+      noteActive: Boolean(document.querySelector('.ed-sidenote[data-note="n2"]')?.classList.contains('is-active')),
+      refActive: Boolean(document.querySelector('[data-note-ref="n2"]')?.classList.contains('is-active')),
+      barFocused: Boolean(document.querySelector('.chart-hbar-row[data-hbar-key="observe"]')?.classList.contains('is-focused')),
+    }));
+    check(
+      'e2e-monograph-interactions: inline marginalia activates sidenote & prose turn cross-highlights chart bar',
+      monoState.noteActive && monoState.refActive && monoState.barFocused,
+      JSON.stringify(monoState),
+    );
+
+    // Tactile Receipt Ledger E2E on themes/thermal-receipt.html
+    await page.goto('file://' + path.join(DOCS, 'themes', 'thermal-receipt.html'), { waitUntil: 'networkidle' });
+    const baseTot = await page.locator('[data-ledger-total]').innerText();
+    await page.click('.ledger-mode-btn:nth-of-type(3)');
+    await page.waitForTimeout(320);
+    const cachedLedger = await page.evaluate(() => ({
+      total: document.querySelector('[data-ledger-total]')?.textContent?.trim() || '',
+      saving: document.querySelector('.ledger-saving-tag')?.textContent?.trim() || '',
+      discountedCount: document.querySelectorAll('.ledger-line.is-discounted').length,
+    }));
+    check(
+      'e2e-receipt-ledger: 1x ($0.280) -> 100x Cached ($13.24) morphs totals & saving badge',
+      baseTot.includes('$0.280') && cachedLedger.total.includes('$13.24') && cachedLedger.saving.includes('53%') && cachedLedger.discountedCount === 2,
+      JSON.stringify({ baseTot, cachedLedger }),
+    );
+
+    // Tactile Hardware Parameter Dial E2E on themes/swiss-grid.html
+    await page.goto('file://' + path.join(DOCS, 'themes', 'swiss-grid.html'), { waitUntil: 'networkidle' });
+    const initDialWarn = await page.evaluate(() => Boolean(document.querySelector('[data-dial-status]')?.classList.contains('is-warn')));
+    await page.locator('.dial-group:first-child .dial-stops span:last-child').click();
+    await page.locator('.dial-group:last-child .dial-stops span:first-child').click();
+    const overDial = await page.evaluate(() => ({
+      vram: document.querySelector('.dial-gauge:first-child [data-dial-out]')?.textContent?.trim() || '',
+      gaugeWarn: Boolean(document.querySelector('.dial-gauge:first-child')?.classList.contains('is-warn')),
+      statusWarn: Boolean(document.querySelector('[data-dial-status]')?.classList.contains('is-warn')),
+    }));
+    check(
+      'e2e-tactile-dial: stepping 256 req x FP16 updates VRAM to 96 GB & triggers over-envelope alert',
+      !initDialWarn && overDial.vram === '96 GB' && overDial.gaugeWarn && overDial.statusWarn,
+      JSON.stringify({ initDialWarn, overDial }),
+    );
+
+    // Verify all 13 themes/*.html editions have 13 distinct bespoke H1 titles (zero copy-paste repetition)
+    const themeFiles = fs.readdirSync(path.join(DOCS, 'themes')).filter((f) => f.endsWith('.html')).sort();
+    const h1Set = new Set();
+    for (const tf of themeFiles) {
+      const htmlRaw = fs.readFileSync(path.join(DOCS, 'themes', tf), 'utf8');
+      const m = /<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(htmlRaw);
+      if (m) h1Set.add(m[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+    }
+    check(
+      'e2e-bespoke-editions: all 13 studio themes feature 13 distinct bespoke titles (0 duplicates)',
+      themeFiles.length === 13 && h1Set.size === 13,
+      `unique=${h1Set.size}/13`,
+    );
+
+    // Magazine Slide Deck E2E on compiler-architecture-deck.html
+    await page.goto('file://' + path.join(DOCS, 'compiler-architecture-deck.html'), { waitUntil: 'networkidle' });
+    const deckInit = await page.locator('[data-deck-count]').innerText();
+    await page.keyboard.press('ArrowRight');
+    const deckS2 = await page.locator('[data-deck-count]').innerText();
+    await page.click('[data-deck-tick="2"]');
+    await page.waitForTimeout(160);
+    const s3GlideW = await page.evaluate(() => document.querySelector('#s3 .ledger-mode-glide')?.offsetWidth || 0);
+    await page.keyboard.press('g');
+    const gridState = await page.evaluate(() => ({
+      view: document.documentElement.getAttribute('data-deck-view'),
+      visSlides: Array.from(document.querySelectorAll('[data-deck-stage] > section')).filter((s) => s.offsetParent !== null).length,
+    }));
+    await page.click('#s4 .sec-hd');
+    await page.keyboard.press('n');
+    const afterGridAndNotes = await page.evaluate(() => ({
+      view: document.documentElement.getAttribute('data-deck-view'),
+      count: document.querySelector('[data-deck-count]')?.textContent?.trim() || '',
+      notesOpen: !document.querySelector('[data-deck-notes]')?.hidden,
+    }));
+    check(
+      'e2e-slide-deck: ArrowRight, scrubber live-instrument sync, G storyboard grid (6 slides) & N presenter notes',
+      (
+        deckInit === '01 / 06'
+        && deckS2 === '02 / 06'
+        && s3GlideW > 40
+        && gridState.view === 'grid'
+        && gridState.visSlides === 6
+        && afterGridAndNotes.view === 'stage'
+        && afterGridAndNotes.count === '04 / 06'
+        && afterGridAndNotes.notesOpen
+      ),
+      JSON.stringify({ deckInit, deckS2, s3GlideW, gridState, afterGridAndNotes }),
+    );
+
     await ctx.close();
   }
 
-  // 4. All 14 docs-site pages: visual geometry, border collisions, mobile flow bloat, contrast, JS errors
-  const all14 = [
+  // 4. All 18 docs-site pages: visual geometry, border collisions, mobile flow bloat, contrast, JS errors
+  const all18 = [
     ...flagships,
+    'compiler-architecture-deck.html',
     ...fs.readdirSync(path.join(DOCS, 'themes')).filter((f) => f.endsWith('.html')).sort().map((f) => path.join('themes', f)),
   ];
 
@@ -264,9 +412,9 @@ try {
   const edTagIssues = [];
   let checkedStates = 0;
 
-  check('e2e-all14: exactly 14 docs-site showcase/theme pages discovered', all14.length === 14, `got ${all14.length}`);
+  check('e2e-all18: exactly 18 docs-site showcase/deck/theme pages discovered', all18.length === 18, `got ${all18.length}`);
 
-  for (const rel of all14) {
+  for (const rel of all18) {
     const fileUrl = 'file://' + path.join(DOCS, rel);
     for (const vp of [{ label: 'desktop', width: 1440, height: 900 }, { label: 'mobile', width: 390, height: 844 }]) {
       const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
@@ -406,13 +554,13 @@ try {
     }
   }
 
-  check('e2e-all14: all 56 viewport/theme states executed and theme toggled', checkedStates === 56, `checkedStates=${checkedStates}`);
-  check('e2e-all14: zero pageerror/console.error across 56 viewport/theme states', pageErrorsAll.length === 0, pageErrorsAll.slice(0, 5).join('; '));
-  check('e2e-all14: zero box border collisions (<8px gap)', collisionIssues.length === 0, collisionIssues.slice(0, 6).join('; '));
-  check('e2e-all14: zero mobile .flow-node dead-whitespace bloat (>130px)', flowBloatIssues.length === 0, flowBloatIssues.slice(0, 4).join('; '));
-  check('e2e-all14: zero unstyled phantom .ed-tag', edTagIssues.length === 0, edTagIssues.slice(0, 4).join('; '));
-  check('e2e-all14: theme geometry & zero overflow/empty charts (blueprint-cad, swiss-grid, etc.)', geometryIssues.length === 0, geometryIssues.slice(0, 6).join('; '));
-  check('e2e-all14: .sec-num (>=4.5:1) & .wf-bar (>=2.6:1) contrast in Light & Dark', contrastIssues.length === 0, contrastIssues.slice(0, 8).join('; '));
+  check('e2e-all18: all 72 viewport/theme states executed and theme toggled', checkedStates === 72, `checkedStates=${checkedStates}`);
+  check('e2e-all18: zero pageerror/console.error across 72 viewport/theme states', pageErrorsAll.length === 0, pageErrorsAll.slice(0, 5).join('; '));
+  check('e2e-all17: zero box border collisions (<8px gap)', collisionIssues.length === 0, collisionIssues.slice(0, 6).join('; '));
+  check('e2e-all17: zero mobile .flow-node dead-whitespace bloat (>130px)', flowBloatIssues.length === 0, flowBloatIssues.slice(0, 4).join('; '));
+  check('e2e-all17: zero unstyled phantom .ed-tag', edTagIssues.length === 0, edTagIssues.slice(0, 4).join('; '));
+  check('e2e-all17: theme geometry & zero overflow/empty charts (blueprint-cad, swiss-grid, etc.)', geometryIssues.length === 0, geometryIssues.slice(0, 6).join('; '));
+  check('e2e-all17: .sec-num (>=4.5:1) & .wf-bar (>=2.6:1) contrast in Light & Dark', contrastIssues.length === 0, contrastIssues.slice(0, 8).join('; '));
 } finally {
   await browser.close();
 }

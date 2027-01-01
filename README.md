@@ -2,14 +2,14 @@
 
 **Compile documents. Not design lottery.**
 
-👉 **[Live Showcase Gallery (10 Themes)](https://yudawdev.github.io/html-doc-kit/)** · [简体中文](./README.zh-CN.md) · [Theme Roadmap](./docs/THEME-ROADMAP.md) · [Contributing](./CONTRIBUTING.md) · [Changelog](./CHANGELOG.md)
+👉 **[Live Showcase Gallery (13 Themes)](https://yudawdev.github.io/html-doc-kit/)** · [简体中文](./README.zh-CN.md) · [Theme Roadmap](./docs/THEME-ROADMAP.md) · [Contributing](./CONTRIBUTING.md) · [Changelog](./CHANGELOG.md)
 
 ```bash
 # Install as an Agent Skill (Claude Code / Codex / Cursor / Antigravity)
 npx skills add yudawdev/html-doc-kit
 ```
 
-A deterministic HTML document compiler, **10 curated studio themes**, and a 2-layer visual & interactive QA gate for AI coding agents. Write clean semantic fragments; compile into zero-dependency, self-contained single-file HTML with verified Light/Dark modes and responsive layouts.
+A deterministic HTML document compiler, **13 tactile studio themes** with offline-embedded book & display typography, and a 2-layer visual & interactive QA gate for AI coding agents. Write clean semantic fragments; compile into zero-dependency, self-contained single-file HTML with verified Light/Dark modes and responsive layouts.
 
 ![10 Curated Studio Themes Gallery](./assets/themes-10-gallery.png)
 
@@ -17,13 +17,13 @@ A deterministic HTML document compiler, **10 curated studio themes**, and a 2-la
 
 ## Why HTML Doc Kit
 
-AI coding agents are great at structuring technical content, but terrible at maintaining visual discipline when handed a blank `<style>` tag. HTML Doc Kit takes away unconstrained CSS freedom and replaces it with a compiler, **10 zero-overlap studio themes**, **16 active semantic components** (anchored on frameless editorial reading), and an automated visual QA gate.
+AI coding agents are great at structuring technical content, but terrible at maintaining visual discipline—and burn thousands of expensive output tokens—when handed a blank `<style>` tag. HTML Doc Kit takes away unconstrained CSS freedom and replaces it with a deterministic compiler, **3 layout templates** (`doc`, `map`, and tactile `16:10` magazine slide `deck`), **13 zero-overlap studio themes** across **4 spatial skeletons** (with tree-shaken `DM Sans`, `Newsreader`, `Instrument Serif`, `Space Grotesk`, and `Space Mono` WOFF2 fonts), **19 active semantic & tactile components** (linked book marginalia, poster grids, receipt cost calculators, stepped hardware parameter dials, Cold/Warm chronometers, live swatch lookbooks), a **zero-dependency Extended Markdown front-end** (`*.md` → HTML), and an automated visual QA gate.
 
-| Approach | Visual Consistency | Mobile & Dark Mode | Output |
-| :--- | :--- | :--- | :--- |
-| **Raw AI HTML** | Design lottery — purple gradients, bloated cards, wall-of-text prose | Frequently overflows on mobile; broken or missing dark mode | Unpredictable one-off HTML |
-| **Static Templates** | Fixed layout, hard to adapt to RFCs, postmortems, or interactive maps | Manual CSS edits quickly break responsiveness | Rigid boilerplate |
-| **HTML Doc Kit** | **Deterministic compiler** — 2 templates, **10 studio themes**, **16 active components**, strict lint | **2-layer QA gate** — DOM lint (`[L:col]` / `--json`) + 4-panel visual, contrast & E2E audit | **Self-contained ~34–93 KB single-file HTML** |
+| Approach | Visual Consistency | Token Footprint | Mobile & Dark Mode | Output |
+| :--- | :--- | :--- | :--- | :--- |
+| **Raw AI HTML / Slides** | Design lottery — purple gradients, bloated cards, wall-of-text prose | `4,500–8,000` output tokens + multi-turn layout repair loops | Frequently overflows on mobile; broken dark mode | Unpredictable one-off HTML |
+| **Static Templates** | Fixed layout, hard to adapt to RFCs, keynotes, or interactive maps | Rigid boilerplate copying | Manual CSS edits quickly break responsiveness | Rigid boilerplate |
+| **HTML Doc Kit** | **Deterministic compiler** — **3 templates** (`doc` / `map` / `deck`), **13 studio themes**, **19 active components**, strict lint | **Progressive `--catalog --genre` slicing (`−73%` input)** + **`*.md` front-end (`~500` output tok)** | **2-layer QA gate** — DOM lint + 4-panel per-slide visual, contrast & E2E audit | **100% offline single-file HTML** |
 
 ---
 
@@ -33,7 +33,7 @@ Zero runtime dependencies. Requires Python 3.9+ (Playwright is optional and only
 
 ### Option A · Use as an Agent Skill (Claude Code / Codex / Cursor / Antigravity)
 
-Install the self-contained skill once, then ask your coding agent directly in natural language (the skill resolves its own bundled `scripts/build_page.py` automatically—no manual CLI needed):
+Install the self-contained skill once, then ask your coding agent directly in natural language (the skill slices only the genre components it needs via `--catalog --genre`—no full catalog dump):
 
 ```bash
 npx skills add yudawdev/html-doc-kit
@@ -41,9 +41,9 @@ npx skills add yudawdev/html-doc-kit
 
 Then prompt your agent inside any workspace:
 
-> *"Turn `docs/rfc.md` into a standalone HTML page with `html-doc-kit` (`obsidian-signal` theme) and verify with `--strict --qa`."*
+> *"Turn `docs/rfc.md` into a standalone `swiss-grid` magazine slide deck (`--genre deck`) with `html-doc-kit` and verify with `--strict --qa`."*
 
-### Option B · Run the Standalone CLI Directly
+### Option B · Compile Extended Markdown (`*.md`) or Semantic Fragments (`*.frag.html`)
 
 Clone the repository (or point to `<SKILL_DIR>/scripts/build_page.py` if already installed via `npx skills add`):
 
@@ -51,36 +51,23 @@ Clone the repository (or point to `<SKILL_DIR>/scripts/build_page.py` if already
 git clone https://github.com/yudawdev/html-doc-kit.git
 cd html-doc-kit
 
-# 1. Scaffold a clean starter fragment that passes --strict
-python3 scripts/build_page.py --init /tmp/my-rfc.frag.html
+# 1a. Scaffold a token-lean Markdown slide deck (or essay | spec | ledger | briefing | runbook | atlas)
+python3 scripts/build_page.py --init /tmp/keynote.md --genre deck
+python3 scripts/build_page.py --in /tmp/keynote.md --out /tmp/keynote.html --theme-switcher --strict
 
-# 2. Compile with any of the 10 curated studio themes + strict lint
-python3 scripts/build_page.py \
-  --in /tmp/my-rfc.frag.html \
-  --out /tmp/my-rfc.html \
-  --theme obsidian-signal \
-  --strict
+# 1b. Or scaffold a semantic HTML fragment for full custom grid control
+python3 scripts/build_page.py --init /tmp/my-spec.frag.html --genre spec
+python3 scripts/build_page.py --in /tmp/my-spec.frag.html --out /tmp/my-spec.html --theme swiss-grid --strict
 
-# 3. Switch visual identity instantly — zero edits to your fragment
-python3 scripts/build_page.py \
-  --in /tmp/my-rfc.frag.html \
-  --out /tmp/my-rfc-paper.html \
-  --theme editorial-paper \
-  --strict
+# 2. Inspect only the component snippets needed for a genre (<3.5 KB context slice for AI agents)
+python3 scripts/build_page.py --catalog --genre deck
 
-# Optional: run headless 4-panel visual & interactive click QA
+# 3. Optional: run headless 4-panel visual, per-slide overflow & interactive click QA
 python3 scripts/build_page.py \
-  --in /tmp/my-rfc.frag.html \
-  --out /tmp/my-rfc.html \
-  --theme blueprint-cad \
+  --in /tmp/keynote.md \
+  --out /tmp/keynote.html \
+  --theme swiss-grid \
   --strict --qa
-
-# Optional: embed all 10 studio themes with a zero-reload topbar theme switcher
-python3 scripts/build_page.py \
-  --in /tmp/my-rfc.frag.html \
-  --out /tmp/my-rfc-switcher.html \
-  --theme obsidian-signal \
-  --theme-switcher --strict
 ```
 
 ### Option C · Zero-Clone CLI (`uvx` / `pipx` / `npx`) & GitHub Action
@@ -104,26 +91,29 @@ npx html-doc-kit --in docs/rfc.frag.html --out docs/rfc.html --theme obsidian-si
     qa: "true"
 ```
 
-Every compiled `.html` file tree-shakes and inlines only the component CSS and modular `core.js` features detected in its fragment—no external CDN requests, no build toolchains, works offline in any browser with zero flash of wrong theme (FOWT). (`--theme-switcher` is opt-in and adds `0` bytes when omitted.)
+Every compiled `.html` file tree-shakes and inlines only the component CSS, subsetted OFL WOFF2 body & display fonts (`11–22 KB` per face; pass `--no-fonts` for pure system fallbacks), and modular `core.js` features detected in its fragment—no external CDN requests, no build toolchains, works offline in any browser with zero flash of wrong theme (FOWT). (`--theme-switcher` is opt-in and adds `0` bytes when omitted.)
 
 ---
 
-## 10 Curated Studio Themes (`--theme`)
+## 13 Curated Studio Themes & Bespoke Genre Editions (`--theme`)
 
-Every theme defines a distinct **material, typography, and layout rhythm** (never a lazy accent-color swap), supports both Light and Dark modes, and passes `0px` mobile overflow QA. See [docs/THEME-ROADMAP.md](./docs/THEME-ROADMAP.md) for the next 12 curated candidates.
+Every theme defines a distinct **continuous stationery/folio material, spatial skeleton, offline typography pairing, and bespoke showcase work** (never a cookie-cutter template swap), supports both Light and Dark modes, and passes `0px` mobile overflow QA. See [docs/THEME-ROADMAP.md](./docs/THEME-ROADMAP.md) for the next 9 curated candidates.
 
-| # | Theme Slug | Default | Visual Identity | Live Demo (Same Fragment) |
-| :---: | :--- | :---: | :--- | :---: |
-| 01 | `editorial-paper` | `light` | Archival cotton paper, serif display headlines, vermilion italic accent | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/editorial-paper.html) |
-| 02 | `swiss-grid` | `light` | Exposed 2px structural gridlines, zero radius, safety orange numerals | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/swiss-grid.html) |
-| 03 | `obsidian-signal` | `dark` | Pitch obsidian graphite, mint spotlight, italic serif emphasis | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/obsidian-signal.html) |
-| 04 | `liquid-glass` | `dark` | Diffused aurora mesh, 28px frosted refractive slabs, specular edges | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/liquid-glass.html) |
-| 05 | `blueprint-cad` | `dark` | Prussian blueprint navy, dual-scale CAD millimeter grid, crosshairs | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/blueprint-cad.html) |
-| 06 | `phosphor-crt` | `dark` | Amber phosphor engineering console, scanlines, green-bar light mode | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/phosphor-crt.html) |
-| 07 | `ceramic-bento` | `light` | Alabaster pearl & titanium matte, 22px soft-depth rounded tiles | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/ceramic-bento.html) |
-| 08 | `ft-salmon` | `light` | Financial Times salmon paper, claret & oxford teal ledger semantics | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/ft-salmon.html) |
-| 09 | `risograph-zine` | `light` | Uncoated print stock, cobalt & coral dual ink, hard offset shadows | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/risograph-zine.html) |
-| 10 | `kyoto-washi` | `light` | Washi paper & sumi ink, vermilion seal, kintsugi gold dark mode | [Live Demo](https://yudawdev.github.io/html-doc-kit/themes/kyoto-washi.html) |
+| # | Theme Slug | Default | Material & Spatial Identity | Bespoke Genre Edition |
+| :---: | :--- | :---: | :--- | :--- |
+| 01 | `editorial-paper` | `light` | Archival cotton folio (`monograph`), Instrument Serif & Newsreader, terracotta ink | [*On Small, Durable Compilers*](https://yudawdev.github.io/html-doc-kit/themes/editorial-paper.html) |
+| 02 | `swiss-grid` | `light` | Braun specification plate (`poster`), 4px vermilion crown, stepped parameter dial | [*TP-07 Tensor Serving Datasheet*](https://yudawdev.github.io/html-doc-kit/themes/swiss-grid.html) |
+| 03 | `obsidian-signal` | `dark` | Obsidian graphite studio (`folio`), mint horizon, binary wire-delta ledger | [*Zero-Latency Delta Sync v2.4*](https://yudawdev.github.io/html-doc-kit/themes/obsidian-signal.html) |
+| 04 | `liquid-glass` | `dark` | Smoked refractive glass (`folio`), 90 Hz stereo GPU & ray-bounce simulator | [*90 Hz Spatial Audio & Shader Studio*](https://yudawdev.github.io/html-doc-kit/themes/liquid-glass.html) |
+| 05 | `blueprint-cad` | `dark` | Prussian cyanotype vellum (`poster`), inline SVG `io_uring` storage schematic | [*DWG-204 Zero-Copy Storage Engine*](https://yudawdev.github.io/html-doc-kit/themes/blueprint-cad.html) |
+| 06 | `phosphor-crt` | `dark` | Amber P3 operator terminal (`slip`), 3-phase copyable socket triage commands | [*Socket Leak Triage Runbook*](https://yudawdev.github.io/html-doc-kit/themes/phosphor-crt.html) |
+| 07 | `ceramic-bento` | `light` | Bead-blasted alabaster (`map`), rig presets, memory facets & compare drawer | [*Local Model & Workstation Atlas*](https://yudawdev.github.io/html-doc-kit/themes/ceramic-bento.html) |
+| 08 | `ft-salmon` | `light` | Financial Times bisque broadsheet (`monograph`), donut + bar capex charts | [*Where AI Capex Actually Flows*](https://yudawdev.github.io/html-doc-kit/themes/ft-salmon.html) |
+| 09 | `risograph-zine` | `light` | Two-drum uncoated soy-ink zine (`monograph`), local-first maker manifesto | [*The Weekend Local-First Zine*](https://yudawdev.github.io/html-doc-kit/themes/risograph-zine.html) |
+| 10 | `kyoto-washi` | `light` | Hand-laid Echizen washi (`monograph`), Hanko seal `印`, quiet craft essay | [*Designing with Emptiness*](https://yudawdev.github.io/html-doc-kit/themes/kyoto-washi.html) |
+| 11 | `monochrome-vogue` | `light` | Pure ink-on-rag gallery book (`monograph`), curatorial floor plan & scale study | [*Exhibition N° 09 — Form Follows Contrast*](https://yudawdev.github.io/html-doc-kit/themes/monochrome-vogue.html) |
+| 12 | `thermal-receipt` | `light` | Narrow 740px serrated slip (`slip`), 1x / 100x / Cached billing calculator | [*Autonomous Refactor Cost Slip*](https://yudawdev.github.io/html-doc-kit/themes/thermal-receipt.html) |
+| 13 | `nasa-telemetry` | `dark` | Mission-control slate (`poster`), 25 Hz Nominal ↔ Bus-B Failover chronometer | [*FLT-08 Guidance & Failover Trace*](https://yudawdev.github.io/html-doc-kit/themes/nasa-telemetry.html) |
 
 *(Omit `--theme` to use the frameless `default` editorial baseline with `--accent cobalt | indigo | emerald | slate`.)*
 
@@ -153,14 +143,15 @@ python3 tests/run_fixtures.py --with-qa
 
 ## Showcase Gallery
 
-All flagship pages and all 10 themed variants in `docs-site/` are compiled directly from `examples/showcase/*.frag.html` and verified with `--strict --qa`.
+All 5 flagship pages (including the `16:10` Magazine Slide Deck) and all 13 bespoke studio theme editions in `docs-site/` are compiled directly from `examples/showcase/` and verified across 72 viewport/theme states with `--strict --qa`.
 
-| Document | Compiled File | Size | Theme & Component Highlights |
-| :--- | :--- | :---: | :--- |
-| **Showcase Hub & 10-Theme Index** | [index.html](https://yudawdev.github.io/html-doc-kit/) | 56.1 KB | `obsidian-signal` · Frameless `ed-rows`, clickable 10-theme matrix & `tabs-line` quickstart |
-| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](https://yudawdev.github.io/html-doc-kit/open-source-ai-stack.html) | 92.6 KB | `map` + `ceramic-bento` · Presets, multi-facet filters, side-by-side compare tray |
-| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](https://yudawdev.github.io/html-doc-kit/coding-agent-anatomy.html) | 78.6 KB | `doc` + `editorial-paper` · Flat `ed-rows` ledger, guardrails `matrix`, incremental token chart |
-| **What Happens When You Type google.com?** | [how-the-web-works.html](https://yudawdev.github.io/html-doc-kit/how-the-web-works.html) | 52.8 KB | `doc` + `obsidian-signal` · Interactive **`waterfall`**, flat `ed-rows`, warm-vs-cold takeaways |
+| Document | Compiled File | Theme & Bespoke Highlights |
+| :--- | :--- | :--- |
+| **Showcase Hub & Live Paper Lookbook** | [index.html](https://yudawdev.github.io/html-doc-kit/) | `obsidian-signal` · 2×2 flagship poster grid, live 13-swatch `.specimen-box` lookbook & `tabs-line` quickstart |
+| **Presentations Without PowerPoint** | [compiler-architecture-deck.html](https://yudawdev.github.io/html-doc-kit/compiler-architecture-deck.html) | `deck` + `swiss-grid` · `16:10` 6-slide magazine stage, `G` storyboard grid, live on-slide `.receipt-ledger` & `.tactile-dial`, `N` notes |
+| **The 2026 Open-Source AI Stack** | [open-source-ai-stack.html](https://yudawdev.github.io/html-doc-kit/open-source-ai-stack.html) | `map` + `ceramic-bento` · Gliding workflow presets, multi-facet filters, side-by-side compare tray |
+| **The Anatomy of an AI Coding Agent** | [coding-agent-anatomy.html](https://yudawdev.github.io/html-doc-kit/coding-agent-anatomy.html) | `doc` (`monograph`) + `editorial-paper` · Linked marginalia `.ed-sidenote`, prose-linked token chart, guardrails `matrix` |
+| **What Happens When You Type google.com?** | [how-the-web-works.html](https://yudawdev.github.io/html-doc-kit/how-the-web-works.html) | `doc` (`folio`) + `obsidian-signal` · Cold/Warm morphing **chronometer `waterfall`**, `▶ Trace` sweep, 12-col `.ed-poster` |
 
 <details>
 <summary>View 4-panel visual QA sheets for all three flagships</summary>
@@ -179,10 +170,10 @@ This repository ships ready-to-use plugin manifests and an agent skill workflow 
 
 - **Plugin manifests**: `.claude-plugin/plugin.json` (Claude Code) and `.cursor-plugin/plugin.json` (Cursor) are included at the repository root.
 - **Agent skill**: `skills/html-doc-kit/` contains:
-  - [`SKILL.md`](./skills/html-doc-kit/SKILL.md) — step-by-step instructions for picking a template & studio theme, drafting semantic fragments, running `--strict`, and inspecting `--qa` Contact Sheets.
-  - [`CATALOG.md`](./skills/html-doc-kit/CATALOG.md) — auto-generated catalog of 2 templates, 10 studio themes, 16 active components (+ 1 deprecated legacy), and 4 migration recipes (`python3 scripts/build_page.py --gen-catalog`).
+  - [`SKILL.md`](./skills/html-doc-kit/SKILL.md) — token-disciplined instructions for picking a genre (`--catalog --genre <genre>`), authoring Extended Markdown (`*.md`) or semantic fragments, running `--strict`, and inspecting `--qa` Contact Sheets.
+  - [`CATALOG.md`](./skills/html-doc-kit/CATALOG.md) — auto-generated catalog of 3 templates (`doc`, `map`, `deck`), 13 studio themes, 19 active components (+ 1 deprecated legacy), and 5 migration recipes (`python3 scripts/build_page.py --gen-catalog`).
 
-When installed as a plugin or skill, your AI coding agent automatically drafts semantic fragments instead of raw CSS, compiles with your chosen `--theme`, runs `--strict` lint, and verifies the 4-panel visual QA output before handing you the final HTML.
+When installed as a plugin or skill, your AI coding agent slices only the genre components it needs, compiles Extended Markdown or semantic HTML with your chosen `--theme`, runs `--strict` lint, and verifies the 4-panel visual QA output before handing you the final HTML.
 
 ---
 
@@ -202,13 +193,13 @@ When installed as a plugin or skill, your AI coding agent automatically drafts s
 
 ---
 
-## Intentional Non-Goals (v0.2)
+## Intentional Non-Goals
 
 HTML Doc Kit stays small and predictable by saying no to scope creep:
 
-- **No open theme marketplace / CSS bloat** — 10 curated, zero-overlap studio themes compiled cleanly via `--theme`, rather than arbitrary user CSS or endless knob-twiddling.
-- **No WYSIWYG editor** — Fragments are plain semantic HTML authored by humans or AI coding agents and versioned in Git.
-- **No PDF / PPT / DOCX export hell** — Built exclusively for crisp, interactive, single-file web documents.
+- **No open theme marketplace / CSS bloat** — 13 curated, zero-overlap studio themes compiled cleanly via `--theme`, rather than arbitrary user CSS or endless knob-twiddling.
+- **No WYSIWYG editor** — Sources are plain Extended Markdown (`*.md`) or semantic HTML (`*.frag.html`) authored by humans or AI coding agents and versioned in Git.
+- **No `.pptx` / `.docx` binary export dependencies** — Built exclusively for crisp, interactive, single-file web documents and presentations (with clean `@media print` vector PDF handout support).
 
 ---
 

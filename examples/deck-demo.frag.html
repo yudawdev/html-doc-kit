@@ -1,0 +1,35 @@
+<!--
+title: Quarterly Architecture Review Deck
+template: deck
+theme: obsidian-signal
+accent: cobalt
+lang: en
+eyebrow: ARCHITECTURE REVIEW · Q1
+-->
+<section id="s1" data-toc-title="Cover">
+  <header class="hero">
+    <span class="eyebrow">ARCHITECTURE REVIEW · Q1</span>
+    <h1>Quarterly Systems <em>Review</em></h1>
+    <p class="subtitle">Minimal three-slide starter deck—navigate with arrow keys, press G for storyboard grid, or print to PDF.</p>
+    <div class="ed-colophon">
+      <span class="ed-colophon-item"><strong>99.98%</strong> Availability</span>
+      <span class="ed-colophon-item"><strong>18 ms</strong> P99 edge RTT</span>
+    </div>
+  </header>
+</section>
+
+<section id="s2" data-toc-title="Highlights">
+  <div class="sec-hd"><h2><span class="sec-num">02</span>Key engineering outcomes</h2><span class="sec-note">Two structural wins</span></div>
+  <div class="ed-poster">
+    <div class="ed-cell ed-span-6"><div><div class="ed-cell-kicker"><span>LATENCY</span><span>EDGE</span></div><h3 class="ed-cell-title">Zero-copy WAL cut tail stalls</h3><p class="ed-cell-body">Pinned io_uring buffers eliminated kernel page-cache thrashing under burst writes.</p></div><div class="ed-cell-foot"><span>P99 write</span><strong>−64%</strong></div></div>
+    <div class="ed-cell ed-span-6"><div><div class="ed-cell-kicker"><span>ECONOMICS</span><span>CACHE</span></div><h3 class="ed-cell-title">Prefix caching halved token spend</h3><p class="ed-cell-body">Shared system-prompt blocks raised cache hit ratios above 90% in CI workflows.</p></div><div class="ed-cell-foot"><span>Unit cost</span><strong>−53%</strong></div></div>
+  </div>
+</section>
+
+<section id="s3" data-toc-title="Next Steps">
+  <div class="sec-hd"><h2><span class="sec-num">03</span>Q2 rollout sequence</h2><span class="sec-note">Three deterministic gates</span></div>
+  <div class="step-list">
+    <div class="step-row"><div class="step-badge">GATE 01</div><div class="step-main"><strong>Canary 5% production traffic</strong><p>Verify zero descriptor leaks across two 24-hour soak windows.</p></div><div class="step-out">Week 2</div></div>
+    <div class="step-row"><div class="step-badge">GATE 02</div><div class="step-main"><strong>Enable multi-region failover</strong><p>Promote hot-standby replicas within 20 seconds of bus degradation.</p></div><div class="step-out">Week 5</div></div>
+  </div>
+</section>

@@ -188,11 +188,11 @@ def check_single_source_and_packaging(suite: SuiteRunner) -> None:
     skill_root = ROOT / "skills" / "html-doc-kit"
     # 1) Single-source layout: canonical files in skills/html-doc-kit/, zero duplicates at root
     canon_missing = [
-        rel for rel in ("tokens.css", "core.js", "SKILL.md", "CATALOG.md", "scripts/build_page.py", "scripts/qa_page.mjs", "templates", "components", "themes", "recipes")
+        rel for rel in ("tokens.css", "core.js", "SKILL.md", "CATALOG.md", "scripts/build_page.py", "scripts/qa_page.mjs", "templates", "components", "themes", "fonts", "recipes")
         if not (skill_root / rel).exists()
     ]
     root_dupes = [
-        rel for rel in ("tokens.css", "core.js", "templates", "components", "themes", "recipes")
+        rel for rel in ("tokens.css", "core.js", "templates", "components", "themes", "fonts", "recipes")
         if (ROOT / rel).exists()
     ]
     suite.record(
@@ -244,7 +244,8 @@ def check_single_source_and_packaging(suite: SuiteRunner) -> None:
         f"cli_ok={cli_ok} act_ok={act_ok}\n{cli_detail}",
     )
 
-    # 4) --theme-switcher is 0-overhead when omitted, embeds all 10 themes + select when passed
+    # 4) --theme-switcher is 0-overhead when omitted, embeds all 13 themes + swatch palette when passed
+    # 5) Offline subsetted WOFF2 display fonts tree-shake per theme and strip with --no-fonts
     with tempfile.TemporaryDirectory(prefix="html-doc-kit-sw-") as tmp:
         td = Path(tmp)
         frag = td / "sw.frag.html"
@@ -256,21 +257,44 @@ def check_single_source_and_packaging(suite: SuiteRunner) -> None:
         )
         out_off = td / "off.html"
         out_on = td / "on.html"
+        out_swiss = td / "swiss.html"
+        out_nofont = td / "swiss-nofont.html"
         p_off = run_build("--in", str(frag), "--out", str(out_off), "--strict")
         p_on = run_build("--in", str(frag), "--out", str(out_on), "--theme-switcher", "--strict")
+        p_swiss = run_build("--in", str(frag), "--out", str(out_swiss), "--theme", "swiss-grid", "--strict")
+        p_nofont = run_build("--in", str(frag), "--out", str(out_nofont), "--theme", "swiss-grid", "--no-fonts", "--strict")
         txt_off = out_off.read_text(encoding="utf-8") if out_off.is_file() else ""
         txt_on = out_on.read_text(encoding="utf-8") if out_on.is_file() else ""
-        all_themes_in = all(f'data-theme-preset="{p.stem}"' in txt_on for p in (skill_root / "themes").glob("*.css"))
+        txt_swiss = out_swiss.read_text(encoding="utf-8") if out_swiss.is_file() else ""
+        txt_nofont = out_nofont.read_text(encoding="utf-8") if out_nofont.is_file() else ""
+        theme_files = list((skill_root / "themes").glob("*.css"))
+        all_themes_in = len(theme_files) == 13 and all(f'data-theme-preset="{p.stem}"' in txt_on for p in theme_files)
         suite.record(
-            "theme-switcher: 0-overhead by default and embeds all 10 studio themes with --theme-switcher",
+            "theme-switcher: 0-overhead by default and embeds all 13 studio themes + swatch palette with --theme-switcher",
             (
                 p_off.returncode == 0
                 and p_on.returncode == 0
                 and "data-theme-preset-select" not in txt_off
                 and "data-theme-preset-select" in txt_on
+                and "data-theme-palette" in txt_on
                 and all_themes_in
             ),
-            f"off_rc={p_off.returncode} on_rc={p_on.returncode} all_themes_in={all_themes_in}",
+            f"off_rc={p_off.returncode} on_rc={p_on.returncode} themes={len(theme_files)} all_themes_in={all_themes_in}",
+        )
+        font_ok = (
+            p_swiss.returncode == 0
+            and p_nofont.returncode == 0
+            and "data:font/woff2;base64," not in txt_off
+            and "/* font: space-grotesk-bold */" in txt_swiss
+            and "data:font/woff2;base64," in txt_swiss
+            and "/* font: instrument-serif-regular */" not in txt_swiss
+            and "/* font: space-mono-bold */" not in txt_swiss
+            and "data:font/woff2;base64," not in txt_nofont
+        )
+        suite.record(
+            "font-tree-shaking: embeds only theme-required WOFF2 subsets and respects --no-fonts",
+            font_ok,
+            f"swiss_rc={p_swiss.returncode} nofont_rc={p_nofont.returncode}",
         )
 
 
@@ -493,7 +517,7 @@ def check_runtime_qa(suite: SuiteRunner) -> None:
             proc_bs = run_cmd([sys.executable, str(build_showcase), "--out-dir", str(sc_dir)])
             if proc_bs.returncode != 0:
                 suite.record(
-                    "qa-showcase-e2e: all 14 showcase pages functional + contrast + layout E2E",
+                    "qa-showcase-e2e: all 17 showcase pages functional + contrast + layout E2E",
                     False,
                     f"build_showcase rc={proc_bs.returncode}\n{proc_bs.stdout}\n{proc_bs.stderr}",
                 )
@@ -501,7 +525,7 @@ def check_runtime_qa(suite: SuiteRunner) -> None:
                 proc_sc = run_cmd([node, str(showcase_e2e), "--dir", str(sc_dir)])
                 sc_out = proc_sc.stdout + "\n" + proc_sc.stderr
                 suite.record(
-                    "qa-showcase-e2e: all 14 showcase pages functional + contrast + layout E2E",
+                    "qa-showcase-e2e: all 17 showcase pages functional + contrast + layout E2E",
                     proc_sc.returncode == 0,
                     f"rc={proc_sc.returncode}\n{sc_out}",
                 )
@@ -955,6 +979,60 @@ def check_v03_security_deslop_and_modularity(suite: SuiteRunner) -> None:
                 and '<span class="tpl-doc-brand">Short Bar</span>' in st_txt
             ),
             f"rc={p_st.returncode}",
+        )
+
+        # 9) Multi-genre --init --genre scaffolds (all 7 including deck) compile cleanly under --strict
+        genre_failures: list[str] = []
+        for g in ("essay", "spec", "ledger", "briefing", "runbook", "atlas", "deck"):
+            gf = td / f"genre-{g}.frag.html"
+            gh = td / f"genre-{g}.html"
+            pi = run_build("--init", str(gf), "--genre", g)
+            pb = run_build("--in", str(gf), "--out", str(gh), "--strict")
+            if pi.returncode != 0 or pb.returncode != 0 or not gh.is_file():
+                genre_failures.append(f"{g}: init={pi.returncode} build={pb.returncode} {pb.stderr.strip()}")
+        suite.record(
+            "genre-scaffolds: all 7 --init --genre archetypes (including deck) compile cleanly under --strict",
+            len(genre_failures) == 0,
+            "; ".join(genre_failures),
+        )
+
+        # 10) Progressive context slicing (--catalog --genre & --snippet) cuts input payload < 4.5 KB
+        p_cat = run_build("--catalog", "--genre", "deck")
+        p_snp = run_build("--snippet", "ledger,spread", "--json")
+        snp_ok = False
+        try:
+            snp_data = json.loads(p_snp.stdout)
+            snp_ok = isinstance(snp_data, list) and len(snp_data) == 2 and snp_data[0]["name"] == "ledger"
+        except Exception:
+            snp_ok = False
+        suite.record(
+            "progressive-catalog: --catalog --genre deck (<4.5 KB) & --snippet --json return compact slices",
+            p_cat.returncode == 0 and "template: deck" in p_cat.stdout.lower() and len(p_cat.stdout) < 4500 and p_snp.returncode == 0 and snp_ok,
+            f"cat_len={len(p_cat.stdout)} rc={p_cat.returncode}/{p_snp.returncode}",
+        )
+
+        # 11) Zero-dependency Extended Markdown (*.md) front-end & deck-demo pass --strict
+        md_demo = ROOT / "examples" / "markdown-demo.md"
+        deck_demo = ROOT / "examples" / "deck-demo.frag.html"
+        md_out = td / "markdown-demo.html"
+        md_deck_src = td / "init-deck.md"
+        md_deck_out = td / "init-deck.html"
+        p_md_demo = run_build("--in", str(md_demo), "--out", str(md_out), "--strict")
+        p_dk_demo = run_build("--in", str(deck_demo), "--check", "--strict")
+        p_md_init = run_build("--init", str(md_deck_src), "--genre", "deck")
+        p_md_deck = run_build("--in", str(md_deck_src), "--out", str(md_deck_out), "--strict")
+        md_txt = md_out.read_text(encoding="utf-8") if md_out.is_file() else ""
+        suite.record(
+            "markdown-and-deck: examples/markdown-demo.md, deck-demo.frag.html & --init *.md pass --strict",
+            (
+                p_md_demo.returncode == 0
+                and p_dk_demo.returncode == 0
+                and p_md_init.returncode == 0
+                and p_md_deck.returncode == 0
+                and "ed-sidenote" in md_txt
+                and "receipt-ledger" in md_txt
+            ),
+            f"md={p_md_demo.returncode} dk={p_dk_demo.returncode} init_md={p_md_init.returncode}/{p_md_deck.returncode}",
         )
 
 

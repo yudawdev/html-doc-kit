@@ -1,0 +1,82 @@
+<!--
+title: DWG-204 Zero-Copy Log Storage Engine
+template: doc
+theme: blueprint-cad
+accent: cobalt
+lang: en
+layout: poster
+eyebrow: ARCHITECTURAL SCHEMATIC · DWG-204
+-->
+<header class="hero">
+<span class="eyebrow">ARCHITECTURAL SCHEMATIC · DWG-204</span>
+<h1>Zero-Copy Log <em>Storage</em> Engine</h1>
+<p class="subtitle">Append-only NVMe segment schematic using io_uring registered buffers and sparse offset indexes for sub-millisecond tail reads.</p>
+<div class="kpi-row">
+<div class="kpi"><div class="kpi-num accent">0</div><div class="kpi-lbl">Kernel buffer copies</div></div>
+<div class="kpi"><div class="kpi-num">4.2 GB/s</div><div class="kpi-lbl">Sustained NVMe append</div></div>
+<div class="kpi"><div class="kpi-num">180 µs</div><div class="kpi-lbl">P99 tail read latency</div></div>
+</div>
+</header>
+
+<section id="s1" data-toc-title="Schematic">
+<div class="sec-hd"><h2><span class="sec-num">01</span>Write &amp; read data-path blueprint</h2><span class="sec-note">4 KB aligned O_DIRECT rings</span></div>
+<div class="diagram-card">
+<svg viewBox="0 0 780 196" role="img" aria-label="Zero-copy log storage engine schematic">
+  <rect x="14" y="28" width="160" height="140" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5" />
+  <text x="28" y="54" fill="var(--accent-ink)" font-family="var(--mono)" font-size="10" font-weight="700">01 · INGEST RING</text>
+  <text x="28" y="78" fill="var(--ink)" font-size="13" font-weight="700">Pinned Slab Arena</text>
+  <text x="28" y="100" fill="var(--ink2)" font-size="11">64 MB hugepage slots</text>
+  <text x="28" y="120" fill="var(--ink3)" font-family="var(--mono)" font-size="10">CRC32C + Frame Header</text>
+
+  <line x1="174" y1="98" x2="214" y2="98" stroke="var(--accent)" stroke-width="1.5" />
+  <polygon points="214,98 206,93 206,103" fill="var(--accent)" />
+
+  <rect x="216" y="28" width="170" height="140" fill="var(--subtle)" stroke="var(--accent)" stroke-width="1.5" />
+  <text x="230" y="54" fill="var(--accent-ink)" font-family="var(--mono)" font-size="10" font-weight="700">02 · IO_URING SQE</text>
+  <text x="230" y="78" fill="var(--ink)" font-size="13" font-weight="700">Fixed Buffer DMA</text>
+  <text x="230" y="100" fill="var(--ink2)" font-size="11">IORING_OP_WRITE_FIXED</text>
+  <text x="230" y="120" fill="var(--ink3)" font-family="var(--mono)" font-size="10">Group-commit 64 µs</text>
+
+  <line x1="386" y1="98" x2="426" y2="98" stroke="var(--accent)" stroke-width="1.5" />
+  <polygon points="426,98 418,93 418,103" fill="var(--accent)" />
+
+  <rect x="428" y="28" width="160" height="140" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5" />
+  <text x="442" y="54" fill="var(--accent-ink)" font-family="var(--mono)" font-size="10" font-weight="700">03 · NVME SEGMENT</text>
+  <text x="442" y="78" fill="var(--ink)" font-size="13" font-weight="700">1 GB Sealed Files</text>
+  <text x="442" y="100" fill="var(--ink2)" font-size="11">4096-byte LBA aligned</text>
+  <text x="442" y="120" fill="var(--ink3)" font-family="var(--mono)" font-size="10">Immutable post-roll</text>
+
+  <line x1="588" y1="98" x2="624" y2="98" stroke="var(--line-strong)" stroke-width="1.5" stroke-dasharray="4 3" />
+
+  <rect x="626" y="28" width="140" height="140" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5" />
+  <text x="640" y="54" fill="var(--accent-ink)" font-family="var(--mono)" font-size="10" font-weight="700">04 · SPARSE IDX</text>
+  <text x="640" y="78" fill="var(--ink)" font-size="13" font-weight="700">mmap Fence Table</text>
+  <text x="640" y="100" fill="var(--ink2)" font-size="11">1 entry / 4 KB block</text>
+  <text x="640" y="120" fill="var(--ink3)" font-family="var(--mono)" font-size="10">sendfile() zero-copy</text>
+</svg>
+</div>
+</section>
+
+<section id="s2" data-toc-title="Invariants">
+<div class="sec-hd"><h2><span class="sec-num">02</span>Mechanical sympathy invariants</h2><span class="sec-note">3 crash-safety contracts</span></div>
+<div class="ed-col">
+<div class="ed-rows">
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">01</span><h3 class="ed-row-title">Bypass page cache on write, splice on catch-up</h3><span class="ed-tag">O_DIRECT + FUA</span></div><div class="ed-row-body">Hot consumers read directly from the pinned slab arena; cold followers stream sealed segments without evicting hot memory.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">02</span><h3 class="ed-row-title">Torn-write recovery via dual CRC32C</h3><span class="ed-tag">Header + Payload</span></div><div class="ed-row-body">Startup scans only the active tail segment and truncates cleanly at the first mismatched frame checksum.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">03</span><h3 class="ed-row-title">Pre-allocate extents to freeze metadata I/O</h3><span class="ed-tag">fallocate(1 GiB)</span></div><div class="ed-row-body">Reserving full 1 GiB extents upfront prevents filesystem journal stalls on the critical append completion ring.</div></div>
+</div>
+</div>
+</section>
+
+<section id="s3" data-toc-title="Frame Layout">
+<div class="sec-hd"><h2><span class="sec-num">03</span>On-disk 32-byte record header</h2><span class="sec-note">Little-endian wire layout</span></div>
+<details class="details-box"><summary>Inspect C23 packed frame header &amp; alignment assert</summary><div class="details-body"><div class="code-box" data-lang="c"><pre class="code-wrap">struct __attribute__((packed)) wal_frame_hdr {
+  uint32_t magic;        // 0x57414C33 ("WAL3")
+  uint32_t header_crc;   // CRC32C over bytes [8..31]
+  uint32_t payload_crc;  // CRC32C over payload bytes
+  uint32_t payload_len;  // padded to 64B cacheline stride
+  uint64_t lsn;          // monotonic log sequence number
+  uint64_t term_epoch;   // consensus leader fencing token
+};
+_Static_assert(sizeof(struct wal_frame_hdr) == 32, "32B header");</pre></div></div></details>
+</section>

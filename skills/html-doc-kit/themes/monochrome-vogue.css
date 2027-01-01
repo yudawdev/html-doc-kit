@@ -1,0 +1,140 @@
+/*
+@theme monochrome-vogue
+@summary Pure gallery monochrome folio sheet, sculptural Instrument Serif masthead, DM Sans prose, pure ink tonal bars, N° catalogue index (Acne Paper x Galerie)
+@default_mode light
+@fonts dm-sans-regular, dm-sans-semibold, instrument-serif-regular, instrument-serif-italic
+@best_for Design critiques, brand monographs, luxury product dossiers, executive lookbooks
+*/
+
+[data-theme-preset="monochrome-vogue"] {
+  --bg: #ededeb;
+  --surface: #ffffff;
+  --subtle: #f4f4f3;
+  --ink: #0c0c0d;
+  --ink2: #36363a;
+  --ink3: #636369;
+  --line: rgba(12, 12, 13, 0.1);
+  --line-strong: rgba(12, 12, 13, 0.45);
+  --topbar-bg: rgba(237, 237, 235, 0.88);
+
+  --sheet-bg: var(--surface);
+  --sheet-border: 1px solid rgba(12, 12, 13, 0.08);
+  --sheet-radius: 0px;
+  --sheet-pad: 54px 58px;
+  --sheet-pad-mobile: 26px 20px;
+  --sheet-shadow: 0 20px 54px rgba(12, 12, 13, 0.045);
+
+  --accent: #0c0c0d;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(12, 12, 13, 0.06);
+  --accent-ink: #0c0c0d;
+
+  --green: #1f5c48;
+  --amber: #8c5314;
+  --red: #9e1c34;
+  --blue: #1e3f7a;
+
+  --wf-blue: #18181b;
+  --wf-green: #3f3f46;
+  --wf-amber: #636369;
+  --wf-red: #0c0c0d;
+
+  --chart-1: #0c0c0d;
+  --chart-2: #3f3f46;
+  --chart-3: #71717a;
+  --chart-4: #a1a1aa;
+
+  --card-shine: none;
+  --shadow: none;
+  --shadow-hover: 0 10px 28px rgba(12, 12, 13, 0.06);
+  --radius: 0px;
+}
+
+[data-theme-preset="monochrome-vogue"][data-theme="dark"] {
+  --bg: #070708;
+  --surface: #0f0f11;
+  --subtle: #18181b;
+  --ink: #f7f7f8;
+  --ink2: #c8c8ce;
+  --ink3: #96969f;
+  --line: rgba(247, 247, 248, 0.1);
+  --line-strong: rgba(247, 247, 248, 0.45);
+  --topbar-bg: rgba(7, 7, 8, 0.88);
+
+  --sheet-border: 1px solid rgba(247, 247, 248, 0.09);
+  --sheet-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+
+  --accent: #f7f7f8;
+  --accent-fg: #070708;
+  --accent-soft: rgba(247, 247, 248, 0.1);
+  --accent-ink: #f7f7f8;
+
+  --green: #6ee7b7;
+  --amber: #fcd34d;
+  --red: #fda4af;
+  --blue: #93c5fd;
+
+  --wf-blue: #f4f4f5;
+  --wf-green: #c4c4cc;
+  --wf-amber: #96969f;
+  --wf-red: #ffffff;
+
+  --chart-1: #f7f7f8;
+  --chart-2: #c4c4cc;
+  --chart-3: #8e8e98;
+  --chart-4: #63636c;
+}
+
+[data-theme-preset="monochrome-vogue"] .hero {
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
+  padding: 28px 0 32px;
+}
+
+[data-theme-preset="monochrome-vogue"] .eyebrow {
+  color: var(--ink3);
+  letter-spacing: 0.2em;
+  font-size: 10px;
+}
+
+[data-theme-preset="monochrome-vogue"] .hero h1 {
+  font-family: var(--serif-display);
+  font-weight: 400;
+  font-size: clamp(38px, 4.9vw, 56px);
+  line-height: 1.03;
+  letter-spacing: -0.02em;
+}
+[data-theme-preset="monochrome-vogue"] .hero h1 em {
+  font-family: var(--serif-display);
+  font-style: italic;
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+}
+
+[data-theme-preset="monochrome-vogue"] .sec-hd {
+  border-bottom: 1px solid var(--line-strong);
+}
+[data-theme-preset="monochrome-vogue"] .sec-hd h2 {
+  font-family: var(--serif-display);
+  font-weight: 400;
+  font-size: clamp(24px, 2.7vw, 30px);
+  letter-spacing: -0.012em;
+}
+[data-theme-preset="monochrome-vogue"] .sec-num {
+  color: var(--ink3);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+}
+[data-theme-preset="monochrome-vogue"] .sec-num::before {
+  content: "N° ";
+}
+
+[data-theme-preset="monochrome-vogue"] .kpi-num {
+  font-family: var(--serif-display);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.05;
+}
+[data-theme-preset="monochrome-vogue"] .hero .kpi-num {
+  font-size: 25px;
+}

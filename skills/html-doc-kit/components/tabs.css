@@ -26,6 +26,7 @@
 }
 .tabs,
 .tabs-box.tabs-line .tabs {
+  position: relative;
   display: inline-flex;
   background: transparent;
   border: none;
@@ -33,6 +34,23 @@
   gap: 22px;
   border-radius: 0;
   overflow-x: auto;
+}
+.tab-ink-glide {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 0;
+  background: var(--accent);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.16s ease;
+}
+.tabs.has-glide .tab-ink-glide {
+  opacity: 1;
 }
 .tab-btn,
 .tabs-box.tabs-line .tab-btn {
@@ -58,6 +76,12 @@
   font-weight: 650;
   border-bottom-color: var(--accent);
 }
+.tabs.has-glide .tab-btn.active {
+  border-bottom-color: transparent;
+}
+.tabs-box.tabs-boxed .tab-ink-glide {
+  display: none;
+}
 .tab-btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -82,11 +106,18 @@ html.js-ready .tab-panel + .tab-panel {
 }
 .tab-panel.active {
   display: block;
-  animation: hdk-fade-in 0.16s ease-out;
+  animation: hdk-fade-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes hdk-fade-in {
-  from { opacity: 0.4; }
-  to { opacity: 1; }
+  from { opacity: 0.3; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-ink-glide,
+  .tab-panel.active {
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 /* Optional boxed variant (.tabs-box.tabs-boxed) */

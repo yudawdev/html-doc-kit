@@ -1,0 +1,86 @@
+<!--
+title: P0-FD-EXHAUSTION — Socket Leak Triage Runbook
+template: doc
+theme: phosphor-crt
+accent: emerald
+lang: en
+layout: slip
+eyebrow: ON-CALL RUNBOOK // P0-FD-EXHAUSTION
+-->
+<header class="hero">
+<span class="eyebrow">ON-CALL RUNBOOK // P0-FD-EXHAUSTION</span>
+<h1>Socket Leak <em>Triage</em> Runbook</h1>
+<p class="subtitle">Emergency operator playbook when accept4() returns EMFILE (errno 24) on edge proxy nodes—diagnose in 60 seconds before restarting.</p>
+<div class="ed-colophon">
+<span class="ed-colophon-item"><strong>ERRNO 24</strong> Too many open files</span>
+<span class="ed-colophon-item"><strong>&lt; 90 s</strong> Mitigation SLA</span>
+<span class="ed-colophon-item"><strong>Zero</strong> Blind restarts</span>
+</div>
+</header>
+
+<section id="s1" data-toc-title="Commands">
+<div class="sec-hd"><h2><span class="sec-num">01</span>Three-step terminal sequence</h2><span class="sec-note">Switch phase · one-click copy</span></div>
+<div class="tabs-box tabs-line" data-tabs>
+<div class="tab-bar">
+<div class="tabs" role="tablist">
+<button class="tab-btn active" type="button" data-tab="diag">01 · Count Leaked States</button>
+<button class="tab-btn" type="button" data-tab="cap">02 · Raise Live prlimit</button>
+<button class="tab-btn" type="button" data-tab="verify">03 · Verify Recovery</button>
+</div>
+</div>
+<div class="tab-panel active" data-panel="diag">
+<p>Confirm whether descriptors are stuck in <code>CLOSE-WAIT</code> (application forgot <code>close()</code>) or <code>ESTABLISHED</code> upstream stalls.</p>
+<div class="code-box mt-14" data-lang="bash"><pre class="code-wrap">PID=$(pgrep -xo edge-proxy)
+ls -1 /proc/$PID/fd | wc -l
+ss -tanp | grep "pid=$PID," | awk '{print $1}' | sort | uniq -c | sort -nr</pre></div>
+</div>
+<div class="tab-panel" data-panel="cap">
+<p>Buy 15 minutes of breathing room on the live PID without dropping active TLS connections while you drain the node.</p>
+<div class="code-box mt-14" data-lang="bash"><pre class="code-wrap">sudo prlimit --pid $(pgrep -xo edge-proxy) --nofile=65535:65535
+grep "Max open files" /proc/$(pgrep -xo edge-proxy)/limits</pre></div>
+</div>
+<div class="tab-panel" data-panel="verify">
+<p>Drain traffic via healthcheck weight 0, capture a 10-second heap/FD profile, and assert <code>accept_emfile_total</code> stops climbing.</p>
+<div class="code-box mt-14" data-lang="bash"><pre class="code-wrap">curl -s localhost:9102/metrics | grep -E 'accept_emfile_total|open_fds'</pre></div>
+</div>
+</div>
+</section>
+
+<section id="s2" data-toc-title="FD Quotas">
+<div class="sec-hd"><h2><span class="sec-num">02</span>Descriptor headroom under default vs. hardened unit</h2><span class="sec-note">Toggle systemd LimitNOFILE</span></div>
+<div class="receipt-ledger" data-ledger data-ledger-unit="FDs">
+<div class="ledger-modes" data-ledger-modes>
+<button class="ledger-mode-btn active" type="button" data-ledger-slot="base" data-ledger-note="Stock distro soft limit (1,024 ceiling — saturates in 40s)">Stock 1,024 Cap</button>
+<button class="ledger-mode-btn" type="button" data-ledger-slot="alt" data-ledger-note="Hardened systemd LimitNOFILE=65535 allocation">Hardened 65k</button>
+</div>
+<div class="ledger-items">
+<div class="ledger-line" data-ledger-base="620" data-ledger-alt="18400">
+<span class="ledger-item-name">Downstream TLS Client Sockets <small>keep-alive 60s</small></span>
+<span class="ledger-dots" aria-hidden="true"></span>
+<span class="ledger-amt">620 FDs</span>
+</div>
+<div class="ledger-line" data-ledger-base="340" data-ledger-alt="4200">
+<span class="ledger-item-name">Upstream gRPC Pool &amp; DNS <small>h2 mux</small></span>
+<span class="ledger-dots" aria-hidden="true"></span>
+<span class="ledger-amt">340 FDs</span>
+</div>
+<div class="ledger-line" data-ledger-base="58" data-ledger-alt="64">
+<span class="ledger-item-name">Access Logs, epoll &amp; Shared Libs <small>static</small></span>
+<span class="ledger-dots" aria-hidden="true"></span>
+<span class="ledger-amt">58 FDs</span>
+</div>
+</div>
+<div class="ledger-total-row">
+<span class="ledger-total-lbl" data-ledger-note-out>Stock distro soft limit (1,024 ceiling — saturates in 40s)</span>
+<strong class="ledger-total-val" data-ledger-total>1,018 FDs</strong>
+</div>
+</div>
+</section>
+
+<section id="s3" data-toc-title="Guardrail">
+<div class="sec-hd"><h2><span class="sec-num">03</span>Post-incident permanent fix</h2><span class="sec-note">Prevent repeat pages</span></div>
+<div class="callout" data-tone="danger">
+<div class="callout-title">Never restart the last failing replica before capturing /proc/$PID/fd</div>
+<p>Restarting wipes the leaked peer socket table; always snapshot <code>ss -tanp</code> on one canary before rolling the fleet.</p>
+</div>
+</section>

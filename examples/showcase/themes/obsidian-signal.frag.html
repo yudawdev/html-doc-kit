@@ -1,0 +1,98 @@
+<!--
+title: Release 2.4 — Zero-Latency Delta Sync Engine
+template: doc
+theme: obsidian-signal
+accent: indigo
+lang: en
+layout: folio
+eyebrow: RELEASE DISPATCH // ENGINE v2.4.0
+-->
+<header class="hero">
+<span class="eyebrow">RELEASE DISPATCH // ENGINE v2.4.0</span>
+<h1>Zero-Latency <em>Delta Sync</em> Engine</h1>
+<p class="subtitle">Replacing JSON snapshot polling with varint binary frames and IndexedDB write coalescing—compare wire bytes per session below.</p>
+<div class="ed-colophon">
+<span class="ed-colophon-item"><strong>−89%</strong> Wire payload</span>
+<span class="ed-colophon-item"><strong>0.4 ms</strong> Local apply</span>
+<span class="ed-colophon-item"><strong>HLC</strong> Causal ordering</span>
+</div>
+</header>
+
+<section id="s1" data-toc-title="Wire Delta">
+<div class="sec-hd"><h2><span class="sec-num">01</span>Session wire-byte comparison (1-hour active workspace)</h2><span class="sec-note">Flip v2.3 JSON vs. v2.4 Binary Delta</span></div>
+<div class="receipt-ledger" data-ledger data-ledger-unit="KB">
+<div class="ledger-modes" data-ledger-modes>
+<button class="ledger-mode-btn active" type="button" data-ledger-slot="base" data-ledger-note="v2.3 REST + JSON full-entity snapshots (1-hour session)">v2.3 JSON Snapshots</button>
+<button class="ledger-mode-btn" type="button" data-ledger-slot="alt" data-ledger-note="v2.4 Varint binary field deltas over persistent WebSocket">v2.4 Binary Deltas</button>
+</div>
+<div class="ledger-items">
+<div class="ledger-line" data-ledger-base="1840" data-ledger-alt="190">
+<span class="ledger-item-name">Cold Boot Watermark Catch-Up <small>420 issues</small></span>
+<span class="ledger-dots" aria-hidden="true"></span>
+<span class="ledger-amt">1,840 KB</span>
+</div>
+<div class="ledger-line" data-ledger-base="960" data-ledger-alt="84">
+<span class="ledger-item-name">Field-Level Status &amp; Assignee Edits <small>180 mutations</small></span>
+<span class="ledger-dots" aria-hidden="true"></span>
+<span class="ledger-amt">960 KB</span>
+</div>
+<div class="ledger-line" data-ledger-base="620" data-ledger-alt="92">
+<span class="ledger-item-name">Cursor &amp; Viewport Presence Frames <small>12 peers</small></span>
+<span class="ledger-dots" aria-hidden="true"></span>
+<span class="ledger-amt">620 KB</span>
+</div>
+<div class="ledger-line" data-ledger-base="310" data-ledger-alt="38">
+<span class="ledger-item-name">Reconnect Merkle Checksum Handshake <small>3 drops</small></span>
+<span class="ledger-dots" aria-hidden="true"></span>
+<span class="ledger-amt">310 KB</span>
+</div>
+</div>
+<div class="ledger-total-row">
+<span class="ledger-total-lbl" data-ledger-note-out>v2.3 REST + JSON full-entity snapshots (1-hour session)</span>
+<strong class="ledger-total-val" data-ledger-total>3,730 KB</strong>
+</div>
+</div>
+</section>
+
+<section id="s2" data-toc-title="Primitives">
+<div class="sec-hd"><h2><span class="sec-num">02</span>Three primitives behind sub-millisecond UI</h2><span class="sec-note">Client sync core</span></div>
+<div class="ed-poster">
+<div class="ed-cell ed-span-4">
+<div>
+<div class="ed-cell-kicker"><span>01 // ORDERING</span><span>64-BIT HLC</span></div>
+<h3 class="ed-cell-title">Hybrid Logical Clocks</h3>
+<p class="ed-cell-body">Combines wall time with a monotonic counter so offline tab edits merge deterministically without clock-skew loss.</p>
+</div>
+<div class="ed-cell-foot"><span>Resolution</span><strong>Last-write per field</strong></div>
+</div>
+<div class="ed-cell ed-span-4">
+<div>
+<div class="ed-cell-kicker"><span>02 // STORAGE</span><span>BATCHED IDB</span></div>
+<h3 class="ed-cell-title">16 ms Write Coalescing</h3>
+<p class="ed-cell-body">Buffers rapid keystrokes in an in-memory memory table and flushes one IndexedDB transaction per animation frame.</p>
+</div>
+<div class="ed-cell-foot"><span>I/O reduction</span><strong>14× fewer commits</strong></div>
+</div>
+<div class="ed-cell ed-span-4">
+<div>
+<div class="ed-cell-kicker"><span>03 // ROLLBACK</span><span>REVERSIBLE</span></div>
+<h3 class="ed-cell-title">Inverse Patch Stack</h3>
+<p class="ed-cell-body">Every optimistic UI mutation records its exact inverse op, allowing clean rollback if server ACL validation rejects it.</p>
+</div>
+<div class="ed-cell-foot"><span>UI latency</span><strong>0 ms perceived</strong></div>
+</div>
+</div>
+</section>
+
+<section id="s3" data-toc-title="Rollout">
+<div class="sec-hd"><h2><span class="sec-num">03</span>Client compatibility &amp; wire frame</h2><span class="sec-note">Zero-downtime dual-protocol window</span></div>
+<div class="table-wrap matrix">
+<table>
+<thead><tr><th>Client SDK</th><th>Negotiated Frame</th><th>Offline Queue Cap</th><th>Deprecation Cutoff</th></tr></thead>
+<tbody>
+<tr><td><strong>Web &amp; Desktop ≥ 2.4</strong></td><td><code>application/x-delta-v2</code></td><td>50,000 local ops</td><td>Active default</td></tr>
+<tr><td><strong>Mobile iOS/Android 2.3</strong></td><td>JSON fallback bridge</td><td>5,000 local ops</td><td>Supported 90 days</td></tr>
+</tbody>
+</table>
+</div>
+</section>

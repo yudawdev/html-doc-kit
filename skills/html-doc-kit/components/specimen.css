@@ -1,0 +1,481 @@
+/*
+@component specimen
+@summary Interactive studio lookbook & live paper-swatch specimen stage (curatorial collection filter, gliding swatch drawer, live physical sheet preview with playable micro-instrument, and one-click page sync)
+@triggers .specimen-box, data-specimen
+@example <div class="specimen-box" data-specimen><div class="specimen-rail" role="tablist"><button class="specimen-swatch active" type="button" role="tab" data-specimen-theme="editorial-paper" data-specimen-mode="light" data-specimen-family="print" data-specimen-stock="Archival Cotton 120g" data-specimen-fonts="Instrument Serif · Newsreader" data-specimen-layout="Monograph Spread" data-specimen-headline="Quiet craft, <em>tactile</em> form." data-specimen-note="Warm cotton folio sheet with literary serif typography and terracotta ink." data-specimen-href="./themes/editorial-paper.html"><span class="specimen-chip" data-chip-tone="editorial-paper"></span><span class="specimen-meta"><strong>editorial-paper</strong><span>Print · Light</span></span></button></div><div class="specimen-stage" data-specimen-stage></div></div>
+*/
+.specimen-box {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.sec-hd + .specimen-box {
+  border-top: none;
+  padding-top: 4px;
+}
+.specimen-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.specimen-families {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.specimen-fam-btn {
+  border: none;
+  background: transparent;
+  padding: 5px 1px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  cursor: pointer;
+  border-bottom: 1.5px solid transparent;
+  transition: color 0.16s ease, border-color 0.16s ease;
+}
+.specimen-fam-btn:hover {
+  color: var(--ink);
+}
+.specimen-fam-btn.is-active {
+  color: var(--ink);
+  font-weight: 700;
+  border-bottom-color: var(--accent);
+}
+.specimen-fam-btn:focus-visible,
+.specimen-swatch:focus-visible,
+.specimen-sync-btn:focus-visible,
+.specimen-mini-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.specimen-hint {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink3);
+}
+
+.specimen-body {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 22px;
+  align-items: stretch;
+}
+
+/* Swatch drawer rail */
+.specimen-rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 416px;
+  overflow-y: auto;
+  padding-right: 6px;
+  scrollbar-width: thin;
+}
+.specimen-swatch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: min(var(--radius), 6px);
+  background: transparent;
+  color: var(--ink2);
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.specimen-swatch:hover {
+  background: var(--subtle);
+  color: var(--ink);
+}
+.specimen-swatch.active {
+  background: var(--subtle);
+  border-color: var(--line-strong);
+  color: var(--ink);
+  transform: translateX(2px);
+}
+.specimen-swatch.is-filtered-out {
+  display: none;
+}
+.specimen-chip {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, var(--chip-bg, #f7f4ed) 52%, var(--chip-ac, #b5421e) 52%);
+  box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.38);
+}
+.specimen-chip[data-chip-tone="editorial-paper"] { --chip-bg: #fbf9f4; --chip-ac: #b5421e; }
+.specimen-chip[data-chip-tone="kyoto-washi"] { --chip-bg: #faf7f0; --chip-ac: #b3392c; }
+.specimen-chip[data-chip-tone="monochrome-vogue"] { --chip-bg: #ffffff; --chip-ac: #111110; }
+.specimen-chip[data-chip-tone="ft-salmon"] { --chip-bg: #fff3e8; --chip-ac: #8d1b3d; }
+.specimen-chip[data-chip-tone="risograph-zine"] { --chip-bg: #fbf9f2; --chip-ac: #e03e2d; }
+.specimen-chip[data-chip-tone="thermal-receipt"] { --chip-bg: #faf8f2; --chip-ac: #b84318; }
+.specimen-chip[data-chip-tone="swiss-grid"] { --chip-bg: #f8f8f5; --chip-ac: #d9410b; }
+.specimen-chip[data-chip-tone="ceramic-bento"] { --chip-bg: #ffffff; --chip-ac: #1e293b; }
+.specimen-chip[data-chip-tone="obsidian-signal"] { --chip-bg: #0c0e11; --chip-ac: #5eead4; }
+.specimen-chip[data-chip-tone="blueprint-cad"] { --chip-bg: #0a1829; --chip-ac: #60c5ff; }
+.specimen-chip[data-chip-tone="nasa-telemetry"] { --chip-bg: #0d131c; --chip-ac: #4ade80; }
+.specimen-chip[data-chip-tone="phosphor-crt"] { --chip-bg: #11100d; --chip-ac: #f59e0b; }
+.specimen-chip[data-chip-tone="liquid-glass"] { --chip-bg: #0f1629; --chip-ac: #7dd3fc; }
+
+.specimen-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.specimen-meta strong {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: inherit;
+  line-height: 1.28;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.specimen-meta span {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+  line-height: 1.3;
+}
+.specimen-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+  opacity: 0.75;
+}
+
+/* Live physical desk & miniature specimen sheet */
+.specimen-stage {
+  position: relative;
+  min-width: 0;
+  border-radius: min(var(--radius), 10px);
+  border: 1px solid var(--line);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--subtle);
+  transition: background-color 0.28s ease, border-color 0.28s ease;
+}
+.specimen-desk {
+  border-radius: min(var(--radius), 8px);
+  padding: 22px 24px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  transition: background-color 0.28s ease, color 0.28s ease;
+}
+.specimen-sheet {
+  position: relative;
+  background: var(--sheet-bg, var(--surface));
+  color: var(--ink);
+  border: var(--sheet-border, 1px solid var(--line));
+  border-radius: var(--sheet-radius, 2px);
+  box-shadow: var(--sheet-shadow, 0 10px 28px rgba(0, 0, 0, 0.08));
+  padding: 24px 26px 20px;
+  font-family: var(--sans);
+  overflow: hidden;
+  animation: hdk-specimen-in 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes hdk-specimen-in {
+  from { opacity: 0.55; transform: translateY(4px) scale(0.995); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Authentic theme craft signatures mirrored inside the live specimen sheet */
+.specimen-sheet[data-theme-preset="swiss-grid"] {
+  border-top: 4px solid var(--accent);
+}
+.specimen-sheet[data-theme-preset="blueprint-cad"] {
+  background-image:
+    linear-gradient(rgba(125, 211, 252, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(125, 211, 252, 0.07) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.specimen-sheet[data-theme-preset="nasa-telemetry"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(148, 163, 184, 0.42) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(90deg, rgba(148, 163, 184, 0.18) 0 1px, transparent 1px 8px);
+  background-size: 32px 7px, 8px 4px;
+  background-repeat: repeat-x;
+}
+.specimen-sheet[data-theme-preset="thermal-receipt"] {
+  max-width: 540px;
+  margin: 0 auto;
+  border-style: dashed;
+}
+.specimen-sheet[data-theme-preset="kyoto-washi"] .specimen-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: var(--serif);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.specimen-colophon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ink3);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+.specimen-title {
+  margin: 0 0 8px;
+  font-size: clamp(22px, 2.5vw, 29px);
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  font-weight: 650;
+  color: var(--ink);
+}
+.specimen-sheet[data-theme-preset="editorial-paper"] .specimen-title,
+.specimen-sheet[data-theme-preset="kyoto-washi"] .specimen-title,
+.specimen-sheet[data-theme-preset="monochrome-vogue"] .specimen-title,
+.specimen-sheet[data-theme-preset="ft-salmon"] .specimen-title {
+  font-family: var(--serif-display);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+}
+.specimen-sheet[data-theme-preset="swiss-grid"] .specimen-title,
+.specimen-sheet[data-theme-preset="obsidian-signal"] .specimen-title,
+.specimen-sheet[data-theme-preset="nasa-telemetry"] .specimen-title,
+.specimen-sheet[data-theme-preset="risograph-zine"] .specimen-title,
+.specimen-sheet[data-theme-preset="ceramic-bento"] .specimen-title {
+  font-family: "HDK Space Grotesk", var(--sans);
+  font-weight: 700;
+}
+.specimen-sheet[data-theme-preset="blueprint-cad"] .specimen-title,
+.specimen-sheet[data-theme-preset="thermal-receipt"] .specimen-title,
+.specimen-sheet[data-theme-preset="phosphor-crt"] .specimen-title {
+  font-family: var(--mono-display);
+  font-weight: 700;
+  font-size: clamp(19px, 2.1vw, 24px);
+}
+.specimen-title em {
+  font-family: var(--serif-display);
+  font-style: italic;
+  font-weight: 400;
+}
+.specimen-note {
+  margin: 0 0 16px;
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: var(--ink2);
+}
+
+/* Playable micro-instrument embedded inside the specimen sheet */
+.specimen-mini {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.specimen-mini-row {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr) 54px;
+  gap: 10px;
+  align-items: center;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: min(var(--radius), 4px);
+  background: transparent;
+  color: var(--ink2);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.specimen-mini-row:hover {
+  background: var(--subtle);
+  color: var(--ink);
+}
+.specimen-mini-row.is-active {
+  background: var(--subtle);
+  border-color: var(--line);
+  color: var(--ink);
+  font-weight: 600;
+}
+.specimen-mini-track {
+  height: 6px;
+  background: var(--subtle);
+  border-radius: min(var(--radius), 2px);
+  position: relative;
+  overflow: hidden;
+}
+.specimen-mini-fill {
+  display: block;
+  height: 100%;
+  background: var(--ink2);
+  opacity: 0.48;
+  transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, opacity 0.18s ease;
+}
+.specimen-mini-row.is-active .specimen-mini-fill {
+  background: var(--accent);
+  opacity: 0.95;
+}
+.specimen-mini-val {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ink2);
+}
+.specimen-mini-readout {
+  margin-top: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink3);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.specimen-specs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.specimen-spec-cell span {
+  display: block;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink3);
+}
+.specimen-spec-cell strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.specimen-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.specimen-sync-btn {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 13px;
+  border-radius: min(var(--radius), 6px);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+.specimen-sync-btn:hover {
+  border-color: var(--accent);
+}
+.specimen-sync-btn:active {
+  transform: scale(0.97);
+}
+.specimen-open-link {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+.specimen-open-link:hover {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .specimen-sheet,
+  .specimen-swatch,
+  .specimen-mini-fill {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 860px) {
+  .specimen-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .specimen-rail {
+    flex-direction: row;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 6px;
+    padding-right: 0;
+  }
+  .specimen-swatch {
+    width: auto;
+    flex-shrink: 0;
+    padding: 7px 11px;
+  }
+  .specimen-swatch.active {
+    transform: none;
+  }
+  .specimen-stage,
+  .specimen-desk {
+    padding: 14px;
+  }
+  .specimen-sheet {
+    padding: 18px 16px;
+  }
+  .specimen-specs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .specimen-mini-row {
+    grid-template-columns: 92px minmax(0, 1fr) 46px;
+    gap: 8px;
+  }
+}

@@ -1,91 +1,111 @@
 /*
 @theme obsidian-signal
-@summary Pitch obsidian graphite, luminous mint spotlight, italic serif display accent word, precision dark studio (Linear x Raycast x Mint Noir)
+@summary Matte anodized obsidian studio, soft zenith illumination, DM Sans & Newsreader italic poise, restrained jade-mint signal (Linear x Raycast)
 @default_mode dark
+@fonts dm-sans-regular, dm-sans-semibold, newsreader-italic
 @best_for Developer docs, RFCs, system teardowns, AI engineering showcases
 */
 
 [data-theme-preset="obsidian-signal"] {
-  --bg: #f6f8f7;
+  --bg: #f4f5f4;
   --surface: #ffffff;
-  --subtle: #edf2f0;
-  --ink: #0c1210;
-  --ink2: rgba(12, 18, 16, 0.72);
-  --ink3: rgba(12, 18, 16, 0.6);
-  --line: rgba(12, 18, 16, 0.09);
-  --line-strong: rgba(12, 18, 16, 0.18);
-  --topbar-bg: rgba(246, 248, 247, 0.82);
+  --subtle: #eaedeb;
+  --ink: #111514;
+  --ink2: #3e4643;
+  --ink3: #646e6a;
+  --line: rgba(17, 21, 20, 0.085);
+  --line-strong: rgba(17, 21, 20, 0.18);
+  --topbar-bg: rgba(244, 245, 244, 0.84);
 
-  --accent: #059669;
+  --accent: #0d7a5f;
   --accent-fg: #ffffff;
-  --accent-soft: rgba(5, 150, 105, 0.1);
-  --accent-ink: #047857;
-  --green: #047857;
-  --amber: #b45309;
-  --red: #dc2626;
-  --blue: #1d4ed8;
-  --hero-glow: rgba(5, 150, 105, 0.14);
-  --hero-dot: rgba(5, 150, 105, 0.08);
-  --hero-grad: linear-gradient(180deg, #0c1210 20%, #3d524c 100%);
-  --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --accent-soft: rgba(13, 122, 95, 0.085);
+  --accent-ink: #0a634d;
+
+  --green: #0d7a5f;
+  --amber: #9a520d;
+  --red: #be2a2a;
+  --blue: #234e8c;
+
+  --wf-blue: #2d3633;
+  --wf-green: #485450;
+  --wf-amber: #606d68;
+  --wf-red: #0d7a5f;
+
+  --hero-glow: rgba(13, 122, 95, 0.07);
+  --serif: "HDK Newsreader", "Iowan Old Style", Georgia, serif;
 }
 
 [data-theme-preset="obsidian-signal"][data-theme="dark"] {
-  --bg: #07080a;
-  --surface: #0e1014;
-  --subtle: #14181f;
-  --ink: #edf1f0;
-  --ink2: rgba(237, 241, 240, 0.74);
-  --ink3: rgba(237, 241, 240, 0.64);
-  --line: rgba(255, 255, 255, 0.085);
+  --bg: #090a0c;
+  --surface: #101216;
+  --subtle: #171a20;
+  --ink: #eef0f2;
+  --ink2: #aeb5bf;
+  --ink3: #838b98;
+  --line: rgba(255, 255, 255, 0.075);
   --line-strong: rgba(255, 255, 255, 0.16);
-  --topbar-bg: rgba(7, 8, 10, 0.78);
+  --topbar-bg: rgba(9, 10, 12, 0.82);
 
-  --accent: #6ee7c8;
-  --accent-fg: #04130f;
-  --accent-soft: rgba(110, 231, 200, 0.13);
-  --accent-ink: #6ee7c8;
-  --hero-glow: rgba(110, 231, 200, 0.22);
-  --hero-dot: rgba(110, 231, 200, 0.07);
-  --hero-grad: linear-gradient(180deg, #ffffff 30%, #9fb3ae 100%);
+  --accent: #5eead4;
+  --accent-fg: #041411;
+  --accent-soft: rgba(94, 234, 212, 0.11);
+  --accent-ink: #7ef2df;
+  --hero-glow: rgba(94, 234, 212, 0.085);
 
-  --green: #34d399;
-  --amber: #fcd34d;
-  --red: #f87171;
-  --blue: #7dd3fc;
-  --chart-1: #6ee7c8;
-  --chart-2: #7dd3fc;
-  --chart-3: #fcd34d;
-  --chart-4: #34d399;
+  --green: #5eead4;
+  --amber: #f5c26b;
+  --red: #f28b82;
+  --blue: #8ab4f8;
+
+  --wf-blue: #cbd5e1;
+  --wf-green: #94a3b8;
+  --wf-amber: #788497;
+  --wf-red: #5eead4;
+
+  --chart-1: #eef0f2;
+  --chart-2: #94a3b8;
+  --chart-3: #64748b;
+  --chart-4: #5eead4;
 }
 
 [data-theme-preset="obsidian-signal"] body {
-  background-image: radial-gradient(ellipse 68% 36% at 50% -6%, var(--hero-glow), transparent 68%);
-  background-size: 100% 520px;
+  background-image: radial-gradient(ellipse 64% 32% at 50% -4%, var(--hero-glow), transparent 72%);
+  background-size: 100% 480px;
   background-repeat: no-repeat;
 }
 
+[data-theme-preset="obsidian-signal"] .eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
 [data-theme-preset="obsidian-signal"] .hero {
-  border-bottom: 1px solid var(--line-strong);
-  padding: 10px 0 26px;
+  border-bottom: 1px solid var(--line);
+  padding: 6px 0 34px;
 }
 [data-theme-preset="obsidian-signal"] .hero h1 {
-  font-size: clamp(30px, 4vw, 46px);
-  letter-spacing: -0.04em;
+  font-family: var(--sans);
+  font-size: clamp(32px, 4vw, 46px);
+  font-weight: 600;
+  letter-spacing: -0.034em;
   line-height: 1.1;
 }
 [data-theme-preset="obsidian-signal"] .hero h1 em {
   font-family: var(--serif);
   font-style: italic;
   font-weight: 400;
-  font-size: 1.15em;
+  font-size: 1.07em;
   letter-spacing: -0.01em;
-  padding-inline: 0.04em 0.08em;
-  -webkit-text-fill-color: var(--accent-ink);
-  color: var(--accent-ink);
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
 }
 
 [data-theme-preset="obsidian-signal"][data-theme="dark"] .card:hover,
 [data-theme-preset="obsidian-signal"][data-theme="dark"] .catalog-item:hover {
-  border-color: rgba(110, 231, 200, 0.34);
+  border-color: rgba(94, 234, 212, 0.28);
 }

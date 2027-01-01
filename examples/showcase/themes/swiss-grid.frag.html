@@ -1,0 +1,103 @@
+<!--
+title: TP-07 Inference Engine Specification Sheet
+template: doc
+theme: swiss-grid
+accent: cobalt
+lang: en
+layout: poster
+eyebrow: SPECIFICATION SHEET · MODEL TP-07
+-->
+<header class="hero">
+<span class="eyebrow">SPECIFICATION SHEET · MODEL TP-07</span>
+<h1>TP-07 Tensor Serving <em>Datasheet</em></h1>
+<p class="subtitle">Single-GPU 70B serving envelope—step concurrency and KV quantization detents below to test H100 80 GB memory headroom.</p>
+<div class="ed-colophon">
+<span class="ed-colophon-item"><strong>80 GB</strong> HBM3 envelope</span>
+<span class="ed-colophon-item"><strong>3.35 TB/s</strong> Peak bandwidth</span>
+<span class="ed-colophon-item"><strong>50 ms</strong> P99 TTFT target</span>
+</div>
+</header>
+
+<section id="s1" data-toc-title="Simulator">
+<div class="sec-hd"><h2><span class="sec-num">01</span>Interactive concurrency &amp; KV precision simulator</h2><span class="sec-note">Drag detents or click stops</span></div>
+<div class="tactile-dial" data-dial>
+<div class="dial-controls">
+<div class="dial-group" data-dial-values="8,32,128,256" data-dial-suffix=" req">
+<div class="dial-hd"><span class="dial-lbl">Batch Concurrency</span><strong class="dial-cur" data-dial-cur>32 req</strong></div>
+<input class="dial-slider" type="range" min="0" max="3" step="1" value="1" aria-label="Batch Concurrency" />
+<div class="dial-stops"><span>8</span><span>32</span><span>128</span><span>256</span></div>
+</div>
+<div class="dial-group" data-dial-values="16,8,4" data-dial-labels="FP16,FP8,INT4">
+<div class="dial-hd"><span class="dial-lbl">KV Cache Quantization</span><strong class="dial-cur" data-dial-cur>FP8</strong></div>
+<input class="dial-slider" type="range" min="0" max="2" step="1" value="1" aria-label="KV Cache Quantization" />
+<div class="dial-stops"><span>FP16</span><span>FP8</span><span>INT4</span></div>
+</div>
+</div>
+<div class="dial-readouts">
+<div class="dial-gauge" data-dial-primary="true" data-dial-unit="GB" data-dial-max="100" data-dial-warn="80" data-dial-table='[[46,31,22],[58,39,27],[78,54,36],[96,68,45]]'>
+<div class="dial-gauge-hd"><span>VRAM Footprint (80 GB ceiling)</span><strong data-dial-out>39 GB</strong></div>
+<div class="dial-gauge-track"><span class="dial-gauge-fill" data-dial-bar></span></div>
+</div>
+<div class="dial-gauge" data-dial-unit="tok/s" data-dial-max="6800" data-dial-table='[[640,920,1180],[1850,2740,3420],[3400,4980,6120],[2900,5640,6680]]'>
+<div class="dial-gauge-hd"><span>Aggregate Throughput</span><strong data-dial-out>2,740 tok/s</strong></div>
+<div class="dial-gauge-track"><span class="dial-gauge-fill" data-dial-bar></span></div>
+</div>
+<div class="dial-gauge" data-dial-unit="ms" data-dial-max="90" data-dial-warn="50" data-dial-table='[[16,14,12],[26,21,18],[48,34,27],[84,47,36]]'>
+<div class="dial-gauge-hd"><span>P99 Time to First Token</span><strong data-dial-out>21 ms</strong></div>
+<div class="dial-gauge-track"><span class="dial-gauge-fill" data-dial-bar></span></div>
+</div>
+<div class="dial-status" data-dial-status data-msg-ok="NOMINAL · FITS SINGLE 80 GB H100 WITHIN 50 MS SLA" data-msg-warn="OVER ENVELOPE · EXCEEDS 80 GB VRAM OR 50 MS P99 SLA"></div>
+</div>
+</div>
+</section>
+
+<section id="s2" data-toc-title="Pipeline">
+<div class="sec-hd"><h2><span class="sec-num">02</span>Continuous batching execution path</h2><span class="sec-note">4 deterministic stages</span></div>
+<div class="flow-row">
+<div class="flow-node">
+<span class="flow-step">STAGE 01</span>
+<div class="flow-title">Radix Prefix Match</div>
+<p class="flow-desc">Reuses shared system-prompt KV blocks in O(L) tree lookup.</p>
+</div>
+<div class="flow-arrow" aria-hidden="true">→</div>
+<div class="flow-node highlight">
+<span class="flow-step">STAGE 02</span>
+<div class="flow-title">Chunked Prefill</div>
+<p class="flow-desc">Splits long prompts into 512-token slices to prevent decode stalls.</p>
+</div>
+<div class="flow-arrow" aria-hidden="true">→</div>
+<div class="flow-node">
+<span class="flow-step">STAGE 03</span>
+<div class="flow-title">Paged KV Allocator</div>
+<p class="flow-desc">Maps non-contiguous 16-token pages with under 2% fragmentation.</p>
+</div>
+<div class="flow-arrow" aria-hidden="true">→</div>
+<div class="flow-node">
+<span class="flow-step">STAGE 04</span>
+<div class="flow-title">Speculative Verify</div>
+<p class="flow-desc">Accepts 3.1 draft tokens per target forward pass on code workloads.</p>
+</div>
+</div>
+</section>
+
+<section id="s3" data-toc-title="Tolerances">
+<div class="sec-hd"><h2><span class="sec-num">03</span>Operating tolerances</h2><span class="sec-note">Braun architectural grid</span></div>
+<div class="ed-poster">
+<div class="ed-cell ed-span-6">
+<div>
+<div class="ed-cell-kicker"><span>FP8 KV QUANTIZATION</span><span>DEFAULT</span></div>
+<h3 class="ed-cell-title">Zero measurable coding regression</h3>
+<p class="ed-cell-body">Halves KV memory traffic versus FP16 while holding HumanEval+ within 0.2 percentage points.</p>
+</div>
+<div class="ed-cell-foot"><span>Calibration</span><strong>Per-head dynamic scale</strong></div>
+</div>
+<div class="ed-cell ed-span-6">
+<div>
+<div class="ed-cell-kicker"><span>ADMISSION BACKPRESSURE</span><span>HTTP 429</span></div>
+<h3 class="ed-cell-title">Shed at 88% KV page occupancy</h3>
+<p class="ed-cell-body">Rejecting excess bursts early preserves sub-50 ms TTFT instead of thrashing preemption swaps.</p>
+</div>
+<div class="ed-cell-foot"><span>Guardrail</span><strong>Hard page watermark</strong></div>
+</div>
+</div>
+</section>

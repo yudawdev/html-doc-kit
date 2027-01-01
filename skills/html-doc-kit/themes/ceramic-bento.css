@@ -1,120 +1,126 @@
 /*
 @theme ceramic-bento
-@summary Pillowy alabaster pearl & titanium matte surfaces, 22px Apple-spec rounded tiles, multi-layer soft shadows, precision cobalt accent
+@summary Alabaster pearl & titanium matte surfaces, 20px industrial-design Bento modules, DM Sans & Newsreader italic precision (Apple Industrial Design)
 @default_mode light
-@best_for Product launches, hardware/app reviews, quarterly retros, clean portfolio sheets
+@fonts dm-sans-regular, dm-sans-semibold, newsreader-italic
+@best_for Product launches, hardware/app reviews, ecosystems maps, clean portfolio sheets
 */
 
 [data-theme-preset="ceramic-bento"] {
-  --bg: #f5f5f7;
+  --bg: #f3f3f6;
   --surface: #ffffff;
-  --subtle: #f0f0f3;
-  --ink: #1d1d1f;
-  --ink2: #424245;
-  --ink3: #6e6e73;
-  --line: rgba(29, 29, 31, 0.065);
-  --line-strong: rgba(29, 29, 31, 0.14);
-  --topbar-bg: rgba(245, 245, 247, 0.8);
+  --subtle: #ededf2;
+  --ink: #1b1b1e;
+  --ink2: #45454a;
+  --ink3: #6c6c73;
+  --line: rgba(27, 27, 30, 0.07);
+  --line-strong: rgba(27, 27, 30, 0.16);
+  --topbar-bg: rgba(243, 243, 246, 0.84);
 
-  --accent: #0071e3;
+  --sheet-bg: var(--surface);
+  --sheet-border: 1px solid rgba(27, 27, 30, 0.06);
+  --sheet-radius: 24px;
+  --sheet-pad: 48px 52px;
+  --sheet-pad-mobile: 26px 20px;
+  --sheet-shadow: 0 2px 6px rgba(0, 0, 0, 0.025), 0 18px 44px rgba(0, 0, 0, 0.04);
+
+  --accent: #0066cc;
   --accent-fg: #ffffff;
-  --accent-soft: rgba(0, 113, 227, 0.09);
-  --accent-ink: #0058b0;
-  --hero-glow: rgba(0, 113, 227, 0.08);
-  --hero-dot: transparent;
-  --hero-grad: linear-gradient(180deg, #1d1d1f 25%, #515154 100%);
+  --accent-soft: rgba(0, 102, 204, 0.08);
+  --accent-ink: #0052a3;
 
-  --green: #047857;
-  --amber: #b45309;
-  --red: #c81e1e;
-  --blue: #0058b0;
-  --chart-1: #0071e3;
-  --chart-2: #047857;
-  --chart-3: #b45309;
-  --chart-4: #0d9488;
+  --green: #166534;
+  --amber: #9a520b;
+  --red: #be2626;
+  --blue: #0052a3;
+
+  --wf-blue: #2c2c30;
+  --wf-green: #4d4d54;
+  --wf-amber: #6c6c73;
+  --wf-red: #0066cc;
+
+  --chart-1: #1b1b1e;
+  --chart-2: #4d4d54;
+  --chart-3: #7c7c85;
+  --chart-4: #0066cc;
 
   --card-shine: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --shadow: 0 2px 6px rgba(0, 0, 0, 0.03), 0 14px 34px rgba(0, 0, 0, 0.045);
-  --shadow-hover: 0 6px 18px rgba(0, 0, 0, 0.06), 0 20px 44px rgba(0, 0, 0, 0.06);
-  --radius: 22px;
+  --shadow: 0 2px 6px rgba(0, 0, 0, 0.025), 0 12px 30px rgba(0, 0, 0, 0.035);
+  --shadow-hover: 0 6px 18px rgba(0, 0, 0, 0.05), 0 18px 40px rgba(0, 0, 0, 0.055);
+  --radius: 18px;
 }
 
 [data-theme-preset="ceramic-bento"][data-theme="dark"] {
-  --bg: #0f0f11;
-  --surface: #1b1b1e;
-  --subtle: #252529;
-  --ink: #f5f5f7;
-  --ink2: #b8b8be;
-  --ink3: #9d9da3;
+  --bg: #0c0c0e;
+  --surface: #161619;
+  --subtle: #202025;
+  --ink: #f4f4f6;
+  --ink2: #b8b8c0;
+  --ink3: #8f8f99;
   --line: rgba(255, 255, 255, 0.075);
-  --line-strong: rgba(255, 255, 255, 0.16);
-  --topbar-bg: rgba(15, 15, 17, 0.8);
+  --line-strong: rgba(255, 255, 255, 0.17);
+  --topbar-bg: rgba(12, 12, 14, 0.84);
 
-  --accent: #2997ff;
-  --accent-fg: #08101c;
-  --accent-soft: rgba(41, 151, 255, 0.15);
-  --accent-ink: #66b3ff;
-  --hero-glow: rgba(41, 151, 255, 0.16);
-  --hero-grad: linear-gradient(180deg, #ffffff 30%, #a1a1a6 100%);
+  --sheet-border: 1px solid rgba(255, 255, 255, 0.08);
+  --sheet-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
 
-  --green: #34d399;
-  --amber: #fbbf24;
-  --red: #f87171;
-  --blue: #60a5fa;
-  --chart-1: #2997ff;
-  --chart-2: #34d399;
-  --chart-3: #fbbf24;
-  --chart-4: #2dd4bf;
+  --accent: #47a3ff;
+  --accent-fg: #07111e;
+  --accent-soft: rgba(71, 163, 255, 0.14);
+  --accent-ink: #80bfff;
 
-  --card-shine: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --green: #5eead4;
+  --amber: #f5c26b;
+  --red: #f28b82;
+  --blue: #78b7ff;
+
+  --wf-blue: #d4d4dc;
+  --wf-green: #a8a8b3;
+  --wf-amber: #868691;
+  --wf-red: #47a3ff;
+
+  --chart-1: #f4f4f6;
+  --chart-2: #b8b8c0;
+  --chart-3: #868691;
+  --chart-4: #47a3ff;
+
+  --card-shine: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   --shadow: 0 4px 14px rgba(0, 0, 0, 0.35), 0 18px 44px rgba(0, 0, 0, 0.4);
   --shadow-hover: 0 10px 26px rgba(0, 0, 0, 0.45), 0 24px 54px rgba(0, 0, 0, 0.5);
 }
 
 [data-theme-preset="ceramic-bento"] .hero {
-  border-radius: 28px;
-  padding: 36px 36px 30px;
-  background: radial-gradient(ellipse 65% 80% at 80% -10%, var(--hero-glow), transparent 65%), var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 0 0 32px;
 }
-[data-theme-preset="ceramic-bento"] .hero::before { display: none; }
-
-[data-theme-preset="ceramic-bento"] .hero h1 {
-  font-size: clamp(30px, 4vw, 46px);
-  font-weight: 700;
-  letter-spacing: -0.04em;
-}
-[data-theme-preset="ceramic-bento"] .hero h1 em {
-  font-style: normal;
-  color: var(--accent);
-  -webkit-text-fill-color: var(--accent);
-}
-
-[data-theme-preset="ceramic-bento"] .kpi-num {
-  font-family: var(--sans);
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-}
-
-[data-theme-preset="ceramic-bento"] .card,
-[data-theme-preset="ceramic-bento"] .chart-card,
-[data-theme-preset="ceramic-bento"] details.details-box,
-[data-theme-preset="ceramic-bento"] .table-wrap:not(.matrix),
-[data-theme-preset="ceramic-bento"] .catalog-item,
-[data-theme-preset="ceramic-bento"] .waterfall-box {
-  border-radius: 22px;
-}
-[data-theme-preset="ceramic-bento"] .waterfall-box {
+[data-theme-preset="ceramic-bento"] .tpl-map-layout .hero {
   background: var(--surface);
   border: 1px solid var(--line);
-  padding: 20px 22px;
+  border-radius: 24px;
+  padding: 36px 40px 32px;
   box-shadow: var(--card-shine), var(--shadow);
 }
-@media (max-width: 900px) {
-  [data-theme-preset="ceramic-bento"] .waterfall-box { padding: 16px; }
+@media (max-width: 640px) {
+  [data-theme-preset="ceramic-bento"] .tpl-map-layout .hero {
+    padding: 24px 20px 22px;
+  }
+}
+
+[data-theme-preset="ceramic-bento"] .hero h1 {
+  font-family: var(--sans);
+  font-size: clamp(31px, 3.9vw, 44px);
+  font-weight: 600;
+  letter-spacing: -0.034em;
+}
+[data-theme-preset="ceramic-bento"] .hero h1 em {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
 }
 [data-theme-preset="ceramic-bento"] .card:hover,
 [data-theme-preset="ceramic-bento"] .catalog-item:hover {
-  transform: translateY(-2px);
+  transform: translateY(-1.5px);
   box-shadow: var(--card-shine), var(--shadow-hover);
 }

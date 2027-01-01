@@ -1,0 +1,54 @@
+<!--
+title: FLT-08 Guidance Loop & Bus Failover Telemetry
+template: doc
+theme: nasa-telemetry
+accent: emerald
+lang: en
+layout: poster
+eyebrow: FLIGHT TELEMETRY · CHANNEL FLT-08
+-->
+<header class="hero">
+<span class="eyebrow">FLIGHT TELEMETRY · CHANNEL FLT-08</span>
+<h1>Guidance Loop &amp; <em>Failover</em> Trace</h1>
+<p class="subtitle">25 Hz avionics control cycle (40 ms frame budget)—toggle Nominal vs. Bus-B Failover or sweep the playhead across flight stages.</p>
+<div class="kpi-row">
+<div class="kpi"><div class="kpi-num accent">40.0 ms</div><div class="kpi-lbl">25 Hz control cycle</div></div>
+<div class="kpi"><div class="kpi-num">31.0 ms</div><div class="kpi-lbl">Nominal loop execution</div></div>
+<div class="kpi"><div class="kpi-num">19.0 ms</div><div class="kpi-lbl">Bus-B hot-failover loop</div></div>
+</div>
+</header>
+
+<section id="s1" data-toc-title="Telemetry">
+<div class="sec-hd"><h2><span class="sec-num">01</span>Avionics frame chronometer</h2><span class="sec-note">Toggle Nominal ↔ Failover · press ▶ Trace</span></div>
+<div class="waterfall-box" data-waterfall data-wf-unit="ms" data-wf-primary-label="Nominal Bus-A" data-wf-alt-label="Hot Failover">
+<div class="wf-list">
+<div class="wf-row active" data-wf-start="0" data-wf-dur="6" data-wf-warm-dur="6" data-wf-tone="blue" data-wf-proto="MIL-STD-1553" data-wf-sub="IMU Triad Quorum" data-wf-desc="Polls three ring-laser gyros and rejects any sensor drifting beyond 2.5 sigma from the median."><div class="wf-label"><strong>IMU Quorum Poll</strong><span>3-axis gyro triad</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">6 ms</div></div>
+<div class="wf-row" data-wf-start="6" data-wf-dur="12" data-wf-warm-dur="0" data-wf-tone="amber" data-wf-proto="Star Tracker" data-wf-sub="Optical Ephemeris" data-wf-desc="Integrates star-field attitude quaternion during nominal orbital coast." data-wf-alt-desc="Shed automatically during Bus-B failover (0 ms)—propagates attitude purely from IMU inertial state."><div class="wf-label"><strong>Optical Attitude Fix</strong><span>Shed on failover</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">12 ms</div></div>
+<div class="wf-row" data-wf-start="18" data-wf-dur="8" data-wf-warm-dur="8" data-wf-tone="accent" data-wf-proto="Kalman Filter" data-wf-sub="GNC Core FPU" data-wf-desc="Propagates 15-state covariance matrix and computes thruster gimbal delta commands."><div class="wf-label"><strong>Kalman State Update</strong><span>15-state EKF</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">8 ms</div></div>
+<div class="wf-row" data-wf-start="26" data-wf-dur="5" data-wf-warm-dur="5" data-wf-tone="green" data-wf-proto="CAN-FD" data-wf-sub="TVC Actuator Ring" data-wf-desc="Dispatches signed gimbal commands and verifies dual-winding servo feedback within 5 ms."><div class="wf-label"><strong>Actuator Commit</strong><span>Dual-servo verify</span></div><div class="wf-track"><div class="wf-bar"></div></div><div class="wf-dur">5 ms</div></div>
+</div>
+<div class="wf-detail" data-wf-detail></div>
+</div>
+</section>
+
+<section id="s2" data-toc-title="Quorum">
+<div class="sec-hd"><h2><span class="sec-num">02</span>Triple-modular voting boundaries</h2><span class="sec-note">Zero single-point fault</span></div>
+<div class="table-wrap matrix">
+<table>
+<thead><tr><th>Subsystem</th><th>Voting Rule</th><th>Failover Action</th></tr></thead>
+<tbody>
+<tr><td class="m-role">Inertial IMU Triad</td><td>2-of-3 median vote every 40 ms</td><td class="m-guard">Mask outlier channel after 2 consecutive ticks</td></tr>
+<tr><td class="m-role"><span class="m-dot red"></span>Optical Star Tracker</td><td>Opportunistic drift trim (1 Hz)</td><td class="m-guard">Shed immediately under bus contention (−12 ms)</td></tr>
+<tr><td class="m-role">Flight Computers A/B/C</td><td>Bitwise command hash match</td><td class="m-guard">Demote dissenting CPU to warm shadow</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="s3" data-toc-title="Directive">
+<div class="sec-hd"><h2><span class="sec-num">03</span>Flight rule FR-19</h2><span class="sec-note">Deterministic deadline shedding</span></div>
+<div class="callout" data-tone="tip">
+<div class="callout-title">Graceful load shedding preserves 21 ms margin</div>
+<p>Shedding optical Star Tracker frames during Bus-B switchover shrinks the GNC loop from 31 ms to 19 ms, doubling deadline headroom.</p>
+</div>
+</section>

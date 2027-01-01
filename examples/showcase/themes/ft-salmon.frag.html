@@ -1,0 +1,50 @@
+<!--
+title: Where AI Infrastructure Capex Actually Flows
+template: doc
+theme: ft-salmon
+accent: cobalt
+lang: en
+layout: monograph
+eyebrow: FT MARKETS BRIEFING · COMPUTE LEDGER
+-->
+<header class="hero">
+<span class="eyebrow">FT MARKETS BRIEFING · COMPUTE LEDGER</span>
+<h1>Where AI Capex <em>Actually</em> Flows</h1>
+<p class="subtitle">Beyond headline GPU orders: networking fabric, HBM packaging, and substation power now claim nearly half of hyperscale cluster spend.</p>
+<div class="kpi-row">
+<div class="kpi"><div class="kpi-num accent">$248B</div><div class="kpi-lbl">Annualized cluster capex</div></div>
+<div class="kpi"><div class="kpi-num">46%</div><div class="kpi-lbl">Non-silicon share</div></div>
+<div class="kpi"><div class="kpi-num">38 mo</div><div class="kpi-lbl">Grid interconnect queue</div></div>
+</div>
+</header>
+
+<section id="s1" data-toc-title="Allocation">
+<div class="sec-hd"><h2><span class="sec-num">01</span>Cluster bill of materials &amp; quarterly trajectory</h2><span class="sec-note">Hover slices or bars to inspect share</span></div>
+<div class="grid-2">
+<div class="chart-card" data-chart="donut" data-chart-title="2027E Capex Split ($248B)" data-chart-unit="$B" data-chart-items='[{"label":"Accelerators & HBM","value":134},{"label":"Optical & InfiniBand","value":47},{"label":"Power & Cooling","value":40},{"label":"Racks & Civil","value":27}]'></div>
+<div class="chart-card" data-chart="bar" data-chart-title="Inference vs. Training Spend ($B)" data-chart-unit="$B" data-chart-items='[{"label":"2024","value":68},{"label":"2025","value":124},{"label":"2026","value":189},{"label":"2027E","value":248}]'></div>
+</div>
+</section>
+
+<section id="s2" data-toc-title="Bottlenecks">
+<div class="sec-hd"><h2><span class="sec-num">02</span>Unit economics across cluster tiers</h2><span class="sec-note">Claret &amp; Oxford-teal broadsheet ledger</span></div>
+<div class="table-wrap matrix">
+<table>
+<thead><tr><th>Cost Layer</th><th>Share</th><th>Primary Bottleneck</th><th>Margin Signal</th></tr></thead>
+<tbody>
+<tr><td class="m-role">Compute &amp; HBM3e</td><td>54%</td><td>CoWoS packaging &amp; HBM stack yield</td><td class="m-guard">Gross margin peaks at 72%</td></tr>
+<tr><td class="m-role">800G Optical Fabric</td><td>19%</td><td>DSP transceivers &amp; spine switch radix</td><td class="m-guard">Fastest YoY unit growth (+61%)</td></tr>
+<tr><td class="m-role"><span class="m-dot red"></span>Substation &amp; Liquid</td><td>16%</td><td>Transformer lead times (32–44 months)</td><td class="m-guard">Hard ceiling on site expansion</td></tr>
+<tr><td class="m-role">Shell &amp; Fiber Rights</td><td>11%</td><td>Metro dark-fiber routes for low-RTT inference</td><td class="m-guard">15-year contracted lease yield</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="s3" data-toc-title="Outlook">
+<div class="sec-hd"><h2><span class="sec-num">03</span>The inference crossover thesis</h2><span class="sec-note">Analyst desk takeaway</span></div>
+<div class="callout" data-tone="warn">
+<div class="callout-title">Depreciation vs. utilization risk</div>
+<p>On a four-year depreciation schedule, clusters below 58% sustained utilization miss hurdle rates once power exceeds $0.07/kWh.</p>
+</div>
+</section>

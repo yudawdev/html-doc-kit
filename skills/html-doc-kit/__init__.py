@@ -6,7 +6,7 @@ import importlib.util
 import sys
 from pathlib import Path
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 _BUILD_SCRIPT = Path(__file__).resolve().parent / "scripts" / "build_page.py"
 

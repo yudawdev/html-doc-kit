@@ -1,0 +1,103 @@
+<!--
+title: ISSUE #04 — The Weekend Local-First Zine
+template: doc
+theme: risograph-zine
+accent: cobalt
+lang: en
+layout: monograph
+eyebrow: RISOGRAPH PRESS · ISSUE N° 04 · TWO-DRUM EDITION
+-->
+<header class="hero">
+<span class="eyebrow">RISOGRAPH PRESS · ISSUE N° 04 · TWO-DRUM EDITION</span>
+<h1>The Weekend <em>Local-First</em> Zine</h1>
+<p class="subtitle">Stop renting three cloud databases before writing line one—ship small software that lives on disk and outlasts its author.</p>
+<div class="ed-colophon">
+<span class="ed-colophon-item"><strong>2 Drums</strong> Soy ink registration</span>
+<span class="ed-colophon-item"><strong>0 ms</strong> Local SQLite read</span>
+<span class="ed-colophon-item"><strong>$0 / mo</strong> Idle hosting bill</span>
+</div>
+</header>
+
+<section id="s1" data-toc-title="Manifesto">
+<div class="sec-hd"><h2><span class="sec-num">01</span>Four cuts against cloud ceremony</h2><span class="sec-note">Indie maker broadside</span></div>
+<div class="ed-poster">
+<div class="ed-cell ed-span-8">
+<div>
+<div class="ed-cell-kicker"><span>CUT 01 // OWNERSHIP</span><span>DISK FIRST</span></div>
+<h3 class="ed-cell-title">Your file is the source of truth, not a cache</h3>
+<p class="ed-cell-body">When an app opens a plain SQLite or JSON file on disk, offline mode is free and backups are just copying a folder.</p>
+</div>
+<div class="ed-cell-foot"><span>Format rule</span><strong>Human-inspectable bytes</strong></div>
+</div>
+<div class="ed-cell ed-span-4">
+<div>
+<div class="ed-cell-kicker"><span>CUT 02 // LATENCY</span><span>120 HZ</span></div>
+<h3 class="ed-cell-title">Zero spinner budget</h3>
+<p class="ed-cell-body">Reads from local memory finish in microseconds—faster than a single display refresh.</p>
+</div>
+<div class="ed-cell-foot"><span>Target</span><strong>&lt; 1 ms mutation</strong></div>
+</div>
+<div class="ed-cell ed-span-4">
+<div>
+<div class="ed-cell-kicker"><span>CUT 03 // LONGEVITY</span><span>10 YEARS</span></div>
+<h3 class="ed-cell-title">No dead SaaS tombstones</h3>
+<p class="ed-cell-body">Side projects die when monthly server bills exceed weekend curiosity. Static binaries cost nothing idle.</p>
+</div>
+<div class="ed-cell-foot"><span>Survival</span><strong>Zero daemon tax</strong></div>
+</div>
+<div class="ed-cell ed-span-8">
+<div>
+<div class="ed-cell-kicker"><span>CUT 04 // DISTRIBUTION</span><span>PORTABLE</span></div>
+<h3 class="ed-cell-title">Share an artifact anyone can open offline</h3>
+<p class="ed-cell-body">Pack styles, fonts, and interactive logic into one file you can email, archive in Git, or drop onto a USB stick.</p>
+</div>
+<div class="ed-cell-foot"><span>Medium</span><strong>Single-file publishing</strong></div>
+</div>
+</div>
+</section>
+
+<section id="s2" data-toc-title="Print Tracks">
+<div class="sec-hd"><h2><span class="sec-num">02</span>Choose your weekend architecture</h2><span class="sec-note">Switch ink drum</span></div>
+<div class="tabs-box tabs-boxed" data-tabs>
+<div class="tab-bar">
+<div class="tabs" role="tablist">
+<button class="tab-btn active" type="button" data-tab="sqlite">Drum A · SQLite + WAL</button>
+<button class="tab-btn" type="button" data-tab="crdt">Drum B · CRDT Relay</button>
+<button class="tab-btn" type="button" data-tab="html">Drum C · Single-File HTML</button>
+</div>
+</div>
+<div class="tab-panel active" data-panel="sqlite">
+<p>Enable Write-Ahead Logging and foreign keys on open; one <code>.sqlite</code> file comfortably serves 50,000 local reads per second.</p>
+<div class="code-box mt-14" data-lang="sql"><pre class="code-wrap">PRAGMA journal_mode = WAL;
+PRAGMA synchronous = NORMAL;
+PRAGMA foreign_keys = ON;</pre></div>
+</div>
+<div class="tab-panel" data-panel="crdt">
+<p>Keep devices peer-equal with an append-only operation log; a dumb 60-line WebSocket relay forwards encrypted blobs without reading them.</p>
+</div>
+<div class="tab-panel" data-panel="html">
+<p>For read-mostly notebooks, skip servers altogether—compile data and interactive controls into one self-contained HTML zine.</p>
+</div>
+</div>
+</section>
+
+<section id="s3" data-toc-title="Sunday Ritual">
+<div class="sec-hd"><h2><span class="sec-num">03</span>The Sunday evening ship test</h2><span class="sec-note">3 checks before release</span></div>
+<div class="step-list">
+<div class="step-row">
+<div class="step-badge">STEP 01</div>
+<div class="step-main"><strong>Toggle Airplane Mode and cold-start the app</strong><p>Every view, search box, and export button must work identically with Wi-Fi disabled.</p></div>
+<div class="step-out">100% offline</div>
+</div>
+<div class="step-row">
+<div class="step-badge">STEP 02</div>
+<div class="step-main"><strong>Delete OAuth before it deletes your weekend</strong><p>Let users start creating in second one; offer optional sync keys only after they care about the data.</p></div>
+<div class="step-out">0 login walls</div>
+</div>
+<div class="step-row">
+<div class="step-badge">STEP 03</div>
+<div class="step-main"><strong>Guarantee a clean plain-text or SQLite exit</strong><p>Trust comes from knowing a user can walk away with their work in one click.</p></div>
+<div class="step-out">1-click exit</div>
+</div>
+</div>
+</section>

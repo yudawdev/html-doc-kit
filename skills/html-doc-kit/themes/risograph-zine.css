@@ -1,147 +1,130 @@
 /*
 @theme risograph-zine
-@summary Uncoated print stock, dual-ink cobalt blue & fluorescent coral risograph contrast, tactile offset hard shadows, halftone dots
+@summary Independent art-book risograph sheet on uncoated cream stock, cobalt & coral dual-ink restraint, Space Grotesk & Newsreader (Indie Art Press)
 @default_mode light
-@best_for Creative manifestos, indie maker essays, curated tool zines, expressive X posts
+@fonts dm-sans-regular, dm-sans-semibold, newsreader-italic, space-grotesk-bold
+@best_for Creative manifestos, indie maker essays, curated tool zines, design notes
 */
 
 [data-theme-preset="risograph-zine"] {
-  --bg: #fbf8f1;
+  --bg: #eae4d7;
   --surface: #fffdf8;
-  --subtle: #f1ecdf;
-  --ink: #121536;
-  --ink2: #383e66;
-  --ink3: #525982;
-  --line: #121536;
-  --line-strong: #121536;
-  --topbar-bg: rgba(251, 248, 241, 0.92);
+  --subtle: #f3eee2;
+  --ink: #161936;
+  --ink2: #3b4066;
+  --ink3: #5d638a;
+  --line: rgba(22, 25, 54, 0.14);
+  --line-strong: #161936;
+  --topbar-bg: rgba(234, 228, 215, 0.88);
 
-  --accent: #0047ff;
+  --sheet-bg: var(--surface);
+  --sheet-border: 1.5px solid #161936;
+  --sheet-radius: 2px;
+  --sheet-pad: 48px 52px;
+  --sheet-pad-mobile: 26px 20px;
+  --sheet-shadow: 6px 6px 0 rgba(22, 25, 54, 0.9);
+
+  --accent: #1d4ed8;
   --accent-fg: #ffffff;
-  --accent-soft: rgba(0, 71, 255, 0.1);
-  --accent-ink: #0035bf;
-  --coral: #ff4f5e;
-  --hero-glow: rgba(255, 79, 94, 0.14);
-  --hero-dot: rgba(0, 71, 255, 0.12);
-  --hero-grad: none;
+  --accent-soft: rgba(29, 78, 216, 0.085);
+  --accent-ink: #173da8;
+  --coral: #e04656;
 
-  --green: #007a4d;
-  --amber: #b45309;
-  --red: #d92638;
-  --blue: #0047ff;
+  --green: #146c4e;
+  --amber: #9e530c;
+  --red: #d13847;
+  --blue: #1d4ed8;
 
-  --chart-1: #0047ff;
-  --chart-2: #ff4f5e;
-  --chart-3: #00a86b;
-  --chart-4: #ff9900;
+  --wf-blue: #161936;
+  --wf-green: #3b4066;
+  --wf-amber: #5d638a;
+  --wf-red: #e04656;
+
+  --chart-1: #161936;
+  --chart-2: #1d4ed8;
+  --chart-3: #5d638a;
+  --chart-4: #e04656;
 
   --card-shine: none;
-  --shadow: 4px 4px 0 #121536;
-  --shadow-hover: 6px 6px 0 #0047ff;
-  --radius: 8px;
+  --shadow: none;
+  --shadow-hover: 3px 3px 0 #161936;
+  --radius: 3px;
 }
 
 [data-theme-preset="risograph-zine"][data-theme="dark"] {
-  --bg: #0f1224;
-  --surface: #171b33;
-  --subtle: #212747;
-  --ink: #f7f4eb;
-  --ink2: #c5cbe6;
-  --ink3: #8c95bf;
-  --line: #5b6bff;
-  --line-strong: #ff5c6c;
-  --topbar-bg: rgba(15, 18, 36, 0.9);
+  --bg: #0c0e1c;
+  --surface: #14182e;
+  --subtle: #1d2240;
+  --ink: #f4f1e8;
+  --ink2: #c2c7e0;
+  --ink3: #8e96bd;
+  --line: rgba(138, 154, 255, 0.18);
+  --line-strong: rgba(244, 241, 232, 0.55);
+  --topbar-bg: rgba(12, 14, 28, 0.88);
 
-  --accent: #4d7cff;
+  --sheet-border: 1.5px solid rgba(138, 154, 255, 0.42);
+  --sheet-shadow: 6px 6px 0 rgba(255, 92, 108, 0.45);
+
+  --accent: #688eff;
   --accent-fg: #0b0e1f;
-  --accent-soft: rgba(77, 124, 255, 0.18);
-  --accent-ink: #9ab5ff;
-  --coral: #ff5c6c;
-  --hero-glow: rgba(255, 92, 108, 0.18);
-  --hero-dot: rgba(77, 124, 255, 0.16);
+  --accent-soft: rgba(104, 142, 255, 0.16);
+  --accent-ink: #a3baff;
+  --coral: #ff6b7a;
 
-  --green: #34d399;
-  --amber: #fbbf24;
-  --red: #ff707d;
+  --green: #4fd1a5;
+  --amber: #f5c26b;
+  --red: #ff7583;
   --blue: #7aa2ff;
-  --chart-1: #7aa2ff;
-  --chart-2: #ff707d;
-  --chart-3: #34d399;
-  --chart-4: #fbbf24;
 
-  --shadow: 4px 4px 0 #ff5c6c;
-  --shadow-hover: 6px 6px 0 #4d7cff;
+  --wf-blue: #e4e7f5;
+  --wf-green: #b4bce0;
+  --wf-amber: #8e96bd;
+  --wf-red: #ff6b7a;
+
+  --chart-1: #f4f1e8;
+  --chart-2: #688eff;
+  --chart-3: #8e96bd;
+  --chart-4: #ff6b7a;
+
+  --shadow-hover: 3px 3px 0 #688eff;
 }
 
 [data-theme-preset="risograph-zine"] .hero {
-  background:
-    radial-gradient(var(--hero-dot) 1.5px, transparent 1.5px),
-    var(--surface);
-  background-size: 14px 14px, 100% 100%;
-  border: 2px solid var(--line);
-  border-radius: 10px;
-  padding: 30px 32px 26px;
-  box-shadow: var(--shadow);
+  border-bottom: 1.5px solid var(--line-strong);
+  padding: 0 0 30px;
 }
-@media (max-width: 640px) {
-  [data-theme-preset="risograph-zine"] .hero { padding: 22px 20px 20px; }
-}
-[data-theme-preset="risograph-zine"] .hero::before { display: none; }
-
 [data-theme-preset="risograph-zine"] .eyebrow {
-  background: var(--coral);
-  color: #ffffff;
-  border: 2px solid var(--ink);
-  font-weight: 700;
+  color: var(--coral);
+  font-weight: 600;
+  letter-spacing: 0.15em;
 }
-[data-theme-preset="risograph-zine"] .eyebrow::before { display: none; }
+[data-theme-preset="risograph-zine"] .eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--coral);
+}
 
 [data-theme-preset="risograph-zine"] .hero h1 {
-  font-size: clamp(30px, 4.1vw, 46px);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  background: none;
-  -webkit-text-fill-color: var(--ink);
-  color: var(--ink);
+  font-family: "HDK Space Grotesk", var(--sans);
+  font-size: clamp(31px, 4vw, 45px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
 }
 [data-theme-preset="risograph-zine"] .hero h1 em {
+  font-family: "HDK Newsreader", var(--serif);
   font-style: italic;
-  color: var(--accent);
-  -webkit-text-fill-color: var(--accent);
+  font-weight: 400;
+  color: var(--accent-ink);
+  -webkit-text-fill-color: var(--accent-ink);
 }
-
 [data-theme-preset="risograph-zine"] .sec-hd {
-  border-bottom: 2px solid var(--line);
+  border-bottom: 1.5px solid var(--line-strong);
 }
-[data-theme-preset="risograph-zine"] .sec-num {
-  background: var(--accent);
-  color: var(--accent-fg);
-  border: 1.5px solid var(--ink);
-}
-
-[data-theme-preset="risograph-zine"] .card,
-[data-theme-preset="risograph-zine"] .chart-card,
-[data-theme-preset="risograph-zine"] .callout,
-[data-theme-preset="risograph-zine"] .tabs-box:not(.tabs-line),
-[data-theme-preset="risograph-zine"] details.details-box,
-[data-theme-preset="risograph-zine"] .table-wrap:not(.matrix),
-[data-theme-preset="risograph-zine"] .catalog-item,
-[data-theme-preset="risograph-zine"] .waterfall-box,
-[data-theme-preset="risograph-zine"] .flow-node,
-[data-theme-preset="risograph-zine"] .step-row {
-  border: 2px solid var(--line);
-  box-shadow: var(--shadow);
-}
-[data-theme-preset="risograph-zine"] .waterfall-box {
-  background: var(--surface);
-  border-radius: var(--radius);
-  padding: 20px 22px;
-}
-@media (max-width: 900px) {
-  [data-theme-preset="risograph-zine"] .waterfall-box { padding: 16px; }
-}
-[data-theme-preset="risograph-zine"] .card:hover,
-[data-theme-preset="risograph-zine"] .catalog-item:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: var(--shadow-hover);
+[data-theme-preset="risograph-zine"] .sec-hd h2 {
+  font-family: "HDK Space Grotesk", var(--sans);
+  font-weight: 700;
+  letter-spacing: -0.025em;
 }

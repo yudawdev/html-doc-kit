@@ -1,0 +1,333 @@
+/*
+@component ledger
+@summary Tactile dotted-leader receipt calculator (.receipt-ledger) with animated number morphing and stepped hardware parameter simulator (.tactile-dial) with live threshold gauges
+@triggers .receipt-ledger, .tactile-dial, data-ledger, data-dial
+@example <div class="receipt-ledger" data-ledger data-ledger-currency="$"><div class="ledger-modes" data-ledger-modes><button class="ledger-mode-btn active" type="button" data-ledger-mult="1" data-ledger-note="Single run">1x Run</button><button class="ledger-mode-btn" type="button" data-ledger-mult="10" data-ledger-note="Batch x10">10x Batch</button></div><div class="ledger-items"><div class="ledger-line" data-ledger-base="0.12"><span class="ledger-item-name">Context Tokens</span><span class="ledger-dots" aria-hidden="true"></span><span class="ledger-amt">$0.12</span></div></div><div class="ledger-total-row"><span class="ledger-total-lbl" data-ledger-note-out>Single run</span><strong class="ledger-total-val" data-ledger-total>$0.12</strong></div></div>
+*/
+
+/* 1. Dotted-Leader Receipt & Delta Cost Calculator (.receipt-ledger) */
+.receipt-ledger {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sec-hd + .receipt-ledger {
+  border-top: none;
+  padding-top: 4px;
+}
+.ledger-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--line-strong);
+}
+.ledger-modes {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 2px;
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  border-radius: min(var(--radius), 6px);
+  isolation: isolate;
+}
+.ledger-mode-glide {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  width: 0;
+  background: var(--surface);
+  border-radius: min(var(--radius), 4px);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), inset 0 0 0 1px var(--line);
+  z-index: 0;
+  pointer-events: none;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ledger-mode-btn {
+  position: relative;
+  z-index: 1;
+  border: none;
+  background: transparent;
+  color: var(--ink3);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: min(var(--radius), 4px);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.16s ease;
+}
+.ledger-mode-btn:hover,
+.ledger-mode-btn.active {
+  color: var(--ink);
+}
+.ledger-mode-btn:focus-visible,
+.dial-slider:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ledger-saving-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+
+.ledger-items {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ledger-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.ledger-item-name {
+  flex-shrink: 0;
+  max-width: 62%;
+  font-weight: 550;
+}
+.ledger-item-name small {
+  display: inline-block;
+  margin-left: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ink3);
+}
+.ledger-dots {
+  flex: 1 1 24px;
+  border-bottom: 1px dotted var(--line-strong);
+  transform: translateY(-3px);
+  opacity: 0.65;
+}
+.ledger-amt {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.ledger-line.is-discounted .ledger-amt {
+  color: var(--accent-ink);
+}
+
+.ledger-total-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  margin-top: 2px;
+  border-top: 1.5px solid var(--line-strong);
+  border-bottom: 3px double var(--line-strong);
+  padding-bottom: 10px;
+}
+.ledger-total-lbl {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink2);
+}
+.ledger-total-val {
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* 2. Braun / Stepped Hardware Parameter Simulator (.tactile-dial) */
+.tactile-dial {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 18px 0 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+  gap: 26px;
+  align-items: center;
+}
+.sec-hd + .tactile-dial {
+  border-top: none;
+  padding-top: 6px;
+}
+.dial-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.dial-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.dial-hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.dial-lbl {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink2);
+}
+.dial-cur {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-ink);
+}
+.dial-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  border-radius: min(var(--radius), 3px);
+  outline: none;
+  cursor: pointer;
+}
+.dial-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background: var(--ink);
+  border: 2px solid var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25), 0 0 0 1px var(--line-strong);
+  border-radius: min(var(--radius), 999px);
+  cursor: grab;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
+}
+.dial-slider::-webkit-slider-thumb:hover {
+  background: var(--accent);
+  transform: scale(1.12);
+}
+.dial-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: var(--ink);
+  border: 2px solid var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  border-radius: min(var(--radius), 999px);
+  cursor: grab;
+}
+.dial-stops {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink3);
+  font-variant-numeric: tabular-nums;
+}
+
+.dial-readouts {
+  border-left: 1px solid var(--line);
+  padding-left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.dial-gauge {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dial-gauge-hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink2);
+}
+.dial-gauge-hd strong {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.dial-gauge.is-warn .dial-gauge-hd strong {
+  color: var(--red);
+}
+.dial-gauge-track {
+  height: 7px;
+  background: var(--subtle);
+  border-radius: min(var(--radius), 2px);
+  overflow: hidden;
+}
+.dial-gauge-fill {
+  display: block;
+  height: 100%;
+  width: 35%;
+  background: var(--ink2);
+  opacity: 0.78;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+.dial-gauge[data-dial-primary="true"] .dial-gauge-fill {
+  background: var(--accent);
+  opacity: 0.95;
+}
+.dial-gauge.is-warn .dial-gauge-fill {
+  background: var(--red);
+  opacity: 1;
+}
+.dial-status {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  color: var(--ink3);
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.dial-status.is-warn {
+  color: var(--red);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ledger-mode-glide,
+  .dial-gauge-fill {
+    transition: none !important;
+  }
+}
+
+@media (max-width: 820px) {
+  .tactile-dial {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .dial-readouts {
+    border-left: none;
+    border-top: 1px solid var(--line);
+    padding-left: 0;
+    padding-top: 14px;
+  }
+  .ledger-item-name small {
+    display: block;
+    margin-left: 0;
+    margin-top: 2px;
+  }
+}

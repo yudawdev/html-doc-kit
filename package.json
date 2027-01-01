@@ -1,7 +1,7 @@
 {
   "name": "html-doc-kit",
-  "version": "0.4.0",
-  "description": "Deterministic HTML document compiler, 10 studio themes, and 2-layer visual QA gate for AI coding agents.",
+  "version": "0.5.0",
+  "description": "Deterministic HTML document compiler, 13 studio themes with offline display fonts, and 2-layer visual QA gate for AI coding agents.",
   "type": "module",
   "bin": {
     "html-doc-kit": "./scripts/cli.mjs"

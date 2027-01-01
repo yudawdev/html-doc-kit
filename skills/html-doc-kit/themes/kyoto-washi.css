@@ -1,132 +1,179 @@
 /*
 @theme kyoto-washi
-@summary Japanese washi paper & sumi ink minimalism with hanko vermilion seal and kintsugi gold lacquer dark mode (Muji x Kyoto Print)
+@summary Continuous handmade Echizen washi stationery sheet on warm stone, Newsreader & Mincho serenity, quiet artist seal, kintsugi dark mode (Midori MD x Kyoto)
 @default_mode light
+@fonts dm-sans-regular, dm-sans-semibold, newsreader-regular, newsreader-italic
 @best_for Annual reviews, deep retrospectives, design philosophy notes, calm narrative briefs
 */
 
 [data-theme-preset="kyoto-washi"] {
-  --bg: #f3f0e8;
-  --surface: #faf8f2;
-  --subtle: #e9e4d8;
-  --ink: #1e1c18;
-  --ink2: #524d43;
-  --ink3: #635d52;
-  --line: rgba(30, 28, 24, 0.11);
-  --line-strong: rgba(30, 28, 24, 0.28);
-  --topbar-bg: rgba(243, 240, 232, 0.88);
+  --bg: #e7e2d6;
+  --surface: #fbf9f3;
+  --subtle: #f0ece1;
+  --ink: #1f1d19;
+  --ink2: #4c473e;
+  --ink3: #6e675b;
+  --line: rgba(31, 29, 25, 0.09);
+  --line-strong: rgba(31, 29, 25, 0.24);
+  --topbar-bg: rgba(231, 226, 214, 0.86);
 
-  --accent: #b83227;
-  --accent-fg: #faf8f2;
-  --accent-soft: rgba(184, 50, 39, 0.08);
-  --accent-ink: #8f231a;
-  --hero-glow: transparent;
-  --hero-dot: transparent;
-  --hero-grad: none;
+  --sheet-bg: var(--surface);
+  --sheet-border: 1px solid rgba(31, 29, 25, 0.075);
+  --sheet-radius: 2px;
+  --sheet-pad: 54px 58px;
+  --sheet-pad-mobile: 26px 20px;
+  --sheet-shadow: 0 1px 3px rgba(31, 29, 25, 0.04), 0 20px 50px rgba(31, 29, 25, 0.055);
 
-  --green: #2f5740;
-  --amber: #8a5d14;
-  --red: #b83227;
-  --blue: #2b4d6b;
+  --accent: #b3392c;
+  --accent-fg: #fbf9f3;
+  --accent-soft: rgba(179, 57, 44, 0.08);
+  --accent-ink: #8f291e;
 
-  --chart-1: #3d634d;
-  --chart-2: #b83227;
-  --chart-3: #a17128;
-  --chart-4: #365978;
+  --green: #335c45;
+  --amber: #8a5d19;
+  --red: #b3392c;
+  --blue: #2e4e68;
+
+  --wf-blue: #2c2924;
+  --wf-green: #4c473e;
+  --wf-amber: #696256;
+  --wf-red: #b3392c;
+
+  --chart-1: #2c2924;
+  --chart-2: #4c473e;
+  --chart-3: #6e675b;
+  --chart-4: #b3392c;
 
   --card-shine: none;
-  --shadow: 0 1px 2px rgba(30, 28, 24, 0.04);
-  --shadow-hover: 0 4px 16px rgba(30, 28, 24, 0.07);
-  --radius: 6px;
-  --serif: "Hiragino Mincho ProN", "Songti SC", "Iowan Old Style", Georgia, serif;
+  --shadow: none;
+  --shadow-hover: 0 6px 20px rgba(31, 29, 25, 0.06);
+  --radius: 3px;
+  --serif: "HDK Newsreader", "Hiragino Mincho ProN", "Noto Serif CJK SC", "Songti SC", "Iowan Old Style", Georgia, serif;
 }
 
 [data-theme-preset="kyoto-washi"][data-theme="dark"] {
-  --bg: #12110f;
-  --surface: #191714;
-  --subtle: #23201b;
-  --ink: #ece7dc;
-  --ink2: #b5ae9f;
-  --ink3: #9d9586;
-  --line: rgba(212, 175, 55, 0.18);
-  --line-strong: rgba(212, 175, 55, 0.44);
-  --topbar-bg: rgba(18, 17, 15, 0.88);
+  --bg: #0f0e0c;
+  --surface: #171512;
+  --subtle: #211e19;
+  --ink: #ebe5da;
+  --ink2: #b8b0a2;
+  --ink3: #968e7f;
+  --line: rgba(212, 175, 55, 0.13);
+  --line-strong: rgba(212, 175, 55, 0.34);
+  --topbar-bg: rgba(15, 14, 12, 0.86);
 
-  --accent: #d4af37;
+  --sheet-border: 1px solid rgba(212, 175, 55, 0.14);
+  --sheet-shadow: 0 24px 64px rgba(0, 0, 0, 0.52);
+
+  --accent: #cfa846;
   --accent-fg: #12110f;
-  --accent-soft: rgba(212, 175, 55, 0.13);
-  --accent-ink: #e8cf7a;
+  --accent-soft: rgba(207, 168, 70, 0.13);
+  --accent-ink: #e4c46e;
 
   --green: #72a888;
-  --amber: #d4af37;
-  --red: #d96b62;
-  --blue: #7aa3c7;
+  --amber: #cfa846;
+  --red: #d47168;
+  --blue: #7ea3c4;
 
-  --chart-1: #d4af37;
-  --chart-2: #72a888;
-  --chart-3: #d96b62;
-  --chart-4: #7aa3c7;
-  --shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+  --wf-blue: #d2cbc0;
+  --wf-green: #b0a89a;
+  --wf-amber: #948c7d;
+  --wf-red: #cfa846;
+
+  --chart-1: #ebe5da;
+  --chart-2: #b8b0a2;
+  --chart-3: #8f8778;
+  --chart-4: #cfa846;
+}
+
+/* Organic washi paper fiber veil */
+[data-theme-preset="kyoto-washi"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.028;
+  z-index: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.62' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
 }
 
 [data-theme-preset="kyoto-washi"] .hero {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 36px 36px 28px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  padding: 0 0 34px;
 }
-[data-theme-preset="kyoto-washi"] .hero::before {
-  left: 0;
-  right: 0;
-  height: 2px;
-  opacity: 0.7;
-  background: linear-gradient(90deg, var(--accent), transparent 45%);
+
+/* Quiet miniature vermilion artist hanko seal in upper sheet margin */
+[data-theme-preset="kyoto-washi"] .hero::after {
+  content: "印";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-family: "Noto Serif CJK SC", "Songti SC", var(--serif);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1;
+  opacity: 0.72;
+  pointer-events: none;
+}
+@media (max-width: 560px) {
+  [data-theme-preset="kyoto-washi"] .hero::after { display: none; }
 }
 
 [data-theme-preset="kyoto-washi"] .eyebrow {
-  background: var(--accent);
-  color: var(--accent-fg);
-  border: none;
-  border-radius: 3px;
-  padding: 3px 9px;
-  letter-spacing: 0.12em;
+  color: var(--ink3);
+  letter-spacing: 0.18em;
 }
-[data-theme-preset="kyoto-washi"] .eyebrow::before { display: none; }
+[data-theme-preset="kyoto-washi"] .eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.8;
+}
 
 [data-theme-preset="kyoto-washi"] .hero h1 {
   font-family: var(--serif);
-  font-size: clamp(30px, 4vw, 44px);
-  font-weight: 500;
-  line-height: 1.18;
-  letter-spacing: -0.01em;
-  background: none;
-  -webkit-text-fill-color: var(--ink);
-  color: var(--ink);
+  font-size: clamp(30px, 3.9vw, 44px);
+  font-weight: 400;
+  line-height: 1.16;
+  letter-spacing: -0.014em;
+  padding-right: 32px;
 }
 [data-theme-preset="kyoto-washi"] .hero h1 em {
+  font-family: var(--serif);
   font-style: italic;
-  color: var(--accent);
-  -webkit-text-fill-color: var(--accent);
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
+}
+[data-theme-preset="kyoto-washi"] .subtitle {
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.66;
 }
 
-[data-theme-preset="kyoto-washi"] .sec-hd {
-  margin-top: 42px;
-  border-bottom: 1px solid var(--line);
-}
 [data-theme-preset="kyoto-washi"] .sec-hd h2 {
   font-family: var(--serif);
-  font-weight: 500;
-  font-size: 22px;
-}
-[data-theme-preset="kyoto-washi"] .sec-num {
-  background: transparent;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  border-radius: 3px;
+  font-weight: 400;
+  font-size: 23px;
+  letter-spacing: -0.01em;
 }
 
 [data-theme-preset="kyoto-washi"] .kpi-num {
   font-family: var(--serif);
-  font-weight: 500;
-  font-size: 30px;
+  font-weight: 400;
+  font-size: 23px;
+}
+[data-theme-preset="kyoto-washi"] .hero .kpi-num {
+  font-size: 21px;
 }

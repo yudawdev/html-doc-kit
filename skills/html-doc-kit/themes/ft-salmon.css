@@ -1,146 +1,134 @@
 /*
 @theme ft-salmon
-@summary Iconic Financial Times salmon paper, claret & oxford teal financial semantics, authoritative serif headlines, crisp ledger tables
+@summary Continuous Financial Times weekend broadsheet on warm bisque desk, Newsreader headlines & DM Sans prose, claret & oxford-slate ledger tones
 @default_mode light
+@fonts dm-sans-regular, dm-sans-semibold, newsreader-regular, newsreader-italic
 @best_for Trading journals, market analysis, financial teardowns, business model memos
 */
 
 [data-theme-preset="ft-salmon"] {
-  --bg: #fff1e5;
-  --surface: #fff7f0;
-  --subtle: #f6e3d3;
-  --ink: #1a1816;
-  --ink2: #4d453f;
-  --ink3: #635850;
-  --line: #dec8b6;
-  --line-strong: #1a1816;
-  --topbar-bg: rgba(255, 241, 229, 0.9);
+  --bg: #f3dfd0;
+  --surface: #fff3e8;
+  --subtle: #f8e6d7;
+  --ink: #1c1816;
+  --ink2: #4a413b;
+  --ink3: #6b5e55;
+  --line: rgba(28, 24, 22, 0.11);
+  --line-strong: rgba(28, 24, 22, 0.34);
+  --topbar-bg: rgba(243, 223, 208, 0.88);
+
+  --sheet-bg: var(--surface);
+  --sheet-border: 1px solid rgba(28, 24, 22, 0.09);
+  --sheet-radius: 2px;
+  --sheet-pad: 50px 54px;
+  --sheet-pad-mobile: 26px 20px;
+  --sheet-shadow: 0 18px 46px rgba(45, 28, 16, 0.055);
 
   --accent: #990f3d;
   --accent-fg: #ffffff;
-  --accent-soft: rgba(153, 15, 61, 0.09);
-  --accent-ink: #7a0b30;
-  --hero-glow: transparent;
-  --hero-dot: transparent;
-  --hero-grad: none;
+  --accent-soft: rgba(153, 15, 61, 0.08);
+  --accent-ink: #7d0b31;
 
-  --green: #0d7680;
-  --green-bg: rgba(13, 118, 128, 0.09);
-  --green-bd: rgba(13, 118, 128, 0.3);
-  --amber: #a85c00;
+  --green: #0d6e78;
+  --green-bg: rgba(13, 110, 120, 0.085);
+  --green-bd: rgba(13, 110, 120, 0.26);
+  --amber: #9c5406;
   --red: #990f3d;
-  --blue: #0f5499;
+  --blue: #144d8a;
 
-  --chart-1: #990f3d;
-  --chart-2: #0d7680;
-  --chart-3: #0f5499;
-  --chart-4: #c77c2e;
+  --wf-blue: #2e2824;
+  --wf-green: #4f4640;
+  --wf-amber: #6b5e55;
+  --wf-red: #990f3d;
+
+  --chart-1: #1c1816;
+  --chart-2: #4f4640;
+  --chart-3: #0d6e78;
+  --chart-4: #990f3d;
 
   --shadow: none;
   --shadow-hover: none;
   --card-shine: none;
   --radius: 2px;
-  --serif: Georgia, "Iowan Old Style", "Times New Roman", "Songti SC", serif;
+  --serif: "HDK Newsreader", Georgia, "Iowan Old Style", "Times New Roman", "Noto Serif CJK SC", "Songti SC", serif;
 }
 
 [data-theme-preset="ft-salmon"][data-theme="dark"] {
-  --bg: #1b1411;
-  --surface: #231a16;
-  --subtle: #2e221d;
-  --ink: #fae9dc;
-  --ink2: #cbb6a6;
-  --ink3: #998374;
-  --line: rgba(250, 233, 220, 0.16);
-  --line-strong: rgba(250, 233, 220, 0.65);
-  --topbar-bg: rgba(27, 20, 17, 0.9);
+  --bg: #140f0d;
+  --surface: #1d1613;
+  --subtle: #271e1a;
+  --ink: #f7e8dc;
+  --ink2: #c9b5a6;
+  --ink3: #9c8677;
+  --line: rgba(247, 232, 220, 0.12);
+  --line-strong: rgba(247, 232, 220, 0.36);
+  --topbar-bg: rgba(20, 15, 13, 0.88);
 
-  --accent: #e86b8b;
+  --sheet-border: 1px solid rgba(247, 232, 220, 0.09);
+  --sheet-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+
+  --accent: #e67391;
   --accent-fg: #1b1411;
-  --accent-soft: rgba(232, 107, 139, 0.15);
-  --accent-ink: #f5a3b8;
+  --accent-soft: rgba(230, 115, 145, 0.14);
+  --accent-ink: #f39fb5;
 
-  --green: #4cc2cc;
-  --amber: #f0ad56;
-  --red: #e86b8b;
-  --blue: #6aa9e8;
-  --chart-1: #e86b8b;
-  --chart-2: #4cc2cc;
-  --chart-3: #6aa9e8;
-  --chart-4: #f0ad56;
+  --green: #58c2cc;
+  --amber: #eab05f;
+  --red: #e67391;
+  --blue: #78aee6;
+
+  --wf-blue: #dfd0c4;
+  --wf-green: #baa89a;
+  --wf-amber: #998577;
+  --wf-red: #e67391;
+
+  --chart-1: #f7e8dc;
+  --chart-2: #baa89a;
+  --chart-3: #58c2cc;
+  --chart-4: #e67391;
 }
 
-[data-theme-preset="ft-salmon"] .tpl-doc-top,
-[data-theme-preset="ft-salmon"] .tpl-map-top {
-  border-bottom: 1px solid var(--line-strong);
+[data-theme-preset="ft-salmon"] .tpl-doc-main {
+  border-top: 3px solid var(--accent);
 }
 
 [data-theme-preset="ft-salmon"] .hero {
-  background: transparent;
-  border: none;
-  border-top: 4px solid var(--line-strong);
   border-bottom: 1px solid var(--line-strong);
-  border-radius: 0;
-  padding: 26px 0 22px;
-  box-shadow: none;
+  padding: 0 0 30px;
 }
-[data-theme-preset="ft-salmon"] .hero::before { display: none; }
-
 [data-theme-preset="ft-salmon"] .eyebrow {
-  background: transparent;
-  border: none;
-  padding: 0;
-  color: var(--accent);
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  color: var(--accent-ink);
+  font-weight: 600;
+  letter-spacing: 0.13em;
 }
-[data-theme-preset="ft-salmon"] .eyebrow::before { display: none; }
-
 [data-theme-preset="ft-salmon"] .hero h1 {
   font-family: var(--serif);
   font-size: clamp(32px, 4.1vw, 46px);
-  font-weight: 700;
-  line-height: 1.1;
-  background: none;
-  -webkit-text-fill-color: var(--ink);
-  color: var(--ink);
+  font-weight: 400;
+  line-height: 1.11;
+  letter-spacing: -0.018em;
 }
 [data-theme-preset="ft-salmon"] .hero h1 em {
+  font-family: var(--serif);
   font-style: italic;
-  color: var(--accent);
-  -webkit-text-fill-color: var(--accent);
+  color: var(--ink);
+  -webkit-text-fill-color: var(--ink);
 }
 [data-theme-preset="ft-salmon"] .subtitle {
   font-family: var(--serif);
-  font-size: 16.5px;
+  font-size: 17px;
+  line-height: 1.62;
 }
-
-[data-theme-preset="ft-salmon"] .sec-hd {
-  border-bottom: 1px solid var(--line-strong);
+[data-theme-preset="ft-salmon"] .kpi-num {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 400;
 }
 [data-theme-preset="ft-salmon"] .sec-hd h2 {
   font-family: var(--serif);
-  font-size: 22px;
-}
-[data-theme-preset="ft-salmon"] .sec-num {
-  background: var(--accent);
-  color: var(--accent-fg);
-  border: none;
-  border-radius: 0;
-}
-
-[data-theme-preset="ft-salmon"] .card,
-[data-theme-preset="ft-salmon"] .chart-card,
-[data-theme-preset="ft-salmon"] .callout,
-[data-theme-preset="ft-salmon"] details.details-box,
-[data-theme-preset="ft-salmon"] .table-wrap:not(.matrix),
-[data-theme-preset="ft-salmon"] .catalog-item {
-  border-radius: 2px;
-  box-shadow: none;
-}
-[data-theme-preset="ft-salmon"] .waterfall-box {
-  border-radius: 0;
-  box-shadow: none;
+  font-size: 24px;
+  font-weight: 400;
 }
 [data-theme-preset="ft-salmon"] .table-wrap th {
-  border-bottom: 2px solid var(--line-strong);
+  border-bottom: 1.5px solid var(--line-strong);
 }

@@ -1,0 +1,136 @@
+/*
+@theme nasa-telemetry
+@summary Calm aerospace instrument dossier, subtle millimeter top scale, Space Grotesk & DM Sans prose with Space Mono telemetry numerals
+@default_mode dark
+@fonts dm-sans-regular, dm-sans-semibold, space-grotesk-bold, space-mono-regular, space-mono-bold
+@best_for Observability dashboards, benchmark reports, incident timelines, distributed systems specs
+*/
+
+[data-theme-preset="nasa-telemetry"] {
+  --bg: #070d15;
+  --surface: #0c1522;
+  --subtle: #122033;
+  --ink: #e8f0fa;
+  --ink2: #b0c2d9;
+  --ink3: #7d96b3;
+  --line: rgba(125, 178, 232, 0.13);
+  --line-strong: rgba(125, 178, 232, 0.34);
+  --topbar-bg: rgba(7, 13, 21, 0.86);
+
+  --sheet-bg: var(--surface);
+  --sheet-border: 1px solid rgba(125, 178, 232, 0.2);
+  --sheet-radius: 3px;
+  --sheet-pad: 48px 52px;
+  --sheet-pad-mobile: 26px 18px;
+  --sheet-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+
+  --accent: #38bdf8;
+  --accent-fg: #05131f;
+  --accent-soft: rgba(56, 189, 248, 0.12);
+  --accent-ink: #7dd3fc;
+
+  --green: #4fd1a5;
+  --amber: #f3c162;
+  --red: #f28b82;
+  --blue: #6cb6ff;
+
+  --wf-blue: #b8cce4;
+  --wf-green: #93aecf;
+  --wf-amber: #7593b8;
+  --wf-red: #38bdf8;
+
+  --chart-1: #e8f0fa;
+  --chart-2: #9db4cf;
+  --chart-3: #6c87a6;
+  --chart-4: #38bdf8;
+
+  --card-shine: inset 0 1px 0 rgba(186, 230, 253, 0.06);
+  --shadow: none;
+  --shadow-hover: none;
+  --radius: 3px;
+}
+
+[data-theme-preset="nasa-telemetry"][data-theme="light"] {
+  --bg: #e6ecf3;
+  --surface: #fbfdff;
+  --subtle: #edf2f8;
+  --ink: #0d1b2e;
+  --ink2: #324761;
+  --ink3: #576d87;
+  --line: rgba(13, 27, 46, 0.11);
+  --line-strong: rgba(2, 118, 178, 0.36);
+  --topbar-bg: rgba(230, 236, 243, 0.88);
+
+  --sheet-border: 1px solid rgba(13, 27, 46, 0.12);
+  --sheet-shadow: 0 16px 44px rgba(13, 27, 46, 0.055);
+
+  --accent: #0277bd;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(2, 119, 189, 0.09);
+  --accent-ink: #015f99;
+
+  --green: #166534;
+  --amber: #9a520b;
+  --red: #be2626;
+  --blue: #0277bd;
+
+  --wf-blue: #233852;
+  --wf-green: #405875;
+  --wf-amber: #5c7491;
+  --wf-red: #0277bd;
+
+  --chart-1: #0d1b2e;
+  --chart-2: #405875;
+  --chart-3: #6b829e;
+  --chart-4: #0277bd;
+
+  --card-shine: none;
+}
+
+/* Whisper-quiet graduated millimeter scale along top edge of dossier sheet */
+[data-theme-preset="nasa-telemetry"] .tpl-doc-main::before {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background-image:
+    repeating-linear-gradient(90deg, var(--accent) 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 8px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+[data-theme-preset="nasa-telemetry"] .hero {
+  border-bottom: 1px solid var(--line);
+  padding: 0 0 30px;
+}
+[data-theme-preset="nasa-telemetry"] .eyebrow {
+  font-family: var(--mono-display);
+  color: var(--accent-ink);
+  letter-spacing: 0.14em;
+}
+[data-theme-preset="nasa-telemetry"] .hero h1 {
+  font-family: "HDK Space Grotesk", var(--sans);
+  font-weight: 700;
+  font-size: clamp(30px, 3.8vw, 44px);
+  letter-spacing: -0.03em;
+}
+[data-theme-preset="nasa-telemetry"] .hero h1 em {
+  font-family: var(--mono-display);
+  font-style: normal;
+  font-size: 0.9em;
+  color: var(--accent-ink);
+  -webkit-text-fill-color: var(--accent-ink);
+}
+[data-theme-preset="nasa-telemetry"] .sec-hd h2 {
+  font-family: "HDK Space Grotesk", var(--sans);
+  font-weight: 700;
+  letter-spacing: -0.022em;
+}
+[data-theme-preset="nasa-telemetry"] .kpi-num {
+  font-family: var(--mono-display);
+  font-weight: 700;
+}

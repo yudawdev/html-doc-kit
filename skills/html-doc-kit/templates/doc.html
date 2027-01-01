@@ -4,7 +4,7 @@ summary: Two-column editorial technical document shell (max-width 1180px, sticky
 best_for: Technical specs, RFCs, postmortems, architecture walkthroughs, runbooks
 -->
 <!DOCTYPE html>
-<html lang="{{lang}}" data-theme="{{initial_theme}}" data-accent="{{accent}}" data-theme-key="{{theme_key}}" data-theme-preset="{{theme_preset}}" data-default-mode="{{default_mode}}"{{no_toc_attr}}>
+<html lang="{{lang}}" data-theme="{{initial_theme}}" data-accent="{{accent}}" data-theme-key="{{theme_key}}" data-theme-preset="{{theme_preset}}" data-default-mode="{{default_mode}}" data-layout="{{doc_layout}}" data-layout-auto="{{doc_layout_auto}}"{{no_toc_attr}}>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,33 +14,35 @@ best_for: Technical specs, RFCs, postmortems, architecture walkthroughs, runbook
 <meta property="og:description" content="{{meta_description}}" />
 <meta property="og:type" content="article" />
 <title>{{title}}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c1210'/%3E%3Cpath d='M8 9.5h16V12H8zm0 5.5h11v2.5H8zm0 5.5h13V23H8z' fill='%236ee7c8'/%3E%3C/svg%3E" />
 <script>(function(){var r=document.documentElement;r.classList.add("js-ready");var k=r.getAttribute("data-theme-key")||"html_doc_theme",t=null;try{t=localStorage.getItem(k)}catch(e){}if(t!=="dark"&&t!=="light"){var d=r.getAttribute("data-default-mode");t=(d==="dark"||d==="light")?d:(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}r.setAttribute("data-theme",t)})();</script>
 <style>
 {{css}}
 .tpl-doc-top {
   position: sticky;
   top: 0;
-  z-index: 20;
-  height: 52px;
+  z-index: 40;
+  height: 48px;
   background: var(--topbar-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid transparent;
 }
 .tpl-doc-progress {
   position: absolute;
   left: 0;
-  bottom: -1px;
-  height: 2px;
+  bottom: 0;
+  height: 1.5px;
   width: 0%;
   background: var(--accent);
+  opacity: 0.7;
   transition: width 0.1s linear;
 }
 .tpl-doc-top-in {
-  max-width: 1180px;
+  max-width: 1140px;
   height: 100%;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 28px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -49,6 +51,16 @@ best_for: Technical specs, RFCs, postmortems, architecture walkthroughs, runbook
 .tpl-doc-top-in [data-theme-toggle] {
   white-space: nowrap;
   flex-shrink: 0;
+  border-color: var(--line);
+  background: transparent;
+  box-shadow: none;
+  font-size: 11.5px;
+  padding: 4px 10px;
+  height: 29px;
+}
+.tpl-doc-top-in [data-theme-toggle]:hover {
+  background: var(--surface);
+  border-color: var(--line-strong);
 }
 .tpl-doc-actions {
   display: flex;
@@ -57,11 +69,12 @@ best_for: Technical specs, RFCs, postmortems, architecture walkthroughs, runbook
   flex-shrink: 0;
 }
 .tpl-doc-brand {
-  font-family: var(--sans);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--ink2);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ink3);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -69,19 +82,19 @@ best_for: Technical specs, RFCs, postmortems, architecture walkthroughs, runbook
   flex: 1;
 }
 .tpl-doc-layout {
-  max-width: 1180px;
+  max-width: 1140px;
   margin: 0 auto;
-  padding: 32px 24px 96px;
+  padding: 36px 28px 108px;
   display: grid;
-  grid-template-columns: 216px minmax(0, 1fr);
-  gap: 44px;
+  grid-template-columns: 152px minmax(0, 1fr);
+  gap: 56px;
   align-items: start;
 }
 html[data-no-toc="true"] .tpl-doc-aside {
-  display: none;
+  display: none !important;
 }
 html[data-no-toc="true"] .tpl-doc-layout {
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) !important;
 }
 html[data-no-toc="true"] .tpl-doc-main {
   margin: 0 auto;
@@ -89,55 +102,74 @@ html[data-no-toc="true"] .tpl-doc-main {
 }
 .tpl-doc-aside {
   position: sticky;
-  top: 76px;
-  padding: 4px 0;
+  top: 84px;
+  padding: 6px 0;
 }
 .tpl-doc-aside-hd {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 9.5px;
   font-weight: 600;
   color: var(--ink3);
-  letter-spacing: 0.08em;
+  opacity: 0.72;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
-  margin-bottom: 10px;
-  padding-left: 12px;
+  margin-bottom: 12px;
+  padding-left: 0;
 }
 .tpl-doc-toc {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  border-left: 1px solid var(--line);
+  gap: 3px;
+  border-left: none;
+}
+.toc-glide {
+  position: absolute;
+  left: -10px;
+  top: 0;
+  width: 2px;
+  height: 16px;
+  background: var(--accent);
+  border-radius: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s ease;
+}
+.tpl-doc-toc.has-toc-glide .toc-glide {
+  opacity: 1;
 }
 .tpl-doc-toc-link {
+  position: relative;
   text-decoration: none;
   color: var(--ink3);
-  font-size: 13px;
-  padding: 6px 8px 6px 12px;
-  margin-left: -1px;
-  border-left: 2px solid transparent;
+  font-size: 12.5px;
+  padding: 5px 4px 5px 0;
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  line-height: 1.4;
-  transition: color 0.15s ease-out, border-color 0.15s ease-out;
+  gap: 7px;
+  line-height: 1.42;
+  transition: color 0.15s ease-out;
 }
 .tpl-doc-toc-link:hover {
   color: var(--ink);
-  border-left-color: var(--line-strong);
 }
 .tpl-doc-toc-link.is-active {
   color: var(--ink);
-  border-left-color: var(--accent);
   font-weight: 600;
 }
 .toc-num {
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--ink3);
+  opacity: 0.65;
   flex-shrink: 0;
 }
 .tpl-doc-toc-link.is-active .toc-num {
-  color: var(--accent);
+  color: var(--accent-ink);
+  opacity: 1;
 }
 .toc-text {
   overflow: hidden;
@@ -145,7 +177,14 @@ html[data-no-toc="true"] .tpl-doc-main {
   white-space: nowrap;
 }
 .tpl-doc-main {
+  position: relative;
   max-width: 860px;
+  width: 100%;
+  background: var(--sheet-bg, transparent);
+  border: var(--sheet-border, none);
+  border-radius: var(--sheet-radius, 0);
+  padding: var(--sheet-pad, 0);
+  box-shadow: var(--sheet-shadow, none);
 }
 .tpl-doc-main section[id] {
   scroll-margin-top: 72px;
@@ -154,13 +193,74 @@ html[data-no-toc="true"] .tpl-doc-main {
 .tpl-doc-main > .nav-pills[data-auto-toc] {
   display: none;
 }
+
+/* Distinct desktop editorial skeletons (Monograph Spread / Architectural Plate / Artifact Slip) */
+@media (min-width: 961px) {
+  html[data-layout="monograph"] .tpl-doc-layout,
+  html[data-layout="poster"] .tpl-doc-layout,
+  html[data-layout="slip"] .tpl-doc-layout {
+    max-width: 1040px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding-top: 22px;
+  }
+  html[data-layout="monograph"] .tpl-doc-aside,
+  html[data-layout="poster"] .tpl-doc-aside,
+  html[data-layout="slip"] .tpl-doc-aside {
+    position: static;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  html[data-layout="monograph"] .tpl-doc-aside-hd,
+  html[data-layout="poster"] .tpl-doc-aside-hd,
+  html[data-layout="slip"] .tpl-doc-aside-hd { margin-bottom: 0; }
+  html[data-layout="monograph"] .tpl-doc-toc,
+  html[data-layout="poster"] .tpl-doc-toc,
+  html[data-layout="slip"] .tpl-doc-toc { flex-direction: row; flex-wrap: wrap; gap: 4px 18px; }
+  html[data-layout="monograph"] .toc-glide,
+  html[data-layout="poster"] .toc-glide,
+  html[data-layout="slip"] .toc-glide { display: none; }
+
+  /* 1. Literary Monograph Book Ribbon */
+  html[data-layout="monograph"] .tpl-doc-aside { max-width: 960px; padding: 0 2px 10px; border-bottom: 1px solid var(--line); }
+  html[data-layout="monograph"] .tpl-doc-toc-link { padding: 4px 0; border-bottom: 1.5px solid transparent; }
+  html[data-layout="monograph"] .tpl-doc-toc-link.is-active { border-bottom-color: var(--accent); }
+  html[data-layout="monograph"] .tpl-doc-main { max-width: 960px; margin: 0 auto; }
+
+  /* 2. Architectural Specification Plate */
+  html[data-layout="poster"] .tpl-doc-layout { gap: 12px; }
+  html[data-layout="poster"] .tpl-doc-aside { max-width: 980px; padding: 7px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: min(var(--radius), 4px); }
+  html[data-layout="poster"] .tpl-doc-toc-link { font-family: var(--mono); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 9px; border-radius: min(var(--radius), 3px); }
+  html[data-layout="poster"] .tpl-doc-toc-link.is-active { background: var(--subtle); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  html[data-layout="poster"] .tpl-doc-main { max-width: 980px; margin: 0 auto; }
+
+  /* 3. Centered Narrow Artifact Slip */
+  html[data-layout="slip"] .tpl-doc-layout { max-width: 880px; gap: 14px; }
+  html[data-layout="slip"] .tpl-doc-aside { max-width: 740px; padding: 2px 0 8px; border-bottom: 1px dashed var(--line-strong); }
+  html[data-layout="slip"][data-theme-preset="phosphor-crt"] .tpl-doc-aside,
+  html[data-layout="slip"][data-theme-preset="phosphor-crt"] .tpl-doc-main { max-width: 820px; margin: 0 auto; }
+  html[data-layout="slip"] .tpl-doc-toc-link { font-family: var(--mono); font-size: 11px; padding: 2px 7px; border-radius: min(var(--radius), 3px); }
+  html[data-layout="slip"] .tpl-doc-toc-link.is-active { background: var(--accent-soft); color: var(--accent-ink); }
+}
+
 @media (max-width: 960px) {
-  .tpl-doc-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 20px 18px 72px; }
-  .tpl-doc-aside { position: static; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-  .tpl-doc-aside-hd { padding-left: 0; }
-  .tpl-doc-toc { flex-direction: row; flex-wrap: wrap; border-left: none; gap: 6px; }
-  .tpl-doc-toc-link { border-left: none; margin-left: 0; padding: 4px 10px; border-radius: 999px; background: var(--subtle); font-size: 12px; }
-  .tpl-doc-toc-link.is-active { background: var(--accent-soft); color: var(--accent-ink); }
+  .tpl-doc-layout { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 16px 16px 76px; }
+  .tpl-doc-top-in { padding: 0 16px; }
+  .tpl-doc-aside { position: static; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .tpl-doc-toc { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+  .toc-glide { display: none; }
+  .tpl-doc-toc-link { padding: 4px 10px; border-radius: 999px; background: var(--subtle); font-size: 12px; }
+  .tpl-doc-toc-link.is-active { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+}
+@media (max-width: 680px) {
+  .tpl-doc-main {
+    padding: var(--sheet-pad-mobile, var(--sheet-pad, 0));
+  }
 }
 {{theme_css}}
 </style>

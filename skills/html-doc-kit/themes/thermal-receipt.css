@@ -1,0 +1,159 @@
+/*
+@theme thermal-receipt
+@summary Continuous tactile receipt paper slip on warm kraft desk, top & bottom serrated cut edges, Space Mono & DM Sans ledger precision (Postalco x Boutique Roaster)
+@default_mode light
+@fonts dm-sans-regular, dm-sans-semibold, space-mono-regular, space-mono-bold
+@best_for Build logs, cost breakdowns, changelogs, release receipts, audit ledgers
+*/
+
+[data-theme-preset="thermal-receipt"] {
+  --bg: #e4dfd4;
+  --surface: #fffdf9;
+  --subtle: #f3efe6;
+  --ink: #1a1917;
+  --ink2: #45423c;
+  --ink3: #6b665d;
+  --line: rgba(26, 25, 23, 0.14);
+  --line-strong: rgba(26, 25, 23, 0.42);
+  --topbar-bg: rgba(228, 223, 212, 0.88);
+
+  --sheet-bg: var(--surface);
+  --sheet-border: none;
+  --sheet-radius: 0px;
+  --sheet-pad: 52px 50px;
+  --sheet-pad-mobile: 30px 20px;
+  --sheet-shadow: 0 2px 6px rgba(26, 25, 23, 0.04), 0 18px 44px rgba(26, 25, 23, 0.07);
+
+  --accent: #b84318;
+  --accent-fg: #fffdf9;
+  --accent-soft: rgba(184, 67, 24, 0.085);
+  --accent-ink: #94320e;
+
+  --green: #1f6147;
+  --amber: #945210;
+  --red: #b84318;
+  --blue: #274a78;
+
+  --wf-blue: #262421;
+  --wf-green: #4a463f;
+  --wf-amber: #69635a;
+  --wf-red: #b84318;
+
+  --chart-1: #1a1917;
+  --chart-2: #4a463f;
+  --chart-3: #6b665d;
+  --chart-4: #b84318;
+
+  --card-shine: none;
+  --shadow: none;
+  --shadow-hover: none;
+  --radius: 0px;
+}
+
+[data-theme-preset="thermal-receipt"][data-theme="dark"] {
+  --bg: #0c0c0b;
+  --surface: #151513;
+  --subtle: #1e1f1c;
+  --ink: #efece4;
+  --ink2: #c2beb3;
+  --ink3: #969287;
+  --line: rgba(239, 236, 228, 0.13);
+  --line-strong: rgba(239, 236, 228, 0.36);
+  --topbar-bg: rgba(12, 12, 11, 0.88);
+
+  --sheet-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+
+  --accent: #f08c4b;
+  --accent-fg: #141311;
+  --accent-soft: rgba(240, 140, 75, 0.14);
+  --accent-ink: #f7ad7d;
+
+  --green: #5ec499;
+  --amber: #eab354;
+  --red: #f08c4b;
+  --blue: #7eb0e8;
+
+  --wf-blue: #dedad0;
+  --wf-green: #b5b0a4;
+  --wf-amber: #918d82;
+  --wf-red: #f08c4b;
+
+  --chart-1: #efece4;
+  --chart-2: #b5b0a4;
+  --chart-3: #8c887d;
+  --chart-4: #f08c4b;
+}
+
+[data-theme-preset="thermal-receipt"] .tpl-doc-main {
+  max-width: 760px;
+  border-left: 1px solid rgba(26, 25, 23, 0.06);
+  border-right: 1px solid rgba(26, 25, 23, 0.06);
+}
+
+/* Delicate serrated paper cut edges at the top & bottom of the entire receipt sheet */
+[data-theme-preset="thermal-receipt"] .tpl-doc-main::before {
+  content: "";
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  background:
+    linear-gradient(135deg, var(--bg) 3.5px, transparent 0) 0 0 / 7px 7px repeat-x,
+    linear-gradient(225deg, var(--bg) 3.5px, transparent 0) 0 0 / 7px 7px repeat-x;
+  pointer-events: none;
+}
+[data-theme-preset="thermal-receipt"] .tpl-doc-main::after {
+  content: "";
+  display: block;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  background:
+    linear-gradient(45deg, var(--bg) 3.5px, transparent 0) 0 0 / 7px 7px repeat-x,
+    linear-gradient(315deg, var(--bg) 3.5px, transparent 0) 0 0 / 7px 7px repeat-x;
+  pointer-events: none;
+}
+
+[data-theme-preset="thermal-receipt"] .hero {
+  border-bottom: 1px dashed var(--line-strong);
+  padding: 0 0 28px;
+}
+[data-theme-preset="thermal-receipt"] .eyebrow {
+  font-family: var(--mono-display);
+  color: var(--ink3);
+  letter-spacing: 0.14em;
+}
+[data-theme-preset="thermal-receipt"] .hero h1 {
+  font-family: var(--mono-display);
+  font-weight: 700;
+  font-size: clamp(25px, 3.2vw, 35px);
+  letter-spacing: -0.028em;
+  line-height: 1.2;
+}
+[data-theme-preset="thermal-receipt"] .hero h1 em {
+  font-family: var(--mono-display);
+  font-style: normal;
+  color: var(--accent-ink);
+  -webkit-text-fill-color: var(--accent-ink);
+}
+
+[data-theme-preset="thermal-receipt"] .sec-hd {
+  border-bottom: 1px dashed var(--line-strong);
+}
+[data-theme-preset="thermal-receipt"] .sec-hd h2 {
+  font-family: var(--mono-display);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+[data-theme-preset="thermal-receipt"] .kpi-num {
+  font-family: var(--mono-display);
+  font-weight: 700;
+}
+[data-theme-preset="thermal-receipt"] .ed-row {
+  border-bottom-style: dashed;
+}

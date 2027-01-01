@@ -1,0 +1,184 @@
+<!--
+title: Presentations Without PowerPoint
+short_title: STUDIO SLIDE DECK · EDITION 04
+template: deck
+theme: swiss-grid
+accent: cobalt
+lang: en
+eyebrow: STUDIO KEYNOTE · EDITION N° 04
+-->
+<section id="s1" data-toc-title="Cover">
+  <header class="hero hero-split">
+    <div class="hero-lead">
+      <span class="eyebrow">STUDIO KEYNOTE · EDITION N° 04</span>
+      <h1>Presentations Without <em>PowerPoint</em>.</h1>
+    </div>
+    <div class="hero-side">
+      <p class="subtitle">Compile plain Markdown or semantic HTML into a 16:10 offline magazine deck—press → or Space to advance, G for storyboard grid, or T to switch paper.</p>
+      <div class="ed-colophon">
+        <span class="ed-colophon-item"><strong>6</strong> Interactive slides</span>
+        <span class="ed-colophon-item"><strong>13</strong> Studio materials</span>
+        <span class="ed-colophon-item"><strong>G</strong> Storyboard overview</span>
+        <span class="ed-colophon-item"><strong>0</strong> External CDN links</span>
+      </div>
+    </div>
+  </header>
+  <aside class="slide-notes">Welcome to Edition 04. Press T at any moment to morph this entire slide deck from Swiss Braun poster card to Kyoto Washi paper or Obsidian Darkroom.</aside>
+</section>
+
+<section id="s2" data-toc-title="Why HTML Decks">
+  <div class="sec-hd"><h2><span class="sec-num">02</span>Why static slide decks age poorly</h2><span class="sec-note">Three structural failure modes</span></div>
+  <div class="ed-poster">
+    <div class="ed-cell ed-span-4">
+      <div>
+        <div class="ed-cell-kicker"><span>01 · FONT DRIFT</span><span>BROKEN LAYOUTS</span></div>
+        <h3 class="ed-cell-title">Missing fonts wreck line breaks on the projector</h3>
+        <p class="ed-cell-body">Inlining subsetted SIL-OFL WOFF2 faces inside one HTML file guarantees identical kerning on every laptop offline.</p>
+      </div>
+      <div class="ed-cell-foot"><span>Typography</span><strong>Self-contained WOFF2</strong></div>
+    </div>
+    <div class="ed-cell ed-span-4">
+      <div>
+        <div class="ed-cell-kicker"><span>02 · DEAD SCREENSHOTS</span><span>FROZEN NUMBERS</span></div>
+        <h3 class="ed-cell-title">Screenshots cannot answer live audience questions</h3>
+        <p class="ed-cell-body">Embed real parameter dials and cost calculators right on the slide so stakeholders can test assumptions live.</p>
+      </div>
+      <div class="ed-cell-foot"><span>Interaction</span><strong>Playable on stage</strong></div>
+    </div>
+    <div class="ed-cell ed-span-4">
+      <div>
+        <div class="ed-cell-kicker"><span>03 · BINARY BLOBS</span><span>UNREVIEWABLE</span></div>
+        <h3 class="ed-cell-title">Binary .pptx files hide edits from Git review</h3>
+        <p class="ed-cell-body">Plain 50-line Markdown slide sources diff cleanly in pull requests and pass automated 4-viewport QA in CI.</p>
+      </div>
+      <div class="ed-cell-foot"><span>Source</span><strong>50-line Markdown</strong></div>
+    </div>
+  </div>
+  <aside class="slide-notes">Notice how all three cells share crisp 1px architectural hairlines rather than floating drop-shadow boxes.</aside>
+</section>
+
+<section id="s3" data-toc-title="Token Ledger">
+  <div class="sec-hd"><h2><span class="sec-num">03</span>Live token-cost ledger right inside a slide</h2><span class="sec-note">Click modes to roll numbers on stage</span></div>
+  <div class="receipt-ledger" data-ledger data-ledger-currency="$">
+    <div class="ledger-modes" data-ledger-modes>
+      <button class="ledger-mode-btn active" type="button" data-ledger-mult="1" data-ledger-discount="0" data-ledger-note="Total · 1 deck compiled without cache">1x Single Deck</button>
+      <button class="ledger-mode-btn" type="button" data-ledger-mult="40" data-ledger-discount="0" data-ledger-note="Total · 40 engineering reviews (uncached)">40x Quarterly Decks</button>
+      <button class="ledger-mode-btn" type="button" data-ledger-mult="40" data-ledger-discount="0.76" data-ledger-note="Total · 40 decks with --catalog slice + Markdown">40x Sliced + Cached</button>
+    </div>
+    <div class="ledger-items">
+      <div class="ledger-line" data-ledger-base="0.018" data-ledger-cacheable="true">
+        <span class="ledger-item-name">01 · Genre-Sliced Skill &amp; Snippet Context <small>2.4k input tok</small></span>
+        <span class="ledger-dots" aria-hidden="true"></span>
+        <span class="ledger-amt">$0.018</span>
+      </div>
+      <div class="ledger-line" data-ledger-base="0.014" data-ledger-cacheable="true">
+        <span class="ledger-item-name">02 · Zero-Retry Lint &amp; Schema Prefix <small>cached contract</small></span>
+        <span class="ledger-dots" aria-hidden="true"></span>
+        <span class="ledger-amt">$0.014</span>
+      </div>
+      <div class="ledger-line" data-ledger-base="0.009">
+        <span class="ledger-item-name">03 · Compact Markdown Slide Synthesis <small>~540 output tok</small></span>
+        <span class="ledger-dots" aria-hidden="true"></span>
+        <span class="ledger-amt">$0.009</span>
+      </div>
+    </div>
+    <div class="ledger-total-row">
+      <span class="ledger-total-lbl" data-ledger-note-out>Total · 1 deck compiled without cache</span>
+      <strong class="ledger-total-val" data-ledger-total>$0.041</strong>
+    </div>
+  </div>
+  <aside class="slide-notes">Click '40x Sliced + Cached' live during a review to show how progressive context slicing cuts quarterly generation spend by 59%.</aside>
+</section>
+
+<section id="s4" data-toc-title="Latency Dial">
+  <div class="sec-hd"><h2><span class="sec-num">04</span>Interactive LLM generation latency simulator</h2><span class="sec-note">Drag detents · test 12 s interactive ceiling</span></div>
+  <div class="tactile-dial" data-dial>
+    <div class="dial-controls">
+      <div class="dial-group" data-dial-values="1,2,3" data-dial-labels="Markdown (540 tok),HTML Frag (1.3k tok),Raw CSS+JS (8.5k tok)">
+        <div class="dial-hd"><span class="dial-lbl">Authoring Format</span><strong class="dial-cur" data-dial-cur>Markdown (540 tok)</strong></div>
+        <input class="dial-slider" type="range" min="0" max="2" step="1" value="0" aria-label="Authoring Format" />
+        <div class="dial-stops"><span>Markdown</span><span>Frag HTML</span><span>Raw HTML</span></div>
+      </div>
+      <div class="dial-group" data-dial-values="0,1,2" data-dial-labels="0 Retries (--strict),1 Fix Turn,2 Fix Turns">
+        <div class="dial-hd"><span class="dial-lbl">Repair Turns</span><strong class="dial-cur" data-dial-cur>0 Retries (--strict)</strong></div>
+        <input class="dial-slider" type="range" min="0" max="2" step="1" value="0" aria-label="Repair Turns" />
+        <div class="dial-stops"><span>0-Shot</span><span>1 Retry</span><span>2 Retries</span></div>
+      </div>
+    </div>
+    <div class="dial-readouts">
+      <div class="dial-gauge" data-dial-primary="true" data-dial-unit="s" data-dial-max="65" data-dial-warn="15" data-dial-table='[[4.2,9.1,14.4],[8.6,17.8,27.5],[38.0,52.0,64.0]]'>
+        <div class="dial-gauge-hd"><span>Wall-Clock Generation Time (15 s budget)</span><strong data-dial-out>4.2 s</strong></div>
+        <div class="dial-gauge-track"><span class="dial-gauge-fill" data-dial-bar></span></div>
+      </div>
+      <div class="dial-gauge" data-dial-unit="tok" data-dial-max="24000" data-dial-warn="8000" data-dial-table='[[2940,6100,9400],[3980,8200,12600],[11500,17800,23900]]'>
+        <div class="dial-gauge-hd"><span>Cumulative Billed Tokens</span><strong data-dial-out>2,940 tok</strong></div>
+        <div class="dial-gauge-track"><span class="dial-gauge-fill" data-dial-bar></span></div>
+      </div>
+      <div class="dial-status" data-dial-status data-msg-ok="FAST INTERACTIVE LOOP · SUB-15 SECOND DELIVERY" data-msg-warn="STREAMING BOTTLENECK · SWITCH TO MARKDOWN OR --GENRE SLICE"></div>
+    </div>
+  </div>
+  <aside class="slide-notes">Crank Authoring Format to 'Raw HTML' to visualize why raw CSS/JS generation stalls interactive coding agents for 40–60 seconds.</aside>
+</section>
+
+<section id="s5" data-toc-title="Pipeline">
+  <div class="sec-hd"><h2><span class="sec-num">05</span>Four-pass deterministic deck compiler</h2><span class="sec-note">Python 3.9+ stdlib · 6 ms build</span></div>
+  <div class="flow-row">
+    <div class="flow-node">
+      <span class="flow-step">PASS 01</span>
+      <div class="flow-title">Markdown / Frag Parse</div>
+      <p class="flow-desc">Expands headings into 16:10 slides and fenced blocks into tactile widgets.</p>
+    </div>
+    <div class="flow-arrow" aria-hidden="true">→</div>
+    <div class="flow-node highlight">
+      <span class="flow-step">PASS 02</span>
+      <div class="flow-title">14-Rule Anti-Slop Lint</div>
+      <p class="flow-desc">Enforces 150-unit slide density so no slide ever turns into a wall of text.</p>
+    </div>
+    <div class="flow-arrow" aria-hidden="true">→</div>
+    <div class="flow-node">
+      <span class="flow-step">PASS 03</span>
+      <div class="flow-title">Font &amp; JS Tree-Shake</div>
+      <p class="flow-desc">Inlines only the theme's WOFF2 faces and active interactive modules.</p>
+    </div>
+    <div class="flow-arrow" aria-hidden="true">→</div>
+    <div class="flow-node">
+      <span class="flow-step">PASS 04</span>
+      <div class="flow-title">Per-Slide Viewport QA</div>
+      <p class="flow-desc">Steps every slide at 1440 px &amp; 390 px to guarantee 0 px horizontal clipping.</p>
+    </div>
+  </div>
+</section>
+
+<section id="s6" data-toc-title="Quickstart">
+  <div class="sec-hd"><h2><span class="sec-num">06</span>Author a keynote deck in 20 seconds</h2><span class="sec-note">Markdown, HTML, or keyboard shortcuts</span></div>
+  <div class="tabs-box tabs-line" data-tabs>
+    <div class="tab-bar">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" type="button" data-tab="md">01 · Markdown Deck (.md)</button>
+        <button class="tab-btn" type="button" data-tab="cli">02 · HTML Fragment (.frag.html)</button>
+        <button class="tab-btn" type="button" data-tab="keys">03 · Stage Shortcuts</button>
+      </div>
+    </div>
+    <div class="tab-panel active" data-panel="md">
+      <p>Scaffold a 3-slide Markdown presentation and compile into an offline single-file HTML deck:</p>
+      <div class="code-box mt-14" data-lang="bash"><pre class="code-wrap">python3 scripts/build_page.py --init talk.md --genre deck
+python3 scripts/build_page.py --in talk.md --out talk.html --theme swiss-grid --strict</pre></div>
+    </div>
+    <div class="tab-panel" data-panel="cli">
+      <p>Add <code>--theme-switcher</code> so you or your audience can flip between all 13 paper &amp; darkroom materials live:</p>
+      <div class="code-box mt-14" data-lang="bash"><pre class="code-wrap">python3 scripts/build_page.py --init talk.frag.html --genre deck
+python3 scripts/build_page.py --in talk.frag.html --out talk.html --theme-switcher --strict --qa</pre></div>
+    </div>
+    <div class="tab-panel" data-panel="keys">
+      <div class="table-wrap matrix">
+        <table>
+          <thead><tr><th>Key</th><th>Stage Action</th><th>Export / Handout</th></tr></thead>
+          <tbody>
+            <tr><td><code>←</code> <code>→</code> <code>Space</code> <code>1–9</code></td><td>Step or jump directly to slide N°</td><td>Swipe left/right on mobile touchscreens</td></tr>
+            <tr><td><code>G</code> / <code>N</code> / <code>T</code> / <code>F</code></td><td>Storyboard Grid / Presenter Notes / Theme / Fullscreen</td><td><code>Cmd+P</code> prints clean multi-page PDF handout</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>

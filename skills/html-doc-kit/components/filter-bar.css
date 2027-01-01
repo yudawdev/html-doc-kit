@@ -22,11 +22,29 @@
   padding-bottom: 2px;
 }
 .preset-bar {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
   flex-wrap: wrap;
   flex: 1 1 auto;
+}
+.preset-ink-glide {
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  height: 2px;
+  width: 0;
+  background: var(--accent);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.16s ease;
+}
+.preset-bar.has-glide .preset-ink-glide {
+  opacity: 1;
 }
 .preset-btn {
   border: none;
@@ -51,6 +69,9 @@
 .preset-btn.active {
   color: var(--ink);
   border-bottom-color: var(--accent);
+}
+.preset-bar.has-glide .preset-btn.active {
+  border-bottom-color: transparent;
 }
 .preset-btn:focus-visible,
 .facet-chip:focus-visible,

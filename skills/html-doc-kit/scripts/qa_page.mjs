@@ -242,20 +242,21 @@ try {
   }
   await collectContrastIssues(dPage, 'desktop-light', errors, warnings);
 
-  // Interactive integrity check: click every preset/facet/tab/inspector/waterfall button, verify no button loses its label, and check hidden tab/details overflow
+  // Interactive integrity check: click every preset/facet/tab/inspector/waterfall/deck-tick button, verify no button loses its label, and check hidden tab/slide/details overflow
   const interactiveErrors = await dPage.evaluate(() => {
     const errs = [];
-    const controls = Array.from(document.querySelectorAll('[data-preset], [data-facet-value], [data-tab], .inspector-btn[data-step], .wf-row'));
+    const controls = Array.from(document.querySelectorAll('[data-preset], [data-facet-value], [data-tab], [data-deck-tick], .inspector-btn[data-step], .wf-row'));
     const before = controls.map((el) => ({ el, text: (el.textContent || '').trim() }));
     for (const item of before) {
       if (!item.text) errs.push(`Control has empty label before click: ${item.el.outerHTML.slice(0, 80)}`);
     }
     for (const item of before) {
       item.el.click();
-      if (item.el.hasAttribute('data-tab')) {
+      if (item.el.hasAttribute('data-tab') || item.el.hasAttribute('data-deck-tick')) {
         const ov = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
         if (ov > 2) {
-          errs.push(`Desktop tab "${item.text}" horizontal overflow: +${ov}px`);
+          const kind = item.el.hasAttribute('data-deck-tick') ? 'slide' : 'tab';
+          errs.push(`Desktop ${kind} "${item.text}" horizontal overflow: +${ov}px`);
         }
       }
       for (const chk of before) {
@@ -275,7 +276,9 @@ try {
       }
       if (!wasOpen) det.open = false;
     });
-    // Reset to first preset/facet/tab/inspector so screenshots capture clean default state
+    // Reset to first preset/facet/tab/inspector/slide so screenshots capture clean default state
+    const firstDeckTick = document.querySelector('[data-deck-tick="0"]');
+    if (firstDeckTick) firstDeckTick.click();
     const firstPreset = document.querySelector('[data-preset="all"]');
     if (firstPreset) firstPreset.click();
     document.querySelectorAll('[data-facet-group]').forEach((g) => {
@@ -320,19 +323,30 @@ try {
     buf: await dPage.screenshot({ type: 'png' }),
   });
 
-  // Mid scroll 45%
-  await dPage.evaluate(() => {
+  // Mid scroll 45% (or Mid Slide for deck template)
+  const midLabel = await dPage.evaluate(() => {
+    const ticks = Array.from(document.querySelectorAll('[data-deck-tick]'));
+    if (ticks.length > 1) {
+      const midIdx = Math.floor(ticks.length / 2);
+      ticks[midIdx].click();
+      return `Mid Slide ${midIdx + 1}/${ticks.length}`;
+    }
     const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     window.scrollTo(0, Math.round(maxScroll * 0.45));
+    return null;
   });
   await dPage.waitForTimeout(220);
   frames.push({
-    label: `2. Desktop Light · Mid Scroll 45% (pageH ${lightMetrics.scrollHeight}px)`,
+    label: midLabel ? `2. Desktop Light · ${midLabel}` : `2. Desktop Light · Mid Scroll 45% (pageH ${lightMetrics.scrollHeight}px)`,
     buf: await dPage.screenshot({ type: 'png' }),
   });
 
   // Switch to Dark via toggle button (or fallback attribute)
-  await dPage.evaluate(() => window.scrollTo(0, 0));
+  await dPage.evaluate(() => {
+    const t0 = document.querySelector('[data-deck-tick="0"]');
+    if (t0) t0.click();
+    window.scrollTo(0, 0);
+  });
   const toggleBtn = await dPage.$('[data-theme-toggle]');
   if (toggleBtn) {
     await toggleBtn.click();
@@ -353,7 +367,7 @@ try {
     buf: await dPage.screenshot({ type: 'png' }),
   });
 
-  // 2. Mobile 390px Light & Dark overflow + hidden panel overflow
+  // 2. Mobile 390px Light & Dark overflow + hidden panel/slide overflow
   const mCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
   const mPage = await mCtx.newPage();
   mPage.on('pageerror', (e) => errors.push(`mobile pageerror: ${e.message}`));
@@ -372,6 +386,13 @@ try {
   }
   const mobileHiddenOverflow = await mPage.evaluate(() => {
     const errs = [];
+    const deckTicks = Array.from(document.querySelectorAll('[data-deck-tick]'));
+    deckTicks.forEach((tick, sIdx) => {
+      tick.click();
+      const ov = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+      if (ov > 2) errs.push(`Mobile 390px slide #${sIdx + 1} overflow: +${ov}px`);
+    });
+    if (deckTicks[0]) deckTicks[0].click();
     document.querySelectorAll('[data-tabs]').forEach((box, bIdx) => {
       const tabs = Array.from(box.querySelectorAll('[data-tab]'));
       tabs.forEach((btn) => {

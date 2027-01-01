@@ -1,39 +1,46 @@
 /*
 @theme blueprint-cad
-@summary Prussian blueprint navy with dual-scale millimeter CAD grid, crosshair registration marks, technical drafting typography (Aerospace CAD)
+@summary Architectural cyanotype drafting sheet, whisper-fine millimeter coordinate paper, Space Mono headings & crisp DM Sans technical prose
 @default_mode dark
+@fonts dm-sans-regular, dm-sans-semibold, space-mono-regular, space-mono-bold
 @best_for System architecture RFCs, network/protocol diagrams, infrastructure specs, engineering teardowns
 */
 
 [data-theme-preset="blueprint-cad"] {
-  --bg: #eef5ff;
-  --surface: rgba(255, 255, 255, 0.8);
-  --subtle: rgba(219, 234, 254, 0.65);
-  --ink: #0f2557;
-  --ink2: rgba(15, 37, 87, 0.78);
-  --ink3: rgba(29, 78, 216, 0.66);
-  --line: rgba(29, 78, 216, 0.28);
-  --line-strong: rgba(30, 64, 175, 0.78);
-  --topbar-bg: rgba(238, 245, 255, 0.88);
+  --bg: #dfe9f6;
+  --surface: #f7faff;
+  --subtle: #eaf1fb;
+  --ink: #0f2447;
+  --ink2: #2e456b;
+  --ink3: #536b91;
+  --line: rgba(24, 64, 138, 0.14);
+  --line-strong: rgba(24, 64, 138, 0.36);
+  --topbar-bg: rgba(223, 233, 246, 0.88);
+
+  --sheet-bg: var(--surface);
+  --sheet-border: 1px solid rgba(24, 64, 138, 0.26);
+  --sheet-radius: 0px;
+  --sheet-pad: 48px 52px;
+  --sheet-pad-mobile: 24px 18px;
+  --sheet-shadow: 0 14px 40px rgba(15, 36, 71, 0.06);
 
   --accent: #1d4ed8;
   --accent-fg: #ffffff;
-  --accent-soft: rgba(29, 78, 216, 0.1);
+  --accent-soft: rgba(29, 78, 216, 0.09);
   --accent-ink: #1e40af;
-  --hero-glow: transparent;
-  --hero-dot: transparent;
-  --hero-grad: none;
-  --grid-minor: rgba(29, 78, 216, 0.06);
-  --grid-major: rgba(29, 78, 216, 0.14);
 
-  --green: #047857;
-  --amber: #b45309;
+  --grid-minor: rgba(29, 78, 216, 0.035);
+  --grid-major: rgba(29, 78, 216, 0.075);
+
+  --green: #0f6e52;
+  --amber: #9c540c;
   --red: #b91c1c;
   --blue: #1d4ed8;
-  --chart-1: #1d4ed8;
-  --chart-2: #0284c7;
-  --chart-3: #b45309;
-  --chart-4: #047857;
+
+  --wf-blue: #1e3a6d;
+  --wf-green: #385585;
+  --wf-amber: #536b91;
+  --wf-red: #1d4ed8;
 
   --shadow: none;
   --shadow-hover: none;
@@ -42,35 +49,39 @@
 }
 
 [data-theme-preset="blueprint-cad"][data-theme="dark"] {
-  --bg: #081e3a;
-  --surface: rgba(11, 37, 69, 0.76);
-  --subtle: rgba(19, 58, 107, 0.68);
-  --ink: #f0f9ff;
-  --ink2: rgba(224, 242, 254, 0.8);
-  --ink3: rgba(147, 197, 253, 0.7);
-  --line: rgba(186, 230, 253, 0.32);
-  --line-strong: rgba(224, 242, 254, 0.78);
-  --topbar-bg: rgba(8, 30, 58, 0.86);
+  --bg: #061324;
+  --surface: #0a1d36;
+  --subtle: #102847;
+  --ink: #eaf3ff;
+  --ink2: #b3c8e6;
+  --ink3: #7f9cc4;
+  --line: rgba(147, 197, 253, 0.14);
+  --line-strong: rgba(147, 197, 253, 0.36);
+  --topbar-bg: rgba(6, 19, 36, 0.88);
 
-  --accent: #38bdf8;
+  --sheet-border: 1px solid rgba(147, 197, 253, 0.28);
+  --sheet-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+
+  --accent: #56bdf8;
   --accent-fg: #051326;
-  --accent-soft: rgba(56, 189, 248, 0.16);
-  --accent-ink: #7dd3fc;
-  --grid-minor: rgba(125, 211, 252, 0.08);
-  --grid-major: rgba(125, 211, 252, 0.18);
+  --accent-soft: rgba(86, 189, 248, 0.14);
+  --accent-ink: #8cd4ff;
 
-  --green: #34d399;
-  --amber: #fcd34d;
-  --red: #f87171;
-  --blue: #60a5fa;
-  --chart-1: #38bdf8;
-  --chart-2: #fcd34d;
-  --chart-3: #6ee7b7;
-  --chart-4: #93c5fd;
+  --grid-minor: rgba(125, 211, 252, 0.032);
+  --grid-major: rgba(125, 211, 252, 0.075);
+
+  --green: #4fd1a5;
+  --amber: #f5c469;
+  --red: #f28b82;
+  --blue: #7ab8ff;
+
+  --wf-blue: #b8d0ee;
+  --wf-green: #93b3db;
+  --wf-amber: #7597c2;
+  --wf-red: #56bdf8;
 }
 
-[data-theme-preset="blueprint-cad"] body {
-  background-color: var(--bg);
+[data-theme-preset="blueprint-cad"] .tpl-doc-main {
   background-image:
     linear-gradient(var(--grid-major) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
@@ -80,71 +91,38 @@
 }
 
 [data-theme-preset="blueprint-cad"] .hero {
-  background: var(--surface);
-  border: 1.5px solid var(--line-strong);
-  border-radius: 0;
-  padding: 30px 32px 26px;
-  box-shadow: none;
+  border-bottom: 1px solid var(--line-strong);
+  padding: 0 0 30px;
 }
-@media (max-width: 640px) {
-  [data-theme-preset="blueprint-cad"] .hero { padding: 22px 20px 20px; }
-}
-[data-theme-preset="blueprint-cad"] .hero::before {
-  content: "+";
-  position: absolute;
-  top: 6px;
-  left: 9px;
-  right: auto;
-  height: auto;
-  background: none;
-  opacity: 1;
-  font-family: var(--mono);
-  font-size: 14px;
-  color: var(--accent);
-}
-[data-theme-preset="blueprint-cad"] .hero::after {
-  content: "+";
-  position: absolute;
-  bottom: 6px;
-  right: 9px;
-  font-family: var(--mono);
-  font-size: 14px;
-  color: var(--accent);
+[data-theme-preset="blueprint-cad"] .eyebrow {
+  font-family: var(--mono-display);
+  color: var(--accent-ink);
 }
 
-[data-theme-preset="blueprint-cad"] .hero h1,
-[data-theme-preset="blueprint-cad"] .sec-hd h2 {
-  font-family: var(--mono);
-  background: none;
-  -webkit-text-fill-color: var(--ink);
-  color: var(--ink);
+[data-theme-preset="blueprint-cad"] .hero h1 {
+  font-family: var(--mono-display);
+  font-size: clamp(25px, 3.2vw, 36px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
 }
 [data-theme-preset="blueprint-cad"] .hero h1 em {
+  font-family: var(--mono-display);
   font-style: normal;
-  color: var(--amber);
-  -webkit-text-fill-color: var(--amber);
+  color: var(--accent-ink);
+  -webkit-text-fill-color: var(--accent-ink);
 }
 
-[data-theme-preset="blueprint-cad"] .card,
-[data-theme-preset="blueprint-cad"] .chart-card,
-[data-theme-preset="blueprint-cad"] .callout,
-[data-theme-preset="blueprint-cad"] .tabs-box:not(.tabs-line),
-[data-theme-preset="blueprint-cad"] .table-wrap:not(.matrix),
-[data-theme-preset="blueprint-cad"] .catalog-item,
-[data-theme-preset="blueprint-cad"] .waterfall-box,
-[data-theme-preset="blueprint-cad"] .flow-node,
-[data-theme-preset="blueprint-cad"] .step-row,
-[data-theme-preset="blueprint-cad"] details.details-box {
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  box-shadow: none;
+[data-theme-preset="blueprint-cad"] .sec-hd h2,
+[data-theme-preset="blueprint-cad"] .kpi-num {
+  font-family: var(--mono-display);
 }
-[data-theme-preset="blueprint-cad"] .waterfall-box {
-  background: var(--surface);
-  padding: 20px 22px;
+[data-theme-preset="blueprint-cad"] .sec-hd h2 {
+  font-size: 18.5px;
+  letter-spacing: -0.02em;
 }
-@media (max-width: 900px) {
-  [data-theme-preset="blueprint-cad"] .waterfall-box { padding: 16px; }
+[data-theme-preset="blueprint-cad"] .sec-hd {
+  border-bottom: 1px solid var(--line-strong);
 }
 
 @media (min-width: 681px) {

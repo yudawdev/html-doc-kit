@@ -1,0 +1,78 @@
+<!--
+title: 90 Hz Spatial Audio & Shader Budget Notebook
+template: doc
+theme: liquid-glass
+accent: indigo
+lang: en
+layout: folio
+eyebrow: SPATIAL COMPUTING LAB · 11.1 MS FRAME BUDGET
+-->
+<header class="hero">
+<span class="eyebrow">SPATIAL COMPUTING LAB · 11.1 MS FRAME BUDGET</span>
+<h1>90 Hz Spatial Audio &amp; <em>Shader</em> Studio</h1>
+<p class="subtitle">Holding a stereoscopic headset locked at 90 Hz leaves 11.1 ms per frame—sweep ray bounces and foveated scale below to test reprojection headroom.</p>
+<div class="ed-colophon">
+<span class="ed-colophon-item"><strong>11.1 ms</strong> 90 Hz frame ceiling</span>
+<span class="ed-colophon-item"><strong>48 kHz</strong> Binaural HRTF</span>
+<span class="ed-colophon-item"><strong>Zero</strong> Dropped frames</span>
+</div>
+</header>
+
+<section id="s1" data-toc-title="Frame Budget">
+<div class="sec-hd"><h2><span class="sec-num">01</span>Interactive 90 Hz GPU &amp; acoustic ray simulator</h2><span class="sec-note">Drag detents · watch 11.1 ms ceiling</span></div>
+<div class="tactile-dial" data-dial>
+<div class="dial-controls">
+<div class="dial-group" data-dial-values="1,2,4,8" data-dial-suffix=" bounces">
+<div class="dial-hd"><span class="dial-lbl">Specular &amp; Acoustic Bounces</span><strong class="dial-cur" data-dial-cur>2 bounces</strong></div>
+<input class="dial-slider" type="range" min="0" max="3" step="1" value="1" aria-label="Specular and Acoustic Bounces" />
+<div class="dial-stops"><span>1x</span><span>2x</span><span>4x</span><span>8x</span></div>
+</div>
+<div class="dial-group" data-dial-values="75,100,140" data-dial-labels="75% Foveated,100% Native,140% Supersampled">
+<div class="dial-hd"><span class="dial-lbl">Eye-Tracked Render Scale</span><strong class="dial-cur" data-dial-cur>100% Native</strong></div>
+<input class="dial-slider" type="range" min="0" max="2" step="1" value="1" aria-label="Eye-Tracked Render Scale" />
+<div class="dial-stops"><span>75%</span><span>100%</span><span>140%</span></div>
+</div>
+</div>
+<div class="dial-readouts">
+<div class="dial-gauge" data-dial-primary="true" data-dial-unit="ms" data-dial-max="18" data-dial-warn="11.1" data-dial-table='[[5.2,6.8,9.4],[6.4,8.3,11.8],[8.1,10.6,14.9],[10.4,13.7,17.6]]'>
+<div class="dial-gauge-hd"><span>Total Stereo Frame Time (11.1 ms limit)</span><strong data-dial-out>8.3 ms</strong></div>
+<div class="dial-gauge-track"><span class="dial-gauge-fill" data-dial-bar></span></div>
+</div>
+<div class="dial-gauge" data-dial-unit="%" data-dial-max="100" data-dial-warn="85" data-dial-table='[[22,31,44],[34,48,66],[52,71,89],[76,92,99]]'>
+<div class="dial-gauge-hd"><span>Shader &amp; Convolution Occupancy</span><strong data-dial-out>48 %</strong></div>
+<div class="dial-gauge-track"><span class="dial-gauge-fill" data-dial-bar></span></div>
+</div>
+<div class="dial-gauge" data-dial-unit="ms" data-dial-max="8" data-dial-table='[[5.9,4.3,1.7],[4.7,2.8,0],[3.0,0.5,0],[0.7,0,0]]'>
+<div class="dial-gauge-hd"><span>Thermal Safety Margin</span><strong data-dial-out>2.8 ms</strong></div>
+<div class="dial-gauge-track"><span class="dial-gauge-fill" data-dial-bar></span></div>
+</div>
+<div class="dial-status" data-dial-status data-msg-ok="LOCKED 90 HZ · ZERO ASYNC REPROJECTION ARTIFACTS" data-msg-warn="DROPPED TO 45 HZ REPROJECTION · LOWER BOUNCES OR ENABLE FOVEATION"></div>
+</div>
+</div>
+</section>
+
+<section id="s2" data-toc-title="Optics &amp; Sound">
+<div class="sec-hd"><h2><span class="sec-num">02</span>Perceptual rules for translucent interfaces</h2><span class="sec-note">Optics + acoustics</span></div>
+<div class="ed-split">
+<div>
+<blockquote>Glass feels physical only when specular highlights move with head parallax and early audio reflections match room volume.</blockquote>
+</div>
+<div class="ed-col">
+<div class="ed-rows">
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">01</span><h3 class="ed-row-title">Single-pass dual-Kawase blur</h3><span class="ed-tag">0.6 ms GPU</span></div><div class="ed-row-body">Downsample background luminance by 4× before blurring; full-res Gaussian kernels blow mobile tile memory bandwidth.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">02</span><h3 class="ed-row-title">Split early reflections from late reverb</h3><span class="ed-tag">HRTF cue</span></div><div class="ed-row-body">Ray-cast only the first two wall bounces per frame; feed late diffuse tails from a static spherical harmonics probe.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">03</span><h3 class="ed-row-title">Luminance-adaptive border hairlines</h3><span class="ed-tag">Readability</span></div><div class="ed-row-body">Modulate rim alpha against backdrop luma so frosted panels never vanish against bright sunlit rooms.</div></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="s3" data-toc-title="WGSL Kernel">
+<div class="sec-hd"><h2><span class="sec-num">03</span>Foveated glass rim shader</h2><span class="sec-note">WebGPU / WGSL snippet</span></div>
+<details class="details-box"><summary>Inspect WGSL Fresnel rim &amp; luma-guard fragment stage</summary><div class="details-body"><div class="code-box" data-lang="wgsl"><pre class="code-wrap">@fragment
+fn fs_glass(@location(0) uv: vec2f, @location(1) view_dot_n: f32) -&gt; @location(0) vec4f {
+  let fresnel = pow(1.0 - clamp(view_dot_n, 0.0, 1.0), 3.0);
+  let rim = mix(0.08, 0.42, fresnel);
+  return vec4f(vec3f(0.94, 0.96, 1.0), rim);
+}</pre></div></div></details>
+</section>

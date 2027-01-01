@@ -1,0 +1,83 @@
+<!--
+title: Autonomous Refactor Cost Slip
+template: doc
+theme: thermal-receipt
+accent: emerald
+lang: en
+layout: slip
+eyebrow: BATCH // 0419 · VERIFIED SLIP
+-->
+<header class="hero">
+<span class="eyebrow">BATCH // 0419 · VERIFIED SLIP</span>
+<h1>Autonomous Refactor <em>Cost Slip</em></h1>
+<p class="subtitle">Itemized token, sandbox, and CI verification receipt for an end-to-end pull request—toggle scale or prompt-caching below.</p>
+<div class="ed-colophon">
+<span class="ed-colophon-item"><strong>REG #05</strong> Tokyo Studio</span>
+<span class="ed-colophon-item"><strong>4</strong> Verified passes</span>
+<span class="ed-colophon-item"><strong>90%</strong> Prefix cache hit</span>
+</div>
+</header>
+
+<section id="s1" data-toc-title="Itemized Slip">
+<div class="sec-hd"><h2><span class="sec-num">01</span>Interactive compute &amp; token ledger</h2><span class="sec-note">Flip scale or apply prefix cache</span></div>
+<div class="receipt-ledger" data-ledger data-ledger-currency="$">
+<div class="ledger-modes" data-ledger-modes>
+<button class="ledger-mode-btn active" type="button" data-ledger-mult="1" data-ledger-discount="0" data-ledger-note="Total due · 1x uncached pull request">1x Single PR</button>
+<button class="ledger-mode-btn" type="button" data-ledger-mult="100" data-ledger-discount="0" data-ledger-note="Total due · 100 PRs weekly sprint (uncached)">100x Sprint</button>
+<button class="ledger-mode-btn" type="button" data-ledger-mult="100" data-ledger-discount="0.72" data-ledger-note="Total due · 100 PRs with KV prefix caching">100x Cached</button>
+</div>
+<div class="ledger-items">
+<div class="ledger-line" data-ledger-base="0.140" data-ledger-cacheable="true">
+<span class="ledger-item-name">01 · Repo Context Read <small>112k input tok</small></span>
+<span class="ledger-dots" aria-hidden="true"></span>
+<span class="ledger-amt">$0.140</span>
+</div>
+<div class="ledger-line" data-ledger-base="0.065" data-ledger-cacheable="true">
+<span class="ledger-item-name">02 · Replay Across 3 Tool Turns <small>52k re-billed</small></span>
+<span class="ledger-dots" aria-hidden="true"></span>
+<span class="ledger-amt">$0.065</span>
+</div>
+<div class="ledger-line" data-ledger-base="0.048">
+<span class="ledger-item-name">03 · Patch Diff Synthesis <small>4.8k output tok</small></span>
+<span class="ledger-dots" aria-hidden="true"></span>
+<span class="ledger-amt">$0.048</span>
+</div>
+<div class="ledger-line" data-ledger-base="0.019">
+<span class="ledger-item-name">04 · Ephemeral Linux Sandbox <small>14.2 s4-vCPU</small></span>
+<span class="ledger-dots" aria-hidden="true"></span>
+<span class="ledger-amt">$0.019</span>
+</div>
+<div class="ledger-line" data-ledger-base="0.008">
+<span class="ledger-item-name">05 · Headless Visual QA Proof <small>4 viewports</small></span>
+<span class="ledger-dots" aria-hidden="true"></span>
+<span class="ledger-amt">$0.008</span>
+</div>
+</div>
+<div class="ledger-total-row">
+<span class="ledger-total-lbl" data-ledger-note-out>Total due · 1x uncached pull request</span>
+<strong class="ledger-total-val" data-ledger-total>$0.280</strong>
+</div>
+</div>
+</section>
+
+<section id="s2" data-toc-title="Audit Notes">
+<div class="sec-hd"><h2><span class="sec-num">02</span>Where the cents actually disappear</h2><span class="sec-note">3 billing rules</span></div>
+<div class="ed-col">
+<div class="ed-rows">
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">A</span><h3 class="ed-row-title">Input context outweighs patch tokens 4:1</h3><span class="ed-tag">73% of raw bill</span></div><div class="ed-row-body">Pinning stable system prompts and repo maps to a cached prefix cuts weekly sprint spend from $28.00 to $13.24.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">B</span><h3 class="ed-row-title">Truncate passing test stdout early</h3><span class="ed-tag">−18k replay tok</span></div><div class="ed-row-body">Streaming 900 lines of green pytest output into history taxes every subsequent turn for zero diagnostic gain.</div></div>
+<div class="ed-row"><div class="ed-row-hd"><span class="ed-idx">C</span><h3 class="ed-row-title">Sandboxes cost pennies next to retries</h3><span class="ed-tag">$0.019 / run</span></div><div class="ed-row-body">One deterministic linter check saves two blind LLM retry turns—paying for the VM five times over.</div></div>
+</div>
+</div>
+</section>
+
+<section id="s3" data-toc-title="Checksum">
+<div class="sec-hd"><h2><span class="sec-num">03</span>Signed settlement record</h2><span class="sec-note">SHA-256 receipt footer</span></div>
+<details class="details-box"><summary>Expand raw settlement JSON &amp; commit digest</summary><div class="details-body"><div class="code-box" data-lang="json"><pre class="code-wrap">{
+  "receipt_id": "SLIP-2027-0419",
+  "commit": "d83ebcf",
+  "cache_hit_ratio": 0.91,
+  "qa_gate": "62/62 PASS",
+  "settled_usd": 0.132
+}</pre></div></div></details>
+</section>

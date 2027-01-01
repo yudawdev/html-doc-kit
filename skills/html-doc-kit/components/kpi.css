@@ -74,22 +74,32 @@ html[lang^="zh"] .kpi-row.editorial .kpi-desc {
 .kpi-num {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
-  font-size: 25px;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
   color: var(--ink);
 }
-.kpi-num.accent { color: var(--accent); }
+.kpi-num.accent { color: var(--accent-ink); }
 .kpi-num.green { color: var(--green); }
 .kpi-num.amber { color: var(--amber); }
 .kpi-num.red { color: var(--red); }
+.hero .kpi-row {
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.hero .kpi-num {
+  font-size: 19.5px;
+  color: var(--ink);
+}
 .kpi-lbl {
   font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.02em;
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   color: var(--ink3);
-  margin-top: 5px;
+  margin-top: 4px;
 }
 @media (max-width: 680px) {
   .kpi-row:not(.editorial):not(.standalone) {
