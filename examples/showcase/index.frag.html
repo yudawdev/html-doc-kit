@@ -17,8 +17,8 @@ eyebrow: PLATEPRESS · STUDIO EDITION
 <div class="ed-colophon">
 <span class="ed-colophon-item"><strong>13</strong> Studio materials</span>
 <span class="ed-colophon-item"><strong>3</strong> Core templates</span>
-<span class="ed-colophon-item"><strong>9</strong> Offline WOFF2 faces</span>
-<span class="ed-colophon-item"><strong>0px</strong> Mobile overflow</span>
+<span class="ed-colophon-item"><strong>−73%</strong> Agent tokens</span>
+<a class="ed-colophon-item" href="https://github.com/yudawdev/platepress"><strong>GitHub</strong> yudawdev/platepress ↗</a>
 </div>
 </div>
 </header>
@@ -90,7 +90,7 @@ eyebrow: PLATEPRESS · STUDIO EDITION
 <div class="tabs" role="tablist">
 <button class="tab-btn active" type="button" data-tab="skill">Agent Skill (npx)</button>
 <button class="tab-btn" type="button" data-tab="cli">Standalone Compiler</button>
-<button class="tab-btn" type="button" data-tab="oss">uvx &amp; GitHub Action</button>
+<button class="tab-btn" data-tab="oss" type="button">uvx &amp; GitHub Action</button>
 </div>
 </div>
 <div class="tab-panel active" data-panel="skill">
@@ -106,8 +106,8 @@ eyebrow: PLATEPRESS · STUDIO EDITION
   --strict --qa</pre></div>
 </div>
 <div class="tab-panel" data-panel="oss">
-<p>Run zero-clone via Python packaging or verify and publish automatically inside GitHub Actions.</p>
-<div class="code-box mt-14" data-lang="yaml"><pre class="code-wrap">uvx platepress --in docs/keynote.md --out docs/keynote.html --theme swiss-grid --strict
+<p>Run zero-clone directly from GitHub or PyPI, or publish verified editions automatically inside GitHub Actions.</p>
+<div class="code-box mt-14" data-lang="yaml"><pre class="code-wrap">uvx --from git+https://github.com/yudawdev/platepress platepress --in docs/keynote.md --out docs/keynote.html --strict
 
 # Or inside .github/workflows/docs.yml
 - uses: yudawdev/platepress@v0
@@ -117,5 +117,23 @@ eyebrow: PLATEPRESS · STUDIO EDITION
     theme_switcher: "true"
     strict: "true"</pre></div>
 </div>
+</div>
+<div class="ed-poster mt-14">
+<a class="ed-cell ed-span-6" href="https://github.com/yudawdev/platepress">
+<div>
+<div class="ed-cell-kicker"><span>OPEN SOURCE · MIT LICENSE</span><span class="ed-cell-arrow">↗</span></div>
+<h3 class="ed-cell-title">Star PlatePress on GitHub</h3>
+<p class="ed-cell-body">Explore the zero-dependency Markdown &amp; HTML compiler, 13 offline WOFF2 studio themes, and 2-layer visual QA suite.</p>
+</div>
+<div class="ed-cell-foot"><span>github.com/yudawdev/platepress</span><strong>v0.6</strong></div>
+</a>
+<a class="ed-cell ed-span-6" href="https://github.com/yudawdev/platepress/issues/new/choose">
+<div>
+<div class="ed-cell-kicker"><span>COMMUNITY · DEMAND-DRIVEN ROADMAP</span><span class="ed-cell-arrow">↗</span></div>
+<h3 class="ed-cell-title">Request a Paper Stock or Slide Feature</h3>
+<p class="ed-cell-body">Need dual-screen presenter mode, academic LaTeX notes, or a Bloomberg terminal sheet? Open a structured request.</p>
+</div>
+<div class="ed-cell-foot"><span>Issues &amp; Discussions</span><strong>Vote / Propose</strong></div>
+</a>
 </div>
 </section>

@@ -11,7 +11,7 @@ npx skills add yudawdev/platepress
 
 面向 AI Coding Agent 的单文件 HTML 数字出版物与杂志幻灯片编译器、**13 套独立文创级纸张/器物主题**（按需内联全套离线正文字体与书籍衬线字型）与双层视觉/交互质检门禁。只写极简纯文本 Markdown（`*.md`）或干净语义片段（`*.frag.html`），一键压印为零依赖、单文件自包含 HTML，自动保障亮暗主题与桌面/移动端响应式排版。
 
-![10 套视觉主题同题对比总览](./assets/themes-10-gallery.png)
+![PlatePress — 13 套独立材质代表作与 16:10 杂志幻灯片总览](./assets/themes-10-gallery.png)
 
 ---
 
@@ -70,13 +70,15 @@ python3 scripts/build_page.py \
   --strict --qa
 ```
 
-### 方式 C · 零克隆分发（`uvx` / `pipx` / `npx`）与 GitHub Action
+### 方式 C · 零克隆直接运行（`uvx` / `npx`）与 GitHub Action
 
 ```bash
-# Python 包入口（零运行时依赖；同时兼容旧命令名 html-doc-kit）
-uvx platepress --in docs/keynote.md --out docs/keynote.html --theme editorial-paper --strict
+# 无需克隆仓库，直接通过 GitHub 地址零安装运行（零运行时依赖）
+uvx --from git+https://github.com/yudawdev/platepress platepress --in docs/keynote.md --out docs/keynote.html --theme swiss-grid --strict
+npx --yes github:yudawdev/platepress --in docs/keynote.md --out docs/keynote.html --theme obsidian-signal --strict
 
-# Node CLI 桥接入口
+# 或通过 PyPI / npm 包名运行（同时兼容旧命令名 html-doc-kit）
+uvx platepress --in docs/keynote.md --out docs/keynote.html --theme editorial-paper --strict
 npx platepress --in docs/keynote.md --out docs/keynote.html --theme obsidian-signal --strict
 ```
 

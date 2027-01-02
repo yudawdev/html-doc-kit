@@ -11,7 +11,7 @@ npx skills add yudawdev/platepress
 
 A deterministic single-file HTML publication & magazine slide-deck compiler, **13 tactile studio themes** with offline-embedded book & display typography, and a 2-layer visual & interactive QA gate for AI coding agents. Write compact Extended Markdown (`*.md`) or semantic fragments (`*.frag.html`); compile into zero-dependency, self-contained single-file HTML with verified Light/Dark modes and responsive layouts.
 
-![10 Curated Studio Themes Gallery](./assets/themes-10-gallery.png)
+![PlatePress — 13 Bespoke Studio Materials & 16:10 Magazine Slide Decks](./assets/themes-10-gallery.png)
 
 ---
 
@@ -70,13 +70,15 @@ python3 scripts/build_page.py \
   --strict --qa
 ```
 
-### Option C · Zero-Clone CLI (`uvx` / `pipx` / `npx`) & GitHub Action
+### Option C · Zero-Clone CLI (`uvx` / `npx`) & GitHub Action
 
 ```bash
-# Python package entry point (zero runtime deps; `html-doc-kit` alias also supported)
-uvx platepress --in docs/keynote.md --out docs/keynote.html --theme editorial-paper --strict
+# Run directly from GitHub with zero clone & zero runtime deps
+uvx --from git+https://github.com/yudawdev/platepress platepress --in docs/keynote.md --out docs/keynote.html --theme swiss-grid --strict
+npx --yes github:yudawdev/platepress --in docs/keynote.md --out docs/keynote.html --theme obsidian-signal --strict
 
-# Node CLI wrapper
+# Or from PyPI / npm registries
+uvx platepress --in docs/keynote.md --out docs/keynote.html --theme editorial-paper --strict
 npx platepress --in docs/keynote.md --out docs/keynote.html --theme obsidian-signal --strict
 ```
 

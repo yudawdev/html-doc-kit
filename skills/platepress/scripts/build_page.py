@@ -1991,6 +1991,7 @@ def build_one(
     as_json: bool = False,
     theme_switcher: bool = False,
     no_fonts: bool = False,
+    cli_og_image: str | None = None,
 ) -> int:
     templates = load_templates()
     components = load_components()
@@ -2255,11 +2256,23 @@ def build_one(
     is_auto_layout = raw_doc_layout == "auto"
     doc_layout = THEME_LAYOUT_MAP.get(theme_preset, "folio") if is_auto_layout else raw_doc_layout
 
+    raw_og = (cli_og_image or meta.get("og_image") or "").strip()
+    if raw_og and re.match(r"^https?://", raw_og, re.I):
+        og_esc = html.escape(raw_og, quote=True)
+        og_image_meta = (
+            f'\n<meta property="og:image" content="{og_esc}" />'
+            f'\n<meta name="twitter:card" content="summary_large_image" />'
+            f'\n<meta name="twitter:image" content="{og_esc}" />'
+        )
+    else:
+        og_image_meta = ""
+
     tpl_html = templates[template_name]["html"]
     replacements = {
         "{{title}}": html.escape(title),
         "{{topbar_title}}": html.escape(topbar_title),
         "{{meta_description}}": html.escape(meta_desc, quote=True),
+        "{{og_image_meta}}": og_image_meta,
         "{{lang}}": html.escape(lang),
         "{{initial_theme}}": html.escape(initial_theme),
         "{{theme_aria_pressed}}": "true" if initial_theme == "dark" else "false",
@@ -3286,6 +3299,7 @@ def rebuild_all(
     run_qa: bool = False,
     theme_switcher: bool = False,
     no_fonts: bool = False,
+    cli_og_image: str | None = None,
 ) -> int:
     frags = sorted([*src_dir.glob("*.frag.html"), *src_dir.glob("*.doc.md")])
     if not frags:
@@ -3309,6 +3323,7 @@ def rebuild_all(
             run_qa=run_qa,
             theme_switcher=theme_switcher,
             no_fonts=no_fonts,
+            cli_og_image=cli_og_image,
         )
     return rc
 
@@ -3326,6 +3341,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--theme", help="Override studio visual theme (default or any themes/*.css stem)")
     p.add_argument("--theme-switcher", dest="theme_switcher", action="store_true", help="Embed all 13 studio themes and a zero-reload topbar swatch palette")
     p.add_argument("--no-fonts", dest="no_fonts", action="store_true", help="Omit offline embedded subsetted WOFF2 display fonts and rely on system font fallbacks")
+    p.add_argument("--og-image", dest="og_image", help="Optional https:// Open Graph & Twitter card preview image URL")
     p.add_argument("--accent", help="Override accent preset (cobalt|indigo|emerald|slate)")
     p.add_argument("--theme-key", dest="theme_key", help="Override localStorage theme persistence key (env: PLATEPRESS_THEME_KEY, default: platepress_theme)")
     p.add_argument("--lang", help="Override document language (e.g. en, zh-CN, ja, ko; default: auto-detect)")
@@ -3384,6 +3400,7 @@ def main(argv: list[str] | None = None) -> int:
             run_qa=args.qa,
             theme_switcher=args.theme_switcher,
             no_fonts=args.no_fonts,
+            cli_og_image=args.og_image,
         )
 
     if not args.in_file:
@@ -3411,6 +3428,7 @@ def main(argv: list[str] | None = None) -> int:
         as_json=args.json,
         theme_switcher=args.theme_switcher,
         no_fonts=args.no_fonts,
+        cli_og_image=args.og_image,
     )
 
 

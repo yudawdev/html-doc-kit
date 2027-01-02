@@ -1,0 +1,29 @@
+name: "Request a Slide Deck or Tactile Instrument Feature"
+description: "Propose an interactive presentation capability (e.g. dual-screen presenter view, step reveals, diff plate) or Markdown block."
+title: "[Deck / Instrument]: "
+labels: ["enhancement", "slide-deck"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: "Feature Area"
+      options:
+        - "Magazine Slide Deck (template: deck) — presenter view, step builds, code spotlight, export"
+        - "New Tactile Instrument / Markdown Fenced Block (e.g. ```diff, ```timeline, ```sparkline)"
+        - "Directory / Multi-File Binder Index (--rebuild-all --index)"
+        - "Agent Skill / MCP / CLI Integration"
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: "Your Workflow & Pain Point"
+      description: "Describe the real presentation or document moment where you wished PlatePress had this."
+      placeholder: "e.g., When presenting an architecture review on a projector, I want pressing 'P' to open a second window with speaker notes and a timer..."
+    validations:
+      required: true
+  - type: textarea
+    id: syntax
+    attributes:
+      label: "Ideal Markdown / CLI Syntax (Optional)"
+      description: "How would you love to author or trigger this in compact Markdown without extra token bloat?"

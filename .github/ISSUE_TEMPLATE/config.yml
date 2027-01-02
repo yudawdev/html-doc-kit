@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "Live PlatePress Showcase Gallery (13 Materials + Slide Deck)"
+    url: "https://yudawdev.github.io/platepress/"
+    about: "Preview all 13 bespoke studio editions and the 16:10 Magazine Slide Deck live in your browser."
+  - name: "GitHub Discussions — Show & Tell / Q&A"
+    url: "https://github.com/yudawdev/platepress/discussions"
+    about: "Share single-file editions & slide decks you compiled with PlatePress or ask usage questions."

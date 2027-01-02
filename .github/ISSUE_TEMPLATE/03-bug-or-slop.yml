@@ -1,0 +1,24 @@
+name: "Report a Layout Overflow, Contrast, or AI-Slop Bug"
+description: "Share a Markdown or *.frag.html snippet that overflowed, broke Light/Dark contrast, or slipped past --strict."
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: theme_template
+    attributes:
+      label: "Template & Studio Theme"
+      placeholder: "e.g., template: deck, theme: swiss-grid, Chrome macOS / iOS Safari 390px"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: "Minimal Source (*.md or *.frag.html) or CLI Command"
+      description: "Paste the smallest snippet that reproduces the issue so we can lock it in as a regression fixture."
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: "What Happened vs. Expected (Screenshots Welcome)"
