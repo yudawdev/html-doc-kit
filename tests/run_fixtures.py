@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Automated regression suite for html-doc-kit (pure Python stdlib).
+Automated regression suite for PlatePress (pure Python stdlib).
 
 Validates:
   1. Hard-fail fixtures (01~04) exit non-zero with expected [FAIL] messages.
   2. Density / offline / theme / usability warning fixtures (05~09) emit expected
      [WARN] messages under --check and fail under --check --strict.
   3. Clean showcase & fixed fragments pass --check --strict with zero warnings.
-  4. skills/html-doc-kit/CATALOG.md has zero drift vs. --gen-catalog.
+  4. skills/platepress/CATALOG.md has zero drift vs. --gen-catalog.
   5. Optional --with-qa: runs scripts/qa_page.mjs against 10-mobile-overflow-slop.html
      (must fail with overflow & theme errors) and compiled 10-mobile-overflow-fixed.html
      (must pass with mobileOverflow=0px).
@@ -30,7 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BUILD_SCRIPT = ROOT / "scripts" / "build_page.py"
 QA_SCRIPT = ROOT / "scripts" / "qa_page.mjs"
-CATALOG_MD = ROOT / "skills" / "html-doc-kit" / "CATALOG.md"
+CATALOG_MD = ROOT / "skills" / "platepress" / "CATALOG.md"
 FAILURES_DIR = ROOT / "fixtures" / "failures"
 FIXED_DIR = ROOT / "fixtures" / "fixed"
 
@@ -146,13 +146,13 @@ def check_catalog_drift(suite: SuiteRunner) -> None:
     if after != before:
         CATALOG_MD.write_text(before, encoding="utf-8")
         suite.record(
-            "catalog-drift: skills/html-doc-kit/CATALOG.md",
+            "catalog-drift: skills/platepress/CATALOG.md",
             False,
             "CATALOG.md is out of date. Run: python3 scripts/build_page.py --gen-catalog",
         )
     else:
         suite.record(
-            "catalog-drift: skills/html-doc-kit/CATALOG.md",
+            "catalog-drift: skills/platepress/CATALOG.md",
             proc.returncode == 0,
             f"rc={proc.returncode}\n{proc.stdout}\n{proc.stderr}",
         )
@@ -163,7 +163,7 @@ def check_catalog_drift(suite: SuiteRunner) -> None:
         sec4_body = sec4[1].split("## 5.", 1)[0]
         snippets = re.findall(r"### `([^`]+)`\s*```html\n(.*?)\n```", sec4_body, re.S)
         bad_snips: list[str] = []
-        with tempfile.TemporaryDirectory(prefix="html-doc-kit-cat-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="platepress-cat-") as tmp:
             tdir = Path(tmp)
             for cname, html_snip in snippets:
                 f = tdir / f"{cname}.frag.html"
@@ -185,8 +185,8 @@ def check_catalog_drift(suite: SuiteRunner) -> None:
 
 def check_single_source_and_packaging(suite: SuiteRunner) -> None:
     import importlib.util
-    skill_root = ROOT / "skills" / "html-doc-kit"
-    # 1) Single-source layout: canonical files in skills/html-doc-kit/, zero duplicates at root
+    skill_root = ROOT / "skills" / "platepress"
+    # 1) Single-source layout: canonical files in skills/platepress/, zero duplicates at root
     canon_missing = [
         rel for rel in ("tokens.css", "core.js", "SKILL.md", "CATALOG.md", "scripts/build_page.py", "scripts/qa_page.mjs", "templates", "components", "themes", "fonts", "recipes")
         if not (skill_root / rel).exists()
@@ -196,7 +196,7 @@ def check_single_source_and_packaging(suite: SuiteRunner) -> None:
         if (ROOT / rel).exists()
     ]
     suite.record(
-        "single-source: skills/html-doc-kit/ is canonical with zero root duplicates",
+        "single-source: skills/platepress/ is canonical with zero root duplicates",
         len(canon_missing) == 0 and len(root_dupes) == 0,
         f"missing={canon_missing}, root_dupes={root_dupes}",
     )
@@ -209,21 +209,21 @@ def check_single_source_and_packaging(suite: SuiteRunner) -> None:
         try:
             import tomllib  # Python 3.11+
             cfg = tomllib.loads(pyproject.read_text(encoding="utf-8"))
-            globs = cfg.get("tool", {}).get("setuptools", {}).get("package-data", {}).get("html_doc_kit", [])
+            globs = cfg.get("tool", {}).get("setuptools", {}).get("package-data", {}).get("platepress", [])
             empty_globs = [g for g in globs if not list(skill_root.glob(g))]
             py_ok = bool(globs) and len(empty_globs) == 0
             py_detail = f"empty_globs={empty_globs}"
         except ModuleNotFoundError:
             py_ok = (skill_root / "__init__.py").is_file()
     if py_ok:
-        pkg_spec = importlib.util.spec_from_file_location("html_doc_kit_test", skill_root / "__init__.py")
+        pkg_spec = importlib.util.spec_from_file_location("platepress_test", skill_root / "__init__.py")
         assert pkg_spec is not None and pkg_spec.loader is not None
         pkg_mod = importlib.util.module_from_spec(pkg_spec)
         pkg_spec.loader.exec_module(pkg_mod)
         rc_pkg = pkg_mod.cli_main(["--list-recipes"])
         py_ok = rc_pkg == 0
         py_detail = f"{py_detail} cli_main_rc={rc_pkg}".strip()
-    suite.record("packaging-python: pyproject.toml globs match and html_doc_kit.cli_main works", py_ok, py_detail)
+    suite.record("packaging-python: pyproject.toml globs match and platepress.cli_main works", py_ok, py_detail)
 
     # 3) Node CLI bridge & GitHub Action manifest
     node = shutil.which("node")
@@ -1037,7 +1037,7 @@ def check_v03_security_deslop_and_modularity(suite: SuiteRunner) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run html-doc-kit fixture regression tests.")
+    parser = argparse.ArgumentParser(description="Run PlatePress fixture regression tests.")
     parser.add_argument(
         "--with-qa",
         action="store_true",

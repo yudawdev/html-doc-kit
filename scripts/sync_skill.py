@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Backward-compatible check: v0.4.0 uses skills/html-doc-kit/ as the single source of truth."""
+"""Backward-compatible check: skills/platepress/ is the single source of truth."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILL_DIR = ROOT / "skills" / "html-doc-kit"
+SKILL_DIR = ROOT / "skills" / "platepress"
 
 REQUIRED = (
     "tokens.css",
@@ -29,7 +29,7 @@ def main() -> int:
     if missing:
         print(f"[FAIL] Canonical skill directory missing: {', '.join(missing)}", file=sys.stderr)
         return 1
-    print("✓ Single-source layout active (skills/html-doc-kit/ is canonical; no sync needed).")
+    print("✓ Single-source layout active (skills/platepress/ is canonical; no sync needed).")
     return 0
 
 

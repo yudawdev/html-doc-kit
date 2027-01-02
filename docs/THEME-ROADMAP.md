@@ -1,4 +1,4 @@
-# HTML Doc Kit — Future Studio Themes Roadmap
+# PlatePress — Future Studio Themes Roadmap
 
 > This catalog tracks curated, zero-overlap visual theme candidates beyond the core 13 themes shipped in `themes/*.css`.
 > Each candidate is designed around a distinct **material + typography + layout rhythm** (never a mere accent-color swap).
@@ -58,5 +58,5 @@
 
 1. Pick 1–3 slugs from this backlog based on real dogfooding demand.
 2. Build a side-by-side preview on an identical fragment and review Light/Dark + 390px Mobile.
-3. Add `skills/html-doc-kit/themes/<slug>.css` with `@theme` / `@summary` / `@default_mode` / `@fonts` / `@best_for` headers.
+3. Add `skills/platepress/themes/<slug>.css` with `@theme` / `@summary` / `@default_mode` / `@fonts` / `@best_for` headers.
 4. Run `python3 scripts/build_page.py --gen-catalog` and `python3 tests/run_fixtures.py --with-qa`.

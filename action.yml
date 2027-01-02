@@ -1,19 +1,19 @@
-name: "HTML Doc Kit Compiler & Visual QA"
-description: "Compile semantic *.frag.html documents into standalone single-file HTML across 10 studio themes with strict lint and optional headless visual QA."
-author: "HTML Doc Kit Contributors"
+name: "PlatePress Compiler & Visual QA"
+description: "Compile Extended Markdown (*.md) or semantic *.frag.html into tactile single-file HTML publications & slide decks across 13 studio themes."
+author: "PlatePress Contributors"
 branding:
-  icon: "file-text"
+  icon: "book-open"
   color: "blue"
 
 inputs:
   input:
-    description: "Path to a single *.frag.html fragment to compile."
+    description: "Path to a single *.md or *.frag.html source file to compile."
     required: false
   output:
     description: "Output standalone .html file path (used with input)."
     required: false
   src_dir:
-    description: "Source directory containing *.frag.html files for batch compilation (--rebuild-all)."
+    description: "Source directory containing *.doc.md / *.frag.html files for batch compilation (--rebuild-all)."
     required: false
   out_dir:
     description: "Output directory for batch compilation (--rebuild-all)."
@@ -22,7 +22,7 @@ inputs:
     description: "Studio visual theme slug (default or any themes/*.css stem)."
     required: false
   template:
-    description: "Optional template override (doc or map)."
+    description: "Optional template override (doc, map, or deck)."
     required: false
   accent:
     description: "Optional accent override (cobalt, indigo, emerald, or slate)."
@@ -36,7 +36,7 @@ inputs:
     required: false
     default: "false"
   theme_switcher:
-    description: "Embed all 10 studio themes and a zero-reload topbar theme switcher."
+    description: "Embed all 13 studio themes and a zero-reload topbar swatch palette."
     required: false
     default: "false"
 
@@ -61,7 +61,7 @@ runs:
         npm install --no-save playwright@^1.66.0
         npx playwright install --with-deps chromium
 
-    - name: Compile with html-doc-kit
+    - name: Compile with PlatePress
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
@@ -92,4 +92,4 @@ runs:
         [ "$STRICT" = "true" ] && ARGS+=(--strict)
         [ "$QA" = "true" ] && ARGS+=(--qa)
         [ "$SWITCHER" = "true" ] && ARGS+=(--theme-switcher)
-        python3 "$ACTION_PATH/skills/html-doc-kit/scripts/build_page.py" "${ARGS[@]}"
+        python3 "$ACTION_PATH/skills/platepress/scripts/build_page.py" "${ARGS[@]}"

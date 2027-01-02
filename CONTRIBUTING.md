@@ -1,6 +1,6 @@
-# Contributing to HTML Doc Kit
+# Contributing to PlatePress
 
-Thank you for your interest in contributing to **HTML Doc Kit**. This project stays reliable by keeping the compiler small, the component set disciplined, and every visual rule backed by automated regression fixtures.
+Thank you for your interest in contributing to **PlatePress**. This project stays reliable by keeping the compiler small, the component set disciplined, and every visual rule backed by automated regression fixtures.
 
 ---
 
@@ -32,7 +32,7 @@ Whenever you find a new class of AI HTML slop, layout overflow, or dark-mode reg
 All component and template changes must follow the evolution contract in [`docs/EVOLUTION-SOP.md`](./docs/EVOLUTION-SOP.md):
 
 1. **Check necessity first**: Avoid single-use components. Prefer extending an existing semantic primitive or token.
-2. **Respect token hygiene**: Edit the single canonical source tree under `skills/html-doc-kit/` (`tokens.css`, `core.js`, `components/`, `templates/`, `themes/`, `recipes/`, `scripts/`). Use design tokens from `skills/html-doc-kit/tokens.css`—never hardcode raw colors that break Light/Dark contrast.
+2. **Respect token hygiene**: Edit the single canonical source tree under `skills/platepress/` (`tokens.css`, `core.js`, `components/`, `templates/`, `themes/`, `recipes/`, `scripts/`). Use design tokens from `skills/platepress/tokens.css`—never hardcode raw colors that break Light/Dark contrast.
 3. **Regenerate the catalog**: After adding or updating any component, template, theme, recipe, or runtime script, regenerate the agent catalog:
    ```bash
    python3 scripts/build_page.py --gen-catalog
@@ -46,9 +46,9 @@ All component and template changes must follow the evolution contract in [`docs/
 Before opening a pull request, run the full verification suite:
 
 ```bash
-# Run all static lint fixtures, single-source/packaging checks, visual QA, and 14-page showcase E2E
+# Run all static lint fixtures, single-source/packaging checks, visual QA, and 18-page showcase E2E
 python3 tests/run_fixtures.py --with-qa
-# Optional: preview the live 14-page gallery locally (gitignored)
+# Optional: preview the live 18-page gallery locally (gitignored)
 python3 scripts/build_showcase.py --out-dir docs-site
 ```
 

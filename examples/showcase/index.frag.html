@@ -5,18 +5,18 @@ theme: obsidian-signal
 accent: emerald
 lang: en
 layout: folio
-eyebrow: HTML DOC KIT · STUDIO EDITION
+eyebrow: PLATEPRESS · STUDIO EDITION
 -->
 <header class="hero hero-split">
 <div class="hero-lead">
-<span class="eyebrow">HTML DOC KIT · STUDIO EDITION</span>
+<span class="eyebrow">PLATEPRESS · STUDIO EDITION</span>
 <h1>Compile documents. Not <em>design lottery</em>.</h1>
 </div>
 <div class="hero-side">
-<p class="subtitle">Compile one semantic fragment into tactile single-file editions—with offline book fonts, four spatial skeletons, and spring instruments.</p>
+<p class="subtitle">Compile plain Markdown or semantic HTML into tactile single-file editions &amp; slide decks—with offline book fonts and spring instruments.</p>
 <div class="ed-colophon">
 <span class="ed-colophon-item"><strong>13</strong> Studio materials</span>
-<span class="ed-colophon-item"><strong>4</strong> Spatial skeletons</span>
+<span class="ed-colophon-item"><strong>3</strong> Core templates</span>
 <span class="ed-colophon-item"><strong>9</strong> Offline WOFF2 faces</span>
 <span class="ed-colophon-item"><strong>0px</strong> Mobile overflow</span>
 </div>
@@ -24,7 +24,7 @@ eyebrow: HTML DOC KIT · STUDIO EDITION
 </header>
 
 <section id="s1" data-toc-title="Editions">
-<div class="sec-hd"><h2><span class="sec-num">01</span>Four curated publishing archetypes</h2><span class="sec-note">Monograph · Chronometer · Atlas · Slide Deck</span></div>
+<div class="sec-hd"><h2><span class="sec-num">01</span>Four curated publishing archetypes</h2><span class="sec-note">Monograph · Slide Deck · Chronometer · Atlas</span></div>
 <div class="ed-poster">
 <a class="ed-cell ed-span-6" href="./coding-agent-anatomy.html">
 <div>
@@ -94,23 +94,23 @@ eyebrow: HTML DOC KIT · STUDIO EDITION
 </div>
 </div>
 <div class="tab-panel active" data-panel="skill">
-<p>Install the self-contained skill once for Claude Code, Codex, Cursor, or Antigravity, then ask for any theme or layout archetype.</p>
-<div class="code-box mt-14" data-lang="bash"><pre class="code-wrap">npx skills add yudawdev/html-doc-kit</pre></div>
+<p>Install the self-contained skill once for Claude Code, Codex, Cursor, or Antigravity, then ask for any genre, slide deck, or studio material.</p>
+<div class="code-box mt-14" data-lang="bash"><pre class="code-wrap">npx skills add yudawdev/platepress</pre></div>
 </div>
 <div class="tab-panel" data-panel="cli">
-<p>Compile any semantic fragment into a self-contained HTML artifact and run the 4-panel visual &amp; contrast QA gate.</p>
+<p>Compile Extended Markdown or semantic fragments into a self-contained HTML artifact and run the 4-panel visual &amp; contrast QA gate.</p>
 <div class="code-box mt-14" data-lang="bash"><pre class="code-wrap">python3 scripts/build_page.py \
-  --in examples/showcase/coding-agent-anatomy.frag.html \
+  --in examples/markdown-demo.md \
   --out monograph.html \
   --theme kyoto-washi \
   --strict --qa</pre></div>
 </div>
 <div class="tab-panel" data-panel="oss">
 <p>Run zero-clone via Python packaging or verify and publish automatically inside GitHub Actions.</p>
-<div class="code-box mt-14" data-lang="yaml"><pre class="code-wrap">uvx html-doc-kit --in docs/rfc.frag.html --out docs/rfc.html --theme swiss-grid --strict
+<div class="code-box mt-14" data-lang="yaml"><pre class="code-wrap">uvx platepress --in docs/keynote.md --out docs/keynote.html --theme swiss-grid --strict
 
 # Or inside .github/workflows/docs.yml
-- uses: yudawdev/html-doc-kit@v0
+- uses: yudawdev/platepress@v0
   with:
     src_dir: docs/fragments
     out_dir: docs-site

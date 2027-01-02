@@ -1,9 +1,9 @@
 {
-  "name": "html-doc-kit",
-  "version": "0.5.0",
-  "description": "Deterministic HTML document compiler & 2-layer visual QA gate for AI coding agents. Compile semantic fragments into self-contained single-file HTML with zero slop CSS.",
+  "name": "platepress",
+  "version": "0.6.0",
+  "description": "Tactile single-file HTML publication & slide-deck compiler and 2-layer visual QA gate for AI coding agents. Compile Extended Markdown or semantic HTML into zero-slop single-file editions.",
   "author": {
-    "name": "HTML Doc Kit Contributors"
+    "name": "PlatePress Contributors"
   },
   "license": "MIT",
   "skills": "./skills"

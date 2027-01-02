@@ -1,16 +1,16 @@
 ---
-name: html-doc-kit
+name: platepress
 description: >
-  Token-lean deterministic HTML document & slide-deck compiler: pick a genre
-  (essay / spec / ledger / briefing / runbook / atlas / deck), author a compact
-  Markdown (*.md) or semantic HTML fragment (*.frag.html) with zero hand-written
-  CSS or JS, enforce strict density & anti-AI-slop lint, run 4-panel visual QA,
-  and compile into a 100% offline single-file HTML. Use whenever turning an RFC,
-  report, cost audit, architecture spec, runbook, tool directory, or presentation
-  slide deck into a standalone HTML artifact.
+  PlatePress — token-lean deterministic HTML publication & slide-deck compiler:
+  pick a genre (essay / spec / ledger / briefing / runbook / atlas / deck),
+  author compact Extended Markdown (*.md) or semantic HTML (*.frag.html) with
+  zero hand-written CSS or JS, enforce strict density & anti-AI-slop lint, run
+  4-panel visual QA, and compile into a 100% offline single-file HTML. Use
+  whenever turning an RFC, report, cost audit, architecture spec, runbook, tool
+  directory, or presentation slide deck into a standalone HTML artifact.
 ---
 
-# html-doc-kit — Genre-Matched Standalone HTML & Slide Deck Compiler
+# PlatePress — Genre-Matched Standalone HTML & Slide Deck Compiler
 
 > **Core rule**: Never write `<style>` blocks, inline `<script>` tags, or full `<html>`/`<body>` wrappers. Author either **compact Extended Markdown (`*.md`)** or **semantic HTML (`*.frag.html`)**, and let `<SKILL_DIR>/scripts/build_page.py` assemble, tree-shake, lint, and verify the standalone single-file `.html` (Python 3.9+ stdlib only; Playwright optional for `--qa`). Never read compiled `.html` outputs into LLM context—edit only source `*.md` / `*.frag.html` and inspect `--check --json` coordinates.
 

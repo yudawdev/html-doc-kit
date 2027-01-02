@@ -1,6 +1,6 @@
-# html-doc-kit 长期升级、改造与新组件调研方案（EVOLUTION SOP）
+# platepress 长期升级、改造与新组件调研方案（EVOLUTION SOP）
 
-> 本文档定义 `html-doc-kit` 作为长期资产仓的 **4 类标准变更流程**、**准入红线** 与 **回归验证清单**。
+> 本文档定义 `platepress` 作为长期资产仓的 **4 类标准变更流程**、**准入红线** 与 **回归验证清单**。
 > 目标：让模板与组件库可以持续生长、迭代升级，同时绝不退回「样式漂移 / 存量页面炸裂 / Skill 过时」的老路。
 
 ---
@@ -43,12 +43,12 @@
    - 触发类名不得与已有组件冲突；如确需极简 JS 能力，统一收口到 `core.js`（必须做到目标 DOM 不存在时零报错、零副作用）。
 4. **样板实测与自动刷新目录**
    - 在 `examples/` 补充演示片段并编译验收（检视浅色、深色、移动端窄屏三态）；
-   - 运行目录刷新命令，自动同步 `skills/html-doc-kit/CATALOG.md`：
+   - 运行目录刷新命令，自动同步 `skills/platepress/CATALOG.md`：
      ```bash
      python3 scripts/build_page.py --gen-catalog
      ```
 5. **独立提交，全端热生效**
-   - `git commit -m "feat(component): add <name> component"`；各 Agent 端通过软链或技能目录挂载 `skills/html-doc-kit`，提交后即可热生效。
+   - `git commit -m "feat(component): add <name> component"`；各 Agent 端通过软链或技能目录挂载 `skills/platepress`，提交后即可热生效。
 
 ---
 
@@ -99,7 +99,7 @@
 
 ## 6. 每次提交前的 5 项必检清单（Release Checklist）
 
-- [ ] 所有组件/模板/主题/脚本均只修改唯一数据源 `skills/html-doc-kit/`，已运行 `python3 scripts/build_page.py --gen-catalog` 并确认 `CATALOG.md` 零漂移（`v0.4.0` 起已取消双份镜像）
+- [ ] 所有组件/模板/主题/脚本均只修改唯一数据源 `skills/platepress/`，已运行 `python3 scripts/build_page.py --gen-catalog` 并确认 `CATALOG.md` 零漂移（`v0.4.0` 起已取消双份镜像）
 - [ ] `examples/*.frag.html` 全部编译通过且 `python3 tests/run_fixtures.py --with-qa` 全绿（含 14 页动态构建展厅 E2E 与在线主题切换器验证）
 - [ ] 负例校验有效（片段含 `<style>` / `<script>` / `onclick=` 时 `--check` 返回非 0）
 - [ ] 存量片段 `--rebuild-all` 全绿，亮暗切换与 `localStorage` 持久化正常

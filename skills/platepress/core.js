@@ -1,7 +1,7 @@
-/* html-doc-kit Layer 1: Shared Core Runtime
+/* PlatePress Layer 1: Shared Core Runtime
  * Features: configurable theme persistence (data-theme-key / localStorage), code copy,
  * tabs, multi-facet/preset filter, auto-toc, grid/list view switcher,
- * candidate compare tray & prompt copy-back, lightweight SVG charts.
+ * candidate compare tray & prompt copy-back, lightweight SVG charts, tactile slide deck.
  */
 (function () {
   "use strict";
@@ -56,7 +56,7 @@
   /* 1. Sync light/dark theme via localStorage (key configurable via data-theme-key) */
   var root = document.documentElement;
   root.classList.add("js-ready");
-  var THEME_KEY = root.getAttribute("data-theme-key") || "html_doc_theme";
+  var THEME_KEY = root.getAttribute("data-theme-key") || "platepress_theme";
   var isZh = /^zh\b/i.test(root.getAttribute("lang") || "");
   var T = isZh ? {
     light: "◑ 浅色",
@@ -1157,7 +1157,7 @@
       } catch (e) {
         card.setAttribute("data-chart-error", "invalid-json");
         if (typeof console !== "undefined" && console.error) {
-          console.error("[html-doc-kit] Invalid data-chart-items JSON:", e);
+          console.error("[platepress] Invalid data-chart-items JSON:", e);
         }
         return;
       }

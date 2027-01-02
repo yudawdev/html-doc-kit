@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * html-doc-kit visual & runtime QA runner (inspired by Skillry's qa.mjs).
+ * PlatePress visual & runtime QA runner (inspired by Skillry's qa.mjs).
  *
  * Captures 4 labelled views (Desktop Light / Desktop Dark / Desktop Mid / Mobile Light)
  * into a single 2x2 Contact Sheet PNG for instant multimodal visual review, and asserts:
@@ -107,7 +107,7 @@ function startStaticServer(htmlPath) {
   const html = fs.readFileSync(abs);
   const htmlStr = html.toString('utf8');
   const m = htmlStr.match(/\bdata-theme-key\s*=\s*["']([^"']+)["']/i);
-  const themeKey = m ? m[1] : 'html_doc_theme';
+  const themeKey = m ? m[1] : 'platepress_theme';
   return new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
@@ -495,7 +495,7 @@ try {
   const statusColor = errors.length ? '#f87171' : warnings.length ? '#fbbf24' : '#34d399';
   await sheetPage.setContent(`<!doctype html><html><body style="margin:0;background:#030712;padding:16px;font-family:-apple-system,BlinkMacSystemFont,sans-serif;color:#f9fafb">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <div style="font-size:15px;font-weight:700">html-doc-kit Visual QA · ${slug}.html</div>
+      <div style="font-size:15px;font-weight:700">PlatePress Visual QA · ${slug}.html</div>
       <div style="font-size:13px;font-weight:700;color:${statusColor}">${statusText}</div>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">${tilesHtml}</div>

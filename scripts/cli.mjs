@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const buildScript = path.resolve(__dirname, '..', 'skills', 'html-doc-kit', 'scripts', 'build_page.py');
+const buildScript = path.resolve(__dirname, '..', 'skills', 'platepress', 'scripts', 'build_page.py');
 const args = process.argv.slice(2);
 
 for (const py of ['python3', 'python']) {
@@ -17,5 +17,5 @@ for (const py of ['python3', 'python']) {
   process.exit(res.status ?? 1);
 }
 
-console.error('[FAIL] Python 3.9+ is required to run html-doc-kit.');
+console.error('[FAIL] Python 3.9+ is required to run platepress.');
 process.exit(1);

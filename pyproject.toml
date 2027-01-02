@@ -3,15 +3,15 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "html-doc-kit"
-version = "0.5.0"
-description = "Deterministic HTML document compiler, 13 studio themes, and 2-layer visual QA gate for AI coding agents."
+name = "platepress"
+version = "0.6.0"
+description = "Tactile single-file HTML publication & slide-deck compiler, 13 studio themes, and 2-layer visual QA gate for AI coding agents."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.9"
 dependencies = []
-authors = [{ name = "HTML Doc Kit Contributors" }]
-keywords = ["html", "compiler", "documentation", "ai-agent", "playwright", "static-site"]
+authors = [{ name = "PlatePress Contributors" }]
+keywords = ["platepress", "html", "markdown", "slides", "compiler", "documentation", "ai-agent", "playwright"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Environment :: Console",
@@ -27,22 +27,23 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://yudawdev.github.io/html-doc-kit/"
-Repository = "https://github.com/yudawdev/html-doc-kit"
-Issues = "https://github.com/yudawdev/html-doc-kit/issues"
+Homepage = "https://yudawdev.github.io/platepress/"
+Repository = "https://github.com/yudawdev/platepress"
+Issues = "https://github.com/yudawdev/platepress/issues"
 
 [project.scripts]
-html-doc-kit = "html_doc_kit:cli_main"
+platepress = "platepress:cli_main"
+html-doc-kit = "platepress:cli_main"
 
 [tool.setuptools]
-packages = ["html_doc_kit"]
+packages = ["platepress"]
 include-package-data = false
 
 [tool.setuptools.package-dir]
-html_doc_kit = "skills/html-doc-kit"
+platepress = "skills/platepress"
 
 [tool.setuptools.package-data]
-html_doc_kit = [
+platepress = [
   "tokens.css",
   "core.js",
   "SKILL.md",

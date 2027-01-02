@@ -35,10 +35,10 @@ jobs:
           npm install --no-package-lock
           npx playwright install --with-deps chromium
 
-      - name: Build 14-page showcase gallery dynamically (with live theme switcher)
+      - name: Build 18-page PlatePress showcase gallery dynamically (with live theme switcher)
         run: python3 scripts/build_showcase.py --out-dir docs-site
 
-      - name: Run full static, catalog, single-source, packaging, visual QA & 14-page showcase E2E suite
+      - name: Run full static, catalog, single-source, packaging, visual QA & 18-page showcase E2E suite
         run: python3 tests/run_fixtures.py --with-qa
 
       - name: Upload verified Pages artifact

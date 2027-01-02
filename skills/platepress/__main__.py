@@ -1,4 +1,4 @@
-"""Allow `python3 -m html_doc_kit` invocation."""
+"""Allow `python3 -m platepress` invocation."""
 
 from . import cli_main
 

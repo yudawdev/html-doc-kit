@@ -10,7 +10,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FONTS_DIR = ROOT / "skills" / "html-doc-kit" / "fonts"
+FONTS_DIR = ROOT / "skills" / "platepress" / "fonts"
 
 SUBSET_CHARS = "".join(chr(c) for c in range(32, 127)) + "’‘“”—–·•↗→←°×±"
 UA = (

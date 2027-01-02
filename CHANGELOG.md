@@ -1,8 +1,17 @@
 # Changelog
 
-All notable changes to **HTML Doc Kit** will be documented in this file.
+All notable changes to **PlatePress** (formerly *HTML Doc Kit*) will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.6.0] - 2027-01-01
+
+### Rebrand to PlatePress (`platepress`)
+
+- **Brand, Skill & Package Identity (`PlatePress` / `platepress`)**:
+  - Renamed the project from `html-doc-kit` to **PlatePress** (`platepress`) to reflect its evolution from a document template helper into an independent digital press compiling Markdown and semantic HTML into tactile single-file publications, interactive atlases, and `16:10` magazine slide decks.
+  - Moved the canonical single-source skill & Python package directory to `skills/platepress/` (`name: platepress` in `SKILL.md`, `.claude-plugin/plugin.json`, `.cursor-plugin/plugin.json`, `pyproject.toml`, `package.json`, and `action.yml`).
+  - **Backward Compatibility Preserved**: kept `html-doc-kit` as a supported CLI binary alias alongside `platepress` in both `pyproject.toml` and `package.json`, and preserved `HTML_DOC_THEME_KEY` as a fallback environment variable alongside `PLATEPRESS_THEME_KEY` (default storage key `platepress_theme`).
 
 ## [0.5.0] - 2027-01-01
 

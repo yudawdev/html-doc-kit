@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build all 17 showcase & studio-theme demo pages from examples/showcase/."""
+"""Build all 18 showcase & studio-theme demo pages from examples/showcase/."""
 
 from __future__ import annotations
 
@@ -9,14 +9,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BUILD_SCRIPT = ROOT / "skills" / "html-doc-kit" / "scripts" / "build_page.py"
-THEMES_DIR = ROOT / "skills" / "html-doc-kit" / "themes"
+BUILD_SCRIPT = ROOT / "skills" / "platepress" / "scripts" / "build_page.py"
+THEMES_DIR = ROOT / "skills" / "platepress" / "themes"
 SRC_DIR = ROOT / "examples" / "showcase"
 WEB_FRAG = SRC_DIR / "how-the-web-works.frag.html"
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Build the 17-page html-doc-kit showcase gallery.")
+    parser = argparse.ArgumentParser(description="Build the 18-page PlatePress showcase gallery.")
     parser.add_argument("--out-dir", default=str(ROOT / "docs-site"), help="Output directory (default: ./docs-site)")
     parser.add_argument("--no-theme-switcher", action="store_true", help="Disable the live studio theme switcher")
     args = parser.parse_args(argv)
